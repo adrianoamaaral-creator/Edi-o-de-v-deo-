@@ -1,0 +1,53 @@
+{
+  "id": "ep01",
+  "titulo": "Lulu e o Piquenique das Frutinhas",
+  "subtitulo": "Vamos contar até 5!",
+  "cenas": [
+    {"tipo": "abertura",
+     "falas": [{"voz": "narrador", "texto": "Lulu e o Piquenique das Frutinhas!"},
+               {"voz": "narrador", "texto": "Vamos contar até cinco?"}]},
+
+    {"tipo": "entrada",
+     "falas": [{"voz": "lulu", "texto": "Oi, amiguinho! Eu sou a Lulu, a tartaruguinha!"},
+               {"voz": "lulu", "texto": "Hoje eu vou fazer um piquenique. Você me ajuda a contar as frutinhas?"}]},
+
+    {"tipo": "contar", "fruta": "maca", "n": 1, "rotulo": "MAÇÃ",
+     "antes": [{"voz": "lulu", "texto": "Primeiro, olha só!"}],
+     "contagem": ["Um!"],
+     "depois": [{"voz": "lulu", "texto": "Uma maçã vermelha!"}]},
+
+    {"tipo": "contar", "fruta": "banana", "n": 2, "rotulo": "BANANAS",
+     "antes": [{"voz": "lulu", "texto": "Agora, as bananas!"}],
+     "contagem": ["Um,", "dois!"],
+     "depois": [{"voz": "lulu", "texto": "Duas bananas amarelas!"}]},
+
+    {"tipo": "contar", "fruta": "laranja", "n": 3, "rotulo": "LARANJAS",
+     "antes": [{"voz": "lulu", "texto": "E as laranjas?"}],
+     "contagem": ["Um,", "dois,", "três!"],
+     "depois": [{"voz": "lulu", "texto": "Três laranjas bem redondinhas!"}]},
+
+    {"tipo": "contar", "fruta": "morango", "n": 4, "rotulo": "MORANGOS",
+     "antes": [{"voz": "lulu", "texto": "Olha os morangos!"}],
+     "contagem": ["Um,", "dois,", "três,", "quatro!"],
+     "depois": [{"voz": "lulu", "texto": "Quatro morangos fresquinhos!"}]},
+
+    {"tipo": "contar", "fruta": "uva", "n": 5, "rotulo": "UVAS",
+     "antes": [{"voz": "lulu", "texto": "E, por último, as uvas!"}],
+     "contagem": ["Um,", "dois,", "três,", "quatro,", "cinco!"],
+     "depois": [{"voz": "lulu", "texto": "Cinco uvas roxinhas!"}]},
+
+    {"tipo": "recapitular",
+     "antes": [{"voz": "lulu", "texto": "Vamos contar tudo de novo? Junto comigo!"}],
+     "contagem": ["Um!", "Dois!", "Três!", "Quatro!", "Cinco!"]},
+
+    {"tipo": "final",
+     "falas": [{"voz": "lulu", "texto": "Uhul! Você contou até cinco! Parabéns!"},
+               {"voz": "lulu", "texto": "Agora vamos lanchar. Hummm! Tchau, tchau, até a próxima!"}]}
+  ],
+  "youtube": {
+    "titulo": "Lulu e o Piquenique das Frutinhas 🍎🍌 Aprenda a Contar até 5 | Desenho Infantil",
+    "descricao": "Conte até 5 com a Lulu, a tartaruguinha! 🐢\nNeste episódio, a Lulu prepara um piquenique e a criança aprende a contar de 1 a 5 com maçã, bananas, laranjas, morangos e uvas — e ainda conhece as cores das frutas.\n\nIdeal para crianças de 2 a 5 anos.\n\n00:00 Abertura\n#desenhoinfantil #aprenderacontar #numeros #frutas #educacaoinfantil",
+    "tags": ["desenho infantil", "aprender a contar", "números para crianças", "contar até 5", "frutas", "cores", "educação infantil", "tartaruga", "vídeo educativo"],
+    "feito_para_criancas": true
+  }
+}
