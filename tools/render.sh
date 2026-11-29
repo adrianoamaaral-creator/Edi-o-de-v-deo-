@@ -124,3 +124,7 @@ ffmpeg -v error -y -i "$AW/nar.wav" -af "$VCH,loudnorm=I=-14:TP=-1.5:LRA=9:measu
 ffmpeg -v error -y -i "$AW/voice.wav" -i "$AW/bed.wav" -filter_complex "[1:a]volume=-9dB[m];[0:a]apad,asplit=2[v][sc];[m][sc]sidechaincompress=threshold=0.03:ratio=2.5:attack=40:release=700[md];[v][md]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89" -t "$DUR10" "$AW/mix.wav"
 TIMING="$TM" python3 -I "$R/tools/brand_style.py" "$FD" "$R/assets" - | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -i "$AW/mix.wav" -map 0:v -map 1:a -c:v libx264 -preset slow -crf 15 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart -t "$DUR10" "$R/output/BB_Hidragloss_Narracion_HQ.mp4"
 rm -rf "$AW"
+
+# ---- Reel "Buenos días desde BBLips" (abertura da clínica) ----
+AW="$(mktemp -d)"; python3 -I "$R/tools/make_music.py" 22 "$AW/music.wav" >/dev/null
+python3 -I "$R/tools/opening_reel.py" "$FD" "$R" "$R/output/BB_Apertura_Clinica_HQ.mp4" "$AW/music.wav"; rm -rf "$AW" "$R/output/_reel_tmp"
