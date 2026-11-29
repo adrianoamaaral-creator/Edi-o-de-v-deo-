@@ -6,6 +6,13 @@ import sys, os, math, random, json
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 FD, AD = sys.argv[1], sys.argv[2]; PREVIEW = sys.argv[4] if len(sys.argv) > 4 else None
 W, H, FPS, DUR = 1080, 1920, 30, 35.5
+# tempos (padrão) — podem ser sobrescritos por TIMING=arquivo.json para casar com uma narração
+T = dict(scenes=[0.0, 4.2, 10.3, 16.6, 20.3, 24.2, 31.5], dur=35.5,
+         a_k=0.3, a_s=0.6, a_big=1.5, b_type=0.7, b_type_d=1.8, b_skel=2.8, b_resp=3.4, b_chip=4.1,
+         c_rows=[0.4, 1.75, 3.1, 4.45], d_eq=0.8, e_letters=[0.35, 0.67, 0.99, 1.31], e_q=1.9,
+         f_act=[0.5, 2.15, 3.8, 5.45], g_s=0.5, g_p=0.9)
+if os.environ.get("TIMING"): T.update(json.load(open(os.environ["TIMING"])))
+DUR = T["dur"]
 
 BG = (248, 243, 237); ACC = (214, 120, 146); ACC2 = (176, 72, 104); WHITE = (255, 255, 255); INK = (22, 18, 19); BEIGE = (236, 225, 212)
 GRAY = (122, 110, 106); DIM = (190, 178, 170); CARD = (255, 253, 250); CARD2 = BEIGE; EDGE = (224, 210, 197)
@@ -131,10 +138,10 @@ def bubbles(fr, lt, t0=0.0, x_off=0, y_base=640):
         if a > 0: d.ellipse((x2 - r, y - r, x2 + r, y + r), outline=(214, 140, 162, a), width=3)
 def scene_A(fr, lt):
     put(fr, A_ICON, W / 2, 650, ease(lt / 0.5), 0.8 + 0.2 * back(lt / 0.5))
-    bubbles(fr, lt, 1.2, y_base=440)
-    put(fr, A_K, W / 2, 860, ease((lt - 0.3) / 0.4))
-    put(fr, A_S, W / 2, 960, ease((lt - 0.6) / 0.4))
-    p = (lt - 1.5) / 0.45; put(fr, A_BIG, W / 2, 1110, ease(p), 1.18 - 0.18 * back(p))
+    bubbles(fr, lt, T["a_big"] - 0.3, y_base=440)
+    put(fr, A_K, W / 2, 860, ease((lt - T["a_k"]) / 0.4))
+    put(fr, A_S, W / 2, 960, ease((lt - T["a_s"]) / 0.4))
+    p = (lt - T["a_big"]) / 0.45; put(fr, A_BIG, W / 2, 1110, ease(p), 1.18 - 0.18 * back(p))
 
 # B: card de "app" + digitação + chip
 TYPED = "mis labios: secos, sin brillo"
@@ -151,23 +158,23 @@ def card_base():
     return glow(im, (200, 175, 160), 18, 0.35, pad=30)
 B_CARD = card_base()
 def scene_B(fr, lt, t):
-    photo_panel(fr, t, 1.0, 1.10, 4.2, 16.6)
+    photo_panel(fr, t, 1.0, 1.10, SC[1], SC[3])
     p = ease(lt / 0.45); x0, y0 = 70, 330
     put_tl(fr, alpha(B_CARD, p), x0 - 30, y0 - 30 + (1 - p) * 30)
     if p > 0.3:
         fr.alpha_composite(alpha(B_HEAD, p), (x0 + 10, y0 + 6))
-        n = int(len(TYPED) * min(max((lt - 0.7) / 1.8, 0), 1))
+        n = int(len(TYPED) * min(max((lt - T["b_type"]) / T["b_type_d"], 0), 1))
         tx = text_img(TYPED[:n] + ("▍" if (lt * 2.5) % 1 < 0.6 and n < len(TYPED) else ""), MONO(32), INK)
         fr.alpha_composite(tx, (x0 + 96, y0 + 115))
-        q = ease((lt - 2.8) / 0.4)
+        q = ease((lt - T["b_skel"]) / 0.4)
         if q > 0:
             d = ImageDraw.Draw(fr); cx, cy = x0 + 70, y0 + 240
             d.ellipse((cx - 24, cy - 24, cx + 24, cy + 24), fill=(242, 222, 228, int(255 * q)))
             d.ellipse((cx - 8, cy - 8, cx + 8, cy + 8), fill=ACC + (int(255 * q),))
             for i, wv in enumerate((720, 620, 460)):
                 d.rounded_rectangle((x0 + 120, y0 + 220 + i * 34, x0 + 120 + wv * q, y0 + 238 + i * 34), radius=9, fill=(230, 218, 206, int(255 * q)))
-        put_tl(fr, B_RESP, x0 + 120, y0 + 330, ease((lt - 3.4) / 0.4))
-    q = (lt - 4.1) / 0.4
+        put_tl(fr, B_RESP, x0 + 120, y0 + 330, ease((lt - T["b_resp"]) / 0.4))
+    q = (lt - T["b_chip"]) / 0.4
     if q > 0:
         c = B_CHIP.rotate(3, resample=Image.BICUBIC, expand=True); put(fr, c, x0 + 20 + c.width / 2 - 30, y0 + 445, ease(q), 0.85 + 0.15 * back(q))
 
@@ -178,11 +185,11 @@ C_L = [pill(a, PM(32), CARD2, EDGE, INK) for a, _ in ROWS]
 C_R = [pill(b, PS(32), (250, 226, 232), ACC, ACC2, glowc=(244, 200, 212)) for _, b in ROWS]
 C_K = kicker("Lo que hace por tus labios")
 def scene_C(fr, lt, t):
-    photo_panel(fr, t, 1.0, 1.10, 4.2, 16.6)
+    photo_panel(fr, t, 1.0, 1.10, SC[1], SC[3])
     put(fr, C_K, W / 2, 330, ease(lt / 0.4))
     d = ImageDraw.Draw(fr)
     for k in range(4):
-        t0 = 0.4 + k * 1.35; y = 470 + k * 150
+        t0 = T["c_rows"][k]; y = 470 + k * 150
         pl = (lt - t0) / 0.35
         if pl <= 0: continue
         L = C_L[k]; lx = 70 - 30
@@ -205,7 +212,7 @@ def card_D():
 D_CARD = card_D(); D_EQ = glow(gradient_text("= ?", PB(130)), (240, 190, 204), 24, 0.7)
 def scene_D(fr, lt):
     put(fr, D_CARD, W / 2, 900, ease(lt / 0.4), 0.9 + 0.1 * back(lt / 0.4))
-    p = (lt - 0.8) / 0.4; pulse = 1 + 0.04 * math.sin(max(lt - 1.2, 0) * 5)
+    p = (lt - T["d_eq"]) / 0.4; pulse = 1 + 0.04 * math.sin(max(lt - T["d_eq"] - 0.4, 0) * 5)
     put(fr, D_EQ, W / 2, 1010, ease(p), (0.7 + 0.3 * back(p)) * pulse)
 
 # E: sigla G·L·O·W
@@ -215,9 +222,9 @@ def scene_E(fr, lt):
     put(fr, E_K, W / 2, 740, ease(lt / 0.4))
     widths = [im.width - 216 for im in E_L]; total = sum(widths) - 40; x = W / 2 - total / 2
     for i, im in enumerate(E_L):
-        p = (lt - 0.35 - i * 0.32) / 0.35
+        p = (lt - T["e_letters"][i]) / 0.35
         put(fr, im, x + widths[i] / 2, 960, ease(p), 1.25 - 0.25 * back(p)); x += widths[i] - 13
-    put(fr, E_Q, W / 2, 1160, ease((lt - 1.9) / 0.4))
+    put(fr, E_Q, W / 2, 1160, ease((lt - T["e_q"]) / 0.4))
 
 # F: lista que acende item a item
 ITEMS = [("G", "Glow", "brillo y volumen natural"), ("L", "Lisos", "mejora la textura y las arruguitas"),
@@ -236,12 +243,12 @@ for L, ti, su in ITEMS:
     F_ROWS.append(dict(on=tile(L, True), off=tile(L, False), t_on=text_img(ti, PB(60), INK), t_off=text_img(ti, PB(60), (200, 188, 180)),
                        s_on=text_img(su, PM(28), GRAY), s_off=text_img(su, PM(28), (214, 204, 196))))
 def scene_F(fr, lt, t):
-    photo_panel(fr, t, 1.04, 1.12, 24.2, 31.5, focus=(0.35, 0.45))
-    act = int(min(max((lt - 0.5) / 1.65, 0), 3.999))
+    photo_panel(fr, t, 1.04, 1.12, SC[5], SC[6], focus=(0.35, 0.45))
+    act = max([i for i, ta in enumerate(T["f_act"]) if lt >= ta] or [0])
     for i, r in enumerate(F_ROWS):
         y = 300 + i * 190; p = ease((lt - i * 0.12) / 0.4)
         if p <= 0: continue
-        on = (lt >= 0.5 and i == act)
+        on = (lt >= T["f_act"][0] and i == act)
         put_tl(fr, alpha(r["on"] if on else r["off"], p), 90 - 40, y - 40)
         put_tl(fr, alpha(r["t_on"] if on else r["t_off"], p), 238, y - 2)
         put_tl(fr, alpha(r["s_on"] if on else r["s_off"], p), 242, y + 76)
@@ -254,10 +261,10 @@ G_H = text_img("@BRUNABORGESESTETIC", MONO(28), (215, 196, 206), track=3); G_S =
 def scene_G(fr, lt):
     bubbles(fr, lt, 0.4, x_off=-300)
     put(fr, LOGO, W / 2, 700, ease(lt / 0.6), 0.92 + 0.08 * ease(lt / 0.6))
-    put(fr, G_S, W / 2, 1040, ease((lt - 0.5) / 0.5))
-    p = (lt - 0.9) / 0.4; put(fr, G_P, W / 2, 1180, ease(p), (0.8 + 0.2 * back(p)) * (1 + 0.02 * math.sin(max(lt - 1.4, 0) * 4)))
+    put(fr, G_S, W / 2, 1040, ease((lt - T["g_s"]) / 0.5))
+    p = (lt - T["g_p"]) / 0.4; put(fr, G_P, W / 2, 1180, ease(p), (0.8 + 0.2 * back(p)) * (1 + 0.02 * math.sin(max(lt - 1.4, 0) * 4)))
 
-SCENES = [(0.0, 4.2, "A"), (4.2, 10.3, "B"), (10.3, 16.6, "C"), (16.6, 20.3, "D"), (20.3, 24.2, "E"), (24.2, 31.5, "F"), (31.5, DUR, "G")]
+SC = T["scenes"] + [DUR]; SCENES = [(SC[i], SC[i + 1], n) for i, n in enumerate("ABCDEFG")]
 def render_scene(name, t, t0):
     fr = BGI.copy(); lt = t - t0
     {"A": lambda: scene_A(fr, lt), "B": lambda: scene_B(fr, lt, t), "C": lambda: scene_C(fr, lt, t), "D": lambda: scene_D(fr, lt),
@@ -265,15 +272,15 @@ def render_scene(name, t, t0):
     return fr
 
 # efeitos sonoros (tempos)
-sfx(1.5, "whoosh"); sfx(0.0, "pop")
+sfx(T["a_big"], "whoosh"); sfx(0.0, "pop")
 for s0, _, n in SCENES[1:]: sfx(s0, "whoosh")
-for i in range(26): sfx(4.2 + 0.7 + i * 1.8 / 26, "tick")
-sfx(4.2 + 4.1, "pop")
-for k in range(4): sfx(10.3 + 0.4 + k * 1.35, "pop"); sfx(10.3 + 1.0 + k * 1.35, "pop2")
-sfx(16.6 + 0.8, "pop2")
-for i in range(4): sfx(20.3 + 0.35 + i * 0.32, "pop")
-for i in range(4): sfx(24.2 + 0.5 + i * 1.65, "pop2")
-sfx(31.5 + 0.9, "pop2")
+for i in range(26): sfx(SC[1] + T["b_type"] + i * T["b_type_d"] / 26, "tick")
+sfx(SC[1] + T["b_chip"], "pop")
+for k in range(4): sfx(SC[2] + T["c_rows"][k], "pop"); sfx(SC[2] + T["c_rows"][k] + 0.6, "pop2")
+sfx(SC[3] + T["d_eq"], "pop2")
+for i in range(4): sfx(SC[4] + T["e_letters"][i], "pop")
+for i in range(4): sfx(SC[5] + T["f_act"][i], "pop2")
+sfx(SC[6] + T["g_p"], "pop2")
 if os.environ.get("SFX_OUT"): json.dump(sorted(SFX), open(os.environ["SFX_OUT"], "w"))
 
 XF = 0.28; out = sys.stdout.buffer

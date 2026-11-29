@@ -109,3 +109,18 @@ M9=$(ffmpeg -hide_banner -i "$AW/mix.wav" -af loudnorm=I=-15:TP=-1.5:LRA=11:prin
 w9(){ echo "$M9" | python3 -c "import json,sys;print(json.load(sys.stdin)['$1'])"; }
 python3 -I "$R/tools/brand_style.py" "$FD" "$R/assets" - | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -i "$AW/mix.wav" -map 0:v -map 1:a -af "loudnorm=I=-15:TP=-1.5:LRA=11:measured_I=$(w9 input_i):measured_TP=$(w9 input_tp):measured_LRA=$(w9 input_lra):measured_thresh=$(w9 input_thresh):offset=$(w9 target_offset):linear=true" -c:v libx264 -preset slow -crf 15 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart -t 35.5 "$R/output/BB_Hidragloss_Marca_HQ.mp4"
 rm -rf "$AW"
+
+# ---- Hidragloss (cores da marca) com a narração gravada (assets/narracion_hidragloss.m4a) ----
+AW="$(mktemp -d)"; TM="$R/assets/hidragloss/timing_narracion.json"
+DUR10=$(python3 -c "import json;print(json.load(open('$TM'))['dur'])")
+TIMING="$TM" SFX_OUT="$AW/sfx.json" PREV_TS=999 python3 -I "$R/tools/brand_style.py" "$FD" "$R/assets" - "$AW" >/dev/null
+python3 -I "$R/tools/make_music.py" "$DUR10" "$AW/music.wav" >/dev/null
+python3 -I "$R/tools/neon_audio.py" "$AW/sfx.json" "$AW/music.wav" "$AW/bed.wav" "$DUR10"
+VCH="highpass=f=80,afftdn=nf=-45,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1.2:g=3.5,equalizer=f=9000:t=h:w=1:g=1.5,acompressor=threshold=-22dB:ratio=3:attack=8:release=180:makeup=2"
+ffmpeg -v error -y -i "$R/assets/narracion_hidragloss.m4a" -ac 1 -ar 44100 "$AW/nar.wav"
+M10=$(ffmpeg -hide_banner -i "$AW/nar.wav" -af "$VCH,loudnorm=I=-14:TP=-1.5:LRA=9:print_format=json" -f null - 2>&1 | sed -n '/^{/,/^}/p')
+v10(){ echo "$M10" | python3 -c "import json,sys;print(json.load(sys.stdin)['$1'])"; }
+ffmpeg -v error -y -i "$AW/nar.wav" -af "$VCH,loudnorm=I=-14:TP=-1.5:LRA=9:measured_I=$(v10 input_i):measured_TP=$(v10 input_tp):measured_LRA=$(v10 input_lra):measured_thresh=$(v10 input_thresh):offset=$(v10 target_offset):linear=true" -ar 44100 -ac 2 "$AW/voice.wav"
+ffmpeg -v error -y -i "$AW/voice.wav" -i "$AW/bed.wav" -filter_complex "[1:a]volume=-9dB[m];[0:a]apad,asplit=2[v][sc];[m][sc]sidechaincompress=threshold=0.03:ratio=2.5:attack=40:release=700[md];[v][md]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89" -t "$DUR10" "$AW/mix.wav"
+TIMING="$TM" python3 -I "$R/tools/brand_style.py" "$FD" "$R/assets" - | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -i "$AW/mix.wav" -map 0:v -map 1:a -c:v libx264 -preset slow -crf 15 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart -t "$DUR10" "$R/output/BB_Hidragloss_Narracion_HQ.mp4"
+rm -rf "$AW"
