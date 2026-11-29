@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BBLips Estética</title>
+<meta name="description" content="BBLips Estética · Bruna Borges. Hyaluron Pen sin agujas, volumen de labios, surco nasogeniano y micropigmentación labial. Reserva tu cita.">
+<meta property="og:title" content="BBLips Estética · Bruna Borges">
+<meta property="og:description" content="Labios con volumen natural, sin agujas. Reserva tu cita.">
+<meta property="og:image" content="logo.png">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f7f0f5; --bg2:#d9bcd3; --card:#ffffff; --ink:#1f171d; --muted:#6f5f6b;
+  --lilac:#c9a3c1; --deep:#5e3a57; --line:#ead9e5; --wa:#1f9d55;
+  --shadow:0 6px 22px rgba(94,58,87,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Montserrat",system-ui,sans-serif;color:var(--ink);background:var(--bg);
+  background-image:radial-gradient(900px 420px at 50% -60px,var(--bg2),transparent 72%);
+  min-height:100vh;line-height:1.5}
+.wrap{max-width:460px;margin:0 auto;padding:36px 16px 48px}
+header{text-align:center;margin-bottom:26px}
+.logo{display:block;width:170px;height:auto;margin:0 auto 16px}
+.who{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px}
+.who img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:var(--shadow)}
+.who div{text-align:left}
+.who b{font-family:"Cormorant Garamond",serif;font-size:1.35rem;font-weight:600;color:var(--deep);display:block;line-height:1.1}
+.who span{font-size:.78rem;color:var(--muted)}
+.intro{color:var(--muted);font-size:.93rem;margin-top:16px}
+
+.btn{display:flex;align-items:center;gap:14px;width:100%;text-decoration:none;background:var(--card);
+  color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:15px 18px;margin-bottom:12px;
+  box-shadow:var(--shadow);font-weight:500;font-size:.97rem;transition:transform .15s,border-color .15s}
+.btn:hover{transform:translateY(-2px);border-color:var(--lilac)}
+.btn:active{transform:scale(.98)}
+.btn svg{width:24px;height:24px;flex:none;color:var(--deep)}
+.btn span{flex:1}
+.btn small{display:block;font-weight:400;color:var(--muted);font-size:.78rem}
+.btn .arrow{width:16px;height:16px;color:var(--muted)}
+.btn.main{background:var(--deep);color:#fff;border-color:transparent}
+.btn.main.wa{background:var(--wa)}
+.btn.main svg,.btn.main small,.btn.main .arrow{color:#fff}
+
+h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:1.65rem;color:var(--deep);text-align:center;margin:32px 0 4px}
+.sub{text-align:center;color:var(--muted);font-size:.85rem;margin-bottom:16px}
+.divider{display:flex;align-items:center;gap:12px;color:var(--lilac);margin:30px 0 0}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+
+.svc{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);
+  border-radius:18px;padding:16px 18px;margin-bottom:10px;box-shadow:var(--shadow);transition:border-color .15s}
+.svc:hover{border-color:var(--lilac)}
+.svc b{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;font-size:.98rem}
+.svc b i{font-style:normal;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--deep);
+  background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-weight:600;white-space:nowrap;flex:none}
+.svc p{color:var(--muted);font-size:.86rem;margin-top:4px}
+
+.ba{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:var(--shadow)}
+.ba .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ba figure{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1/1}
+.ba img{width:100%;height:100%;object-fit:cover;display:block}
+.ba figcaption{position:absolute;left:8px;bottom:8px;background:rgba(255,255,255,.92);color:var(--deep);
+  font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:4px 9px;border-radius:999px}
+.ba p{text-align:center;color:var(--muted);font-size:.8rem;margin-top:10px}
+
+.cta{background:var(--deep);color:#fff;border-radius:22px;padding:24px 18px;text-align:center;margin-top:26px}
+.cta h3{font-family:"Cormorant Garamond",serif;font-size:1.6rem;font-weight:600;margin-bottom:6px}
+.cta p{font-size:.9rem;opacity:.85;margin-bottom:16px}
+.cta .btn{margin:0;background:#fff;color:var(--deep)}
+.cta .btn svg,.cta .btn .arrow{color:var(--deep)}
+
+footer{text-align:center;color:var(--muted);font-size:.78rem;margin-top:34px}
+footer .social{display:flex;justify-content:center;gap:12px;margin-bottom:8px}
+footer .social a{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--card);
+  border:1px solid var(--line);color:var(--deep)}
+footer .social svg{width:20px;height:20px}
+footer .ig{color:var(--deep);font-weight:500;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <img class="logo" src="logo.png" alt="BBLips Estética">
+    <div class="who">
+      <img src="bruna.jpg" alt="Bruna Borges">
+      <div><b>Bruna Borges</b><span>Estética avanzada · labios</span></div>
+    </div>
+    <p class="intro">Labios con volumen, definición e hidratación de forma <strong>sutil y natural</strong>. Resultados que realzan tu belleza, sin agujas.</p>
+  </header>
+
+  <a class="btn main" id="reservar" data-msg="¡Hola Bruna! Vengo de Instagram y me gustaría reservar una cita." href="#" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+    <span>Reservar mi cita<small id="reservarSub">Te respondo personalmente</small></span>
+    <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+  </a>
+
+  <a class="btn" id="whats" data-msg="¡Hola Bruna! Tengo una duda sobre los tratamientos." href="#" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8zm0-21.6A11.8 11.8 0 0 0 1.9 17.9L.2 24l6.3-1.6A11.8 11.8 0 1 0 12 .2z"/></svg>
+    <span>WhatsApp<small>Dudas y valoración gratuita</small></span>
+    <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+  </a>
+
+  <a class="btn" id="mapa" href="#" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+    <span>Cómo llegar<small id="direccion">Ver ubicación en el mapa</small></span>
+    <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+  </a>
+
+  <a class="btn" id="igbtn" href="#" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+    <span>Instagram<small>Mira más resultados</small></span>
+    <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+  </a>
+
+  <div class="divider">✦</div>
+  <h2>Tratamientos</h2>
+  <p class="sub">Toca un tratamiento para pedir información</p>
+
+  <a class="svc" data-msg="¡Hola Bruna! Me interesa el aumento de labios con Hyaluron Pen." href="#">
+    <b>Volumen de labios <i>Sin agujas</i></b>
+    <p>Con Hyaluron Pen: más volumen y contorno definido, con un resultado sutil y natural.</p>
+  </a>
+  <a class="svc" data-msg="¡Hola Bruna! Me interesa el tratamiento del surco nasogeniano." href="#">
+    <b>Surco nasogeniano <i>Sin agujas</i></b>
+    <p>Suaviza las marquitas junto a la boca y rejuvenece la expresión.</p>
+  </a>
+  <a class="svc" data-msg="¡Hola Bruna! Me interesa la micropigmentación labial." href="#">
+    <b>Micropigmentación labial <i>Nuevo</i></b>
+    <p>Color y definición para unos labios con aspecto saludable todos los días.</p>
+  </a>
+
+  <h2>Antes y después</h2>
+  <p class="sub">Resultados reales de clientas</p>
+  <div class="ba">
+    <div class="pair">
+      <figure><img src="antes.jpg" alt="Labios antes del tratamiento" loading="lazy"><figcaption>Antes</figcaption></figure>
+      <figure><img src="despues.jpg" alt="Labios después del tratamiento" loading="lazy"><figcaption>Después</figcaption></figure>
+    </div>
+    <p>Volumen de labios con Hyaluron Pen</p>
+  </div>
+
+  <div class="cta">
+    <h3>Reserva tu cita</h3>
+    <p>Cuéntame qué te gustaría mejorar y te ayudo a elegir el tratamiento ideal para ti.</p>
+    <a class="btn" data-msg="¡Hola Bruna! Me gustaría reservar una cita." href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+      <span>¡Quiero mi cita!</span>
+      <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+
+  <footer>
+    <p class="ig" id="igtxt"></p>
+    <p id="horario"></p>
+    <p>© <span id="ano"></span> BBLips Estética · Bruna Borges</p>
+  </footer>
+</div>
+
+<script>
+/* =====================================================================
+   DATOS — cambie aquí
+   ===================================================================== */
+const BB = {
+  instagram: "brunaborgesestetic",   // usuario de Instagram, sin @
+  whatsapp:  "",                     // solo números con código de país, ej.: "34600000000" (vacío = se usa el DM de Instagram)
+  mapa:      "",                     // link de Google Maps (vacío = botón oculto)
+  direccion: "",                     // ej.: "Calle X, 12 – Ciudad" (opcional)
+  horario:   ""                      // ej.: "Lun a Vie 10h–19h" (opcional)
+};
+
+const $ = id => document.getElementById(id);
+const igURL = "https://instagram.com/" + BB.instagram;
+const dmURL = "https://ig.me/m/" + BB.instagram;
+const contact = msg => BB.whatsapp
+  ? "https://wa.me/" + BB.whatsapp + "?text=" + encodeURIComponent(msg)
+  : dmURL;
+
+document.querySelectorAll("[data-msg]").forEach(a => {
+  a.href = contact(a.dataset.msg); a.target = "_blank"; a.rel = "noopener";
+});
+if (BB.whatsapp) { $("reservar").classList.add("wa"); $("reservarSub").textContent = "Por WhatsApp · te respondo personalmente"; }
+else { $("whats").remove(); $("reservarSub").textContent = "Por mensaje directo de Instagram"; }
+if (BB.mapa) { $("mapa").href = BB.mapa; if (BB.direccion) $("direccion").textContent = BB.direccion; } else $("mapa").remove();
+$("igbtn").href = igURL;
+$("igtxt").textContent = "@" + BB.instagram;
+if (BB.horario) $("horario").textContent = BB.horario; else $("horario").remove();
+$("ano").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
