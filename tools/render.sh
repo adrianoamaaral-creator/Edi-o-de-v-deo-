@@ -128,3 +128,17 @@ rm -rf "$AW"
 # ---- Reel "Buenos días desde BBLips" (abertura da clínica) ----
 AW="$(mktemp -d)"; python3 -I "$R/tools/make_music.py" 22 "$AW/music.wav" >/dev/null
 python3 -I "$R/tools/opening_reel.py" "$FD" "$R" "$R/output/BB_Apertura_Clinica_HQ.mp4" "$AW/music.wav"; rm -rf "$AW" "$R/output/_reel_tmp"
+
+# ---- "5 curiosidades sobre tus labios" com a narração (assets/narracion_curiosidades.m4a) ----
+AW="$(mktemp -d)"; DUR11=66.6
+SFX_OUT="$AW/sfx.json" PREV_TS=999 python3 -I "$R/tools/curiosidades.py" "$FD" "$R/assets" - "$AW" >/dev/null
+python3 -I "$R/tools/make_music.py" "$DUR11" "$AW/music.wav" >/dev/null
+python3 -I "$R/tools/neon_audio.py" "$AW/sfx.json" "$AW/music.wav" "$AW/bed.wav" "$DUR11"
+VCH="highpass=f=80,afftdn=nf=-45,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1.2:g=3.5,equalizer=f=9000:t=h:w=1:g=1.5,acompressor=threshold=-22dB:ratio=3:attack=8:release=180:makeup=2"
+ffmpeg -v error -y -i "$R/assets/narracion_curiosidades.m4a" -ac 1 -ar 44100 "$AW/nar.wav"
+M11=$(ffmpeg -hide_banner -i "$AW/nar.wav" -af "$VCH,loudnorm=I=-14:TP=-1.5:LRA=9:print_format=json" -f null - 2>&1 | sed -n '/^{/,/^}/p')
+v11(){ echo "$M11" | python3 -c "import json,sys;print(json.load(sys.stdin)['$1'])"; }
+ffmpeg -v error -y -i "$AW/nar.wav" -af "$VCH,loudnorm=I=-14:TP=-1.5:LRA=9:measured_I=$(v11 input_i):measured_TP=$(v11 input_tp):measured_LRA=$(v11 input_lra):measured_thresh=$(v11 input_thresh):offset=$(v11 target_offset):linear=true" -ar 44100 -ac 2 "$AW/voice.wav"
+ffmpeg -v error -y -i "$AW/voice.wav" -i "$AW/bed.wav" -filter_complex "[1:a]volume=-9dB[m];[0:a]apad,asplit=2[v][sc];[m][sc]sidechaincompress=threshold=0.03:ratio=2.5:attack=40:release=700[md];[v][md]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89" -t "$DUR11" "$AW/mix.wav"
+python3 -I "$R/tools/curiosidades.py" "$FD" "$R/assets" - | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -i "$AW/mix.wav" -map 0:v -map 1:a -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart -t "$DUR11" "$R/output/BB_5_Curiosidades_Labios_HQ.mp4"
+rm -rf "$AW"
