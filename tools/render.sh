@@ -109,3 +109,12 @@ M9=$(ffmpeg -hide_banner -i "$AW/mix.wav" -af loudnorm=I=-15:TP=-1.5:LRA=11:prin
 w9(){ echo "$M9" | python3 -c "import json,sys;print(json.load(sys.stdin)['$1'])"; }
 python3 -I "$R/tools/brand_style.py" "$FD" "$R/assets" - | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -i "$AW/mix.wav" -map 0:v -map 1:a -af "loudnorm=I=-15:TP=-1.5:LRA=11:measured_I=$(w9 input_i):measured_TP=$(w9 input_tp):measured_LRA=$(w9 input_lra):measured_thresh=$(w9 input_thresh):offset=$(w9 target_offset):linear=true" -c:v libx264 -preset slow -crf 15 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart -t 35.5 "$R/output/BB_Hidragloss_Marca_HQ.mp4"
 rm -rf "$AW"
+# ---- Curiosidades sobre os lábios (60 s, cores da marca, trilha + efeitos, sem voz) ----
+AW="$(mktemp -d)"
+SFX_OUT="$AW/sfx.json" PREV_TS=999 python3 -I "$R/tools/curiosidades.py" "$FD" "$R/assets" - "$AW" >/dev/null
+python3 -I "$R/tools/make_music.py" 60 "$AW/music.wav" >/dev/null
+python3 -I "$R/tools/neon_audio.py" "$AW/sfx.json" "$AW/music.wav" "$AW/mix.wav" 60
+M10=$(ffmpeg -hide_banner -i "$AW/mix.wav" -af loudnorm=I=-15:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p')
+w10(){ echo "$M10" | python3 -c "import json,sys;print(json.load(sys.stdin)['$1'])"; }
+python3 -I "$R/tools/curiosidades.py" "$FD" "$R/assets" - | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -i "$AW/mix.wav" -map 0:v -map 1:a -af "loudnorm=I=-15:TP=-1.5:LRA=11:measured_I=$(w10 input_i):measured_TP=$(w10 input_tp):measured_LRA=$(w10 input_lra):measured_thresh=$(w10 input_thresh):offset=$(w10 target_offset):linear=true" -c:v libx264 -preset slow -crf 15 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart -t 60 "$R/output/BB_Curiosidades_Labios_HQ.mp4"
+rm -rf "$AW"
