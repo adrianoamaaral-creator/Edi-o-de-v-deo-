@@ -108,3 +108,18 @@ M10=$(ffmpeg -hide_banner -i "$AW/music.wav" -af loudnorm=I=-24:TP=-3:LRA=9:prin
 w10(){ echo "$M10" | python3 -c "import json,sys;print(json.load(sys.stdin)['$1'])"; }
 LOCUCAO=1 python3 -I "$R/tools/semijoias_valores.py" - | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -i "$AW/music.wav" -map 0:v -map 1:a -af "loudnorm=I=-24:TP=-3:LRA=9:measured_I=$(w10 input_i):measured_TP=$(w10 input_tp):measured_LRA=$(w10 input_lra):measured_thresh=$(w10 input_thresh):offset=$(w10 target_offset):linear=true" -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart -t "$DUR10" "$R/output/Semijoias_Por_Valor_LOCUCAO.mp4"
 rm -rf "$AW"
+
+# ---- Vídeo FINAL: Semijoias por valor COM LOCUÇÃO (telas sincronizadas com a voz gravada) ----
+AW="$(mktemp -d)"
+# início de cada cena (s) a partir da transcrição da fala (+0,4 s de respiro antes da voz)
+CUES=$(python3 -c "c=[0,7.55,10.75,12.7,14.5,16.35,18.3,20.45,22.8,24.05,26.85,29.9,31.6,34.55,37.5,39.5,40.7,43.0,54.5];print(','.join(['0']+[f'{x+0.4:.2f}' for x in c[1:]]))")
+DUR11=$(CUES="$CUES" DUR_ONLY=1 python3 -I "$R/tools/semijoias_valores.py" -)
+VCH="highpass=f=80,afftdn=nf=-45,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1.2:g=3,equalizer=f=9000:t=h:w=1:g=1.5,acompressor=threshold=-22dB:ratio=3:attack=8:release=180:makeup=2"
+ffmpeg -v error -y -i "$R/assets/semijoias/locucao.m4a" -af "adelay=400,$VCH" -ar 44100 -ac 1 "$AW/v0.wav"
+M11=$(ffmpeg -hide_banner -i "$AW/v0.wav" -af loudnorm=I=-14:TP=-1.5:LRA=9:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p')
+w11(){ echo "$M11" | python3 -c "import json,sys;print(json.load(sys.stdin)['$1'])"; }
+ffmpeg -v error -y -i "$AW/v0.wav" -af "loudnorm=I=-14:TP=-1.5:LRA=9:measured_I=$(w11 input_i):measured_TP=$(w11 input_tp):measured_LRA=$(w11 input_lra):measured_thresh=$(w11 input_thresh):offset=$(w11 target_offset):linear=true" -ar 44100 -ac 2 "$AW/voice.wav"
+INTRO_BEATS=12 python3 -I "$R/tools/make_music_pulse.py" "$DUR11" "$AW/music.wav" >/dev/null
+ffmpeg -v error -y -i "$AW/voice.wav" -i "$AW/music.wav" -filter_complex "[1:a]volume=-12dB[m];[0:a]apad,asplit=2[v][sc];[m][sc]sidechaincompress=threshold=0.03:ratio=3:attack=30:release=600[md];[v][md]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89" -t "$DUR11" "$AW/mix.wav"
+CUES="$CUES" python3 -I "$R/tools/semijoias_valores.py" - | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -i "$AW/mix.wav" -map 0:v -map 1:a -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart -t "$DUR11" "$R/output/Semijoias_Por_Valor_COM_LOCUCAO.mp4"
+rm -rf "$AW"

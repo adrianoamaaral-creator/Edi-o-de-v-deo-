@@ -52,6 +52,12 @@ add("outro", BO, trans="wipe")
 t = 0.0
 for s in scenes: s["t0"] = t; t += s["beats"] * B; s["t1"] = t
 DUR = round(t, 3)
+# CUES="t0,t1,...,FIM": início de cada cena (segundos) sincronizado com a locução gravada; o último valor é o fim do vídeo
+if os.environ.get("CUES"):
+    cues = [float(x) for x in os.environ["CUES"].split(",")]
+    assert len(cues) == len(scenes) + 1, (len(cues), len(scenes))
+    for s, a, b in zip(scenes, cues, cues[1:]): s["t0"], s["t1"] = a, b
+    DUR = cues[-1]
 if os.environ.get("DUR_ONLY"): print(DUR); sys.exit(0)
 
 # ---------- utilidades ----------
