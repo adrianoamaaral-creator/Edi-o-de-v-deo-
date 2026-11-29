@@ -77,10 +77,6 @@ h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:1.65rem;colo
 .video{position:relative;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);background:#000;
   aspect-ratio:9/16;max-height:640px;margin:0 auto}
 .video video{width:100%;height:100%;object-fit:cover;display:block}
-#sound{position:absolute;right:12px;bottom:12px;height:44px;padding:0 16px 0 12px;border-radius:999px;border:0;
-  background:rgba(255,255,255,.92);color:var(--deep);display:flex;align-items:center;gap:8px;cursor:pointer;
-  font:600 .85rem "Montserrat",system-ui,sans-serif}
-#sound svg{width:22px;height:22px}
 .cta-photo{display:block;width:190px;height:250px;border-radius:18px;object-fit:cover;object-position:30% 45%;
   margin:0 auto 14px;border:3px solid rgba(255,255,255,.85)}
 .appt{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:7px 14px;border-radius:999px;
@@ -95,6 +91,18 @@ h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:1.65rem;colo
 .pro{margin:0 0 14px;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
 .pro img{display:block;width:100%;height:auto;aspect-ratio:1170/1424;object-fit:cover}
 .pro figcaption{padding:12px 16px;text-align:center;color:var(--muted);font-size:.84rem;font-style:italic}
+#music{position:fixed;z-index:20;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 13px;border:0;border-radius:999px;cursor:pointer;
+  background:var(--deep);color:#fff;font:600 .82rem "Montserrat",system-ui,sans-serif;box-shadow:0 8px 24px rgba(94,58,87,.35)}
+#music svg{width:18px;height:18px}
+#music .eq{display:none;align-items:flex-end;gap:2px;height:14px}
+#music .eq i{display:block;width:3px;background:#fff;border-radius:2px;height:5px}
+#music.on .note{display:none}
+#music.on .eq{display:flex}
+@media (prefers-reduced-motion:no-preference){#music.on .eq i{animation:eq 1s ease-in-out infinite}
+  #music.on .eq i:nth-child(2){animation-delay:-.35s}#music.on .eq i:nth-child(3){animation-delay:-.7s}}
+@keyframes eq{0%,100%{height:4px}50%{height:14px}}
+.wrap{padding-bottom:90px}
 footer{text-align:center;color:var(--muted);font-size:.78rem;margin-top:34px}
 footer .social{display:flex;justify-content:center;gap:12px;margin-bottom:8px}
 footer .social a{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--card);
@@ -104,6 +112,12 @@ footer .ig{color:var(--deep);font-weight:500;margin-bottom:6px}
 </style>
 </head>
 <body>
+<audio id="bgm" src="musica.m4a" loop preload="auto"></audio>
+<button id="music" type="button" aria-pressed="false">
+  <svg class="note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+  <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span id="musicTxt">Toca para escuchar música</span>
+</button>
 <div class="wrap">
 
   <header>
@@ -184,10 +198,6 @@ footer .ig{color:var(--deep);font-weight:500;margin-bottom:6px}
   <p class="sub">Abro las puertas para ti · Plaza de España, 3</p>
   <div class="video">
     <video id="vid" src="estudio.mp4" poster="estudio_poster.jpg" autoplay muted loop playsinline preload="metadata"></video>
-    <button id="sound" type="button" aria-label="Activar música">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M17 9l4 6M21 9l-4 6"/></svg>
-      <span id="soundTxt">Activar música</span>
-    </button>
   </div>
 
   <div class="cta">
@@ -238,13 +248,24 @@ if (BB.mapa) { $("mapa").href = BB.mapa; if (BB.direccion) $("direccion").textCo
 $("igbtn").href = igURL;
 $("igtxt").textContent = "@" + BB.instagram;
 if (BB.horario) $("horario").textContent = BB.horario; else $("horario").remove();
-const vid = $("vid"), snd = $("sound");
-snd.addEventListener("click", () => {
-  vid.muted = !vid.muted; if (!vid.muted) { vid.currentTime = 0; vid.play(); }
-  $("wave").setAttribute("d", vid.muted ? "M17 9l4 6M21 9l-4 6" : "M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14");
-  snd.setAttribute("aria-label", vid.muted ? "Activar música" : "Silenciar");
-  $("soundTxt").textContent = vid.muted ? "Activar música" : "Silenciar";
+/* música de fondo: empieza en el primer toque (los móviles no permiten sonido antes) */
+const bgm = $("bgm"), mb = $("music");
+bgm.volume = 0.6;
+let userPaused = false;
+function setUI(){ const on = !bgm.paused; mb.classList.toggle("on", on); mb.setAttribute("aria-pressed", on);
+  $("musicTxt").textContent = on ? "Pausar música" : "Escuchar música"; }
+function start(){ if (userPaused) return; bgm.play().then(setUI).catch(()=>{}); }
+["pointerdown","touchend","click","keydown"].forEach(ev => document.addEventListener(ev, function first(e){
+  if (e.target.closest && e.target.closest("#music")) return;
+  start(); ["pointerdown","touchend","click","keydown"].forEach(x => document.removeEventListener(x, first, true));
+}, true));
+mb.addEventListener("click", () => {
+  if (bgm.paused) { userPaused = false; bgm.play().then(setUI).catch(()=>{}); }
+  else { userPaused = true; bgm.pause(); setUI(); }
 });
+bgm.addEventListener("pause", setUI); bgm.addEventListener("play", setUI);
+document.addEventListener("visibilitychange", () => { if (document.hidden && !bgm.paused) { bgm.pause(); bgm.dataset.resume = "1"; }
+  else if (!document.hidden && bgm.dataset.resume) { delete bgm.dataset.resume; if (!userPaused) bgm.play().catch(()=>{}); } });
 $("ano").textContent = new Date().getFullYear();
 </script>
 </body>
