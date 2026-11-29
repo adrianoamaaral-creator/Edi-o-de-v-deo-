@@ -134,14 +134,21 @@ class Microondas(Video):
 
     def make_stickers(self, s, e):
         self.s, self.e = s, e
-        self.impacts = [s(1) + 0.9, s(4) + 0.3, s(11) + 3.2]
+
+        def word(i, w):
+            """Momento estimado em que a palavra w é dita na frase i."""
+            txt = self.SENTENCES[i][0]
+            return s(i) + (e(i) - s(i)) * txt.index(w) / len(txt)
+
+        kg = word(11, "300")
+        self.impacts = [word(1, "derretido"), s(4) + 0.3, kg]
         # pipocas estourando
         rng = random.Random(11)
         self.pops = sorted(s(4) + 0.2 + rng.uniform(0, 1.8) for _ in range(14))
         self.extra_sfx = [(p, "pop") for p in self.pops] + [(s(12) + 0.4, "ding")]
         return [
             (s(0) + 0.2, e(0) + 0.3, "1945", YELLOW, (540, 330), -6, 80),
-            (s(1) + 0.9, e(1) + 0.2, "DERRETEU!", ORANGE, (760, 1180), 8),
+            (word(1, "derretido"), e(1) + 0.2, "DERRETEU!", ORANGE, (760, 1180), 8),
             (s(2) + 0.6, e(2), "MAGNETRON", SKY, (300, 1190), -6),
             (s(4) + 0.3, e(4), "POC! POC!", YELLOW, (780, 420), 9),
             (s(5) + 0.2, e(5) + 0.2, "MICRO-ONDAS", SKY, (540, 400), -5, 76),
@@ -151,7 +158,7 @@ class Microondas(Video):
             (s(9) + 0.1, e(9) + 0.2, "CALOR!", RED, (780, 1230), 8, 72),
             (s(10) + 0.4, e(10), "POUCA ÁGUA", SKY, (540, 1260), -5),
             (s(11) + 0.4, e(11), "1947", YELLOW, (820, 330), 8),
-            (s(11) + 3.2, e(11) + 0.2, "+300 KG", RED, (720, 1290), -7, 72),
+            (kg, e(11) + 0.2, "+300 KG", RED, (720, 1290), -7, 72),
             (s(12) + 0.6, self.dur, "COMENTA AÍ!", YELLOW, (540, 1250), -6),
         ]
 
@@ -165,7 +172,7 @@ class Microondas(Video):
     def draw_scene(self, img, d, t, sc, st):
         s, e = self.s, self.e
         if sc == "historia":
-            melt = ease_out((t - (s(1) + 0.5)) / 2.0)
+            melt = ease_out((t - (s(1) + 0.3)) / 2.0)
             draw_chocolate(d, 540, 820, melt, t)
             # vapor de calor
             if melt > 0:
