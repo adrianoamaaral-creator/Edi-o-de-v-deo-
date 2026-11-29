@@ -149,6 +149,12 @@ class Video:
         if self.BG is None:
             self.BG = gradient((6, 24, 64), (30, 100, 180))
 
+    def word(self, i, w):
+        """Momento estimado em que o trecho w é dito na frase i (proporcional à posição no texto)."""
+        txt = self.SENTENCES[i][0]
+        a, b = self.times[i]
+        return a + (b - a) * txt.index(w) / len(txt)
+
     # para sobrescrever
     def make_stickers(self, s, e):
         return []
