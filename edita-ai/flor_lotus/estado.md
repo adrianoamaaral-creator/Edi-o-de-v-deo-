@@ -28,3 +28,7 @@ Cenas novas: Passo 1 Medidas (loja agenda 15 dias antes), Dica do sapato, Passo 
 Passo 3 Retirada (horário da loja), Passo 4 Devolução (capinha, sem lavar nem passar).
 Música: trilha original gerada (tools/musica_suave.py), ~14 dB abaixo da voz, abaixa quando há fala. Final -14 LUFS.
 Saída: output/flor_lotus/Flor_de_Lotus_Ajustes_Narrado.mp4 (60,4 s)
+
+## Próximo vídeo: "Cuidado com cada peça" (narrado, igual ao de ajustes)
+Roteiro: gancho → [revisão, se confirmada] → higienização → passadoria → capinha → "cuidada como se fosse a primeira vez" → chamada final.
+Aguardando o áudio. Ferramentas prontas: tools/musica_suave.py, tools/mix_voz.py, base de animação em tools/anim_ajustes_voz.py.
