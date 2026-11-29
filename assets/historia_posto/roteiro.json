@@ -1,0 +1,24 @@
+{
+  "titulo": "Regras do Posto 24h — Noite 1",
+  "beats": [
+    {"scene": "ext", "clock": "23:30", "text": "Meu primeiro turno no posto da estrada começou às onze e meia da noite.", "hl": {"posto": "g", "estrada": "g"}, "zoom": [1.0, 1.12], "focus": [0.5, 0.45]},
+    {"scene": "counter", "clock": "23:30", "text": "O frentista do turno anterior saiu quase correndo.", "hl": {"anterior": "g", "correndo": "r"}, "zoom": [1.05, 1.12], "focus": [0.5, 0.5]},
+    {"scene": "note", "clock": "23:31", "text": "Só deixou um papel colado no caixa. Regras do posto.", "hl": {"papel": "y", "regras": "y"}, "zoom": [1.0, 1.15], "focus": [0.5, 0.4]},
+    {"scene": "pump3", "clock": "23:58", "text": "Regra número um. Depois da meia-noite, a bomba três fica apagada. Se ela acender sozinha, não olhe pra ela.", "hl": {"um": "r", "três": "r", "acender": "r", "olhe": "r"}, "card": ["REGRA #1", "NÃO OLHE\nA BOMBA 3"], "zoom": [1.0, 1.1], "focus": [0.5, 0.45]},
+    {"scene": "ext_car", "clock": "23:59", "text": "Regra número dois. Se um carro sem placa parar, não vá até ele. Ele vai embora sozinho.", "hl": {"dois": "r", "sem": "r", "placa": "r", "sozinho": "g"}, "card": ["REGRA #2", "CARRO SEM PLACA?\nFIQUE NO CAIXA"], "zoom": [1.1, 1.25], "focus": [0.42, 0.55], "ghostcar": true},
+    {"scene": "coffee", "clock": "23:59", "text": "Regra número três. Ninguém toma café às três da manhã. Se alguém pedir, diga que acabou.", "hl": {"três": "r", "café": "g", "acabou": "r"}, "card": ["REGRA #3", "O CAFÉ\nACABOU"], "zoom": [1.0, 1.12], "focus": [0.35, 0.5]},
+    {"scene": "counter_lit", "clock": "00:40", "text": "Meia-noite e quarenta. A bomba três acendeu.", "hl": {"bomba": "r", "três": "r", "acendeu": "r"}, "zoom": [1.0, 1.25], "focus": [0.3, 0.32], "buzz": true},
+    {"scene": "counter_down", "clock": "00:41", "text": "Eu fiquei olhando pro chão. Por quarenta minutos.", "hl": {"chão": "y", "quarenta": "r"}, "zoom": [1.15, 1.05], "focus": [0.5, 0.55]},
+    {"scene": "ext_car", "clock": "02:15", "text": "Às duas e quinze, um carro preto parou na bomba três. Sem placa. Faróis apagados. Motor ligado.", "hl": {"preto": "r", "sem": "r", "placa": "r", "ligado": "r"}, "zoom": [1.0, 1.3], "focus": [0.42, 0.55], "engine": true},
+    {"scene": "counter_car", "clock": "02:16", "text": "Eu não saí do caixa. Vinte minutos depois, ele foi embora. Sozinho.", "hl": {"caixa": "g", "sozinho": "g"}, "zoom": [1.05, 1.15], "focus": [0.5, 0.45], "engine": true},
+    {"scene": "door", "clock": "03:00", "text": "Três da manhã. O sininho da porta tocou.", "hl": {"três": "r", "sininho": "y"}, "zoom": [1.0, 1.1], "focus": [0.5, 0.45], "bell": true},
+    {"scene": "woman", "clock": "03:00", "text": "Uma mulher de branco parou no balcão. E pediu um café.", "hl": {"branco": "w2", "café": "g"}, "zoom": [1.0, 1.12], "focus": [0.5, 0.42]},
+    {"scene": "woman", "clock": "03:01", "text": "Eu disse que tinha acabado. Ela sorriu.", "hl": {"acabado": "r", "sorriu": "r"}, "zoom": [1.12, 1.35], "focus": [0.5, 0.33], "smile": true},
+    {"scene": "woman_close", "clock": "03:01", "text": "Então eu espero o próximo turno.", "hl": {"espero": "r", "próximo": "r", "turno": "r"}, "zoom": [1.0, 1.15], "focus": [0.5, 0.4], "ghost": true, "quote": true},
+    {"scene": "note_back", "clock": "03:02", "text": "Aí eu virei o papel. Atrás, tinha mais uma regra. Escrita com outra letra.", "hl": {"papel": "y", "mais": "r", "regra": "r", "outra": "r", "letra": "r"}, "card": ["ÚLTIMA REGRA", "NÃO ESPERE\nCOM ELA"], "zoom": [1.0, 1.12], "focus": [0.5, 0.45]},
+    {"scene": "note_back", "clock": "03:02", "text": "Se ela disser que vai esperar o próximo turno, não espere com ela. O próximo turno não vem.", "hl": {"não": "r", "espere": "r", "vem": "r"}, "zoom": [1.12, 1.3], "focus": [0.5, 0.5]},
+    {"scene": "clock", "clock": "05:59", "text": "O relógio do caixa marca cinco e cinquenta e nove.", "hl": {"cinco": "r", "cinquenta": "r", "nove": "r"}, "zoom": [1.0, 1.2], "focus": [0.5, 0.4]},
+    {"scene": "final", "clock": "05:59", "text": "Faz muito tempo que ele marca cinco e cinquenta e nove.", "hl": {"muito": "r", "tempo": "r"}, "zoom": [1.0, 1.15], "focus": [0.5, 0.45], "glitch": true},
+    {"scene": "end", "clock": "05:59", "text": "", "pause": 3.2}
+  ]
+}
