@@ -4,7 +4,7 @@ Gera PASTA/voz.wav e PASTA/timeline.json (início/fim de cada beat e de cada pal
 import sys, json, re, wave, subprocess, os, numpy as np
 R, MODEL, OUT = sys.argv[1:4]; os.makedirs(OUT, exist_ok=True)
 SR = 22050; GAP_S, GAP_B, LEAD = 0.22, 0.45, 0.6
-beats = json.load(open(R))["beats"]
+ROT = json.load(open(R)); beats = ROT["beats"]
 
 def synth(text, ls):
     p = f"{OUT}/_s.wav"
@@ -42,5 +42,5 @@ for b in beats:
     tl.append(dict(b, t0=round(b0, 3), t1=round(t, 3), words=words))
 a = np.concatenate(audio); a = a / (np.abs(a).max() + 1e-9) * 0.9
 w = wave.open(f"{OUT}/voz.wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((a * 32767).astype(np.int16).tobytes()); w.close()
-json.dump(dict(dur=round(t, 3), beats=tl), open(f"{OUT}/timeline.json", "w"), ensure_ascii=False, indent=1)
+json.dump(dict(dur=round(t, 3), beats=tl, noite=ROT.get("noite", "1"), proxima=ROT.get("proxima", "NOITE 2")), open(f"{OUT}/timeline.json", "w"), ensure_ascii=False, indent=1)
 os.remove(f"{OUT}/_s.wav"); print("duração", round(t, 2))

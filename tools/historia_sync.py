@@ -2,7 +2,7 @@
 Os trechos de fala (início/fim + texto) vêm de transcribe.py, agrupados por beat em SEGMENTOS.json.
 Uso: historia_sync.py roteiro.json SEGMENTOS.json saida_timeline.json"""
 import sys, json, re
-rot = json.load(open(sys.argv[1]))["beats"]; sg = json.load(open(sys.argv[2])); OUT = sys.argv[3]
+ROT = json.load(open(sys.argv[1])); rot = ROT["beats"]; sg = json.load(open(sys.argv[2])); OUT = sys.argv[3]
 def weight(w):
     v = len(re.findall(r"[aeiouáéíóúâêôãõà]+", w.lower())) or 1
     return v + 0.15 * len(w)
@@ -22,4 +22,4 @@ for i, (b, segs) in enumerate(zip(spoken, sg["beats"])):
     tl.append(dict(b, text=" ".join(s[2] for s in segs), t0=round(t0, 3), t1=round(t1, 3), words=words))
 end = [b for b in rot if not b.get("text")][0]
 dur = sg["cut"] + sg["end_pause"]; tl.append(dict(end, t0=sg["cut"], t1=dur, words=[]))
-json.dump(dict(dur=round(dur, 3), beats=tl), open(OUT, "w"), ensure_ascii=False, indent=1); print("duração", dur)
+json.dump(dict(dur=round(dur, 3), beats=tl, noite=ROT.get("noite", "1"), proxima=ROT.get("proxima", "NOITE 2")), open(OUT, "w"), ensure_ascii=False, indent=1); print("duração", dur)

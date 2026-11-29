@@ -1,0 +1,402 @@
+{
+ "titulo": "Regras do Posto 24h — Noite 2",
+ "noite": "2",
+ "proxima": "NOITE 3",
+ "beats": [
+  {
+   "scene": "ext",
+   "clock": "23:30",
+   "text": "Eu não lembro de ter voltado pra casa. Mas às onze e meia, eu estava no caixa de novo.",
+   "hl": {
+    "lembro": "r",
+    "casa": "g",
+    "caixa": "g",
+    "novo": "r"
+   },
+   "zoom": [
+    1.0,
+    1.12
+   ],
+   "focus": [
+    0.5,
+    0.45
+   ]
+  },
+  {
+   "scene": "note2",
+   "clock": "23:31",
+   "text": "O papel tinha mudado. Agora tinha regras novas.",
+   "hl": {
+    "mudado": "r",
+    "regras": "y",
+    "novas": "y"
+   },
+   "zoom": [
+    1.0,
+    1.15
+   ],
+   "focus": [
+    0.5,
+    0.4
+   ]
+  },
+  {
+   "scene": "phone",
+   "clock": "23:31",
+   "text": "Regra número cinco. Se o telefone do posto tocar, atenda. Mas nunca diga o seu nome.",
+   "hl": {
+    "cinco": "r",
+    "telefone": "y",
+    "atenda": "g",
+    "nunca": "r",
+    "nome": "r"
+   },
+   "card": [
+    "REGRA #5",
+    "NUNCA DIGA\nO SEU NOME"
+   ],
+   "zoom": [
+    1.0,
+    1.1
+   ],
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "scene": "wc",
+   "clock": "23:32",
+   "text": "Regra número seis. O banheiro fica trancado por fora. Se baterem lá de dentro, não abra.",
+   "hl": {
+    "seis": "r",
+    "banheiro": "y",
+    "trancado": "r",
+    "dentro": "r",
+    "abra": "r"
+   },
+   "card": [
+    "REGRA #6",
+    "NÃO ABRA\nO BANHEIRO"
+   ],
+   "zoom": [
+    1.0,
+    1.1
+   ],
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "scene": "pump3_lit",
+   "clock": "23:32",
+   "text": "Regra número sete. Quando a bomba três apagar, saia. Não espere o relógio.",
+   "hl": {
+    "sete": "r",
+    "três": "r",
+    "apagar": "r",
+    "saia": "g",
+    "relógio": "r"
+   },
+   "card": [
+    "REGRA #7",
+    "A BOMBA 3 APAGOU?\nSAIA"
+   ],
+   "zoom": [
+    1.0,
+    1.1
+   ],
+   "focus": [
+    0.5,
+    0.45
+   ]
+  },
+  {
+   "scene": "phone",
+   "clock": "01:10",
+   "text": "Uma e dez. O telefone tocou.",
+   "hl": {
+    "telefone": "y",
+    "tocou": "r"
+   },
+   "zoom": [
+    1.05,
+    1.2
+   ],
+   "focus": [
+    0.5,
+    0.4
+   ],
+   "ring": true
+  },
+  {
+   "scene": "counter_phone",
+   "clock": "01:10",
+   "text": "Eu atendi. Era a voz da minha mãe.",
+   "hl": {
+    "atendi": "g",
+    "mãe": "r"
+   },
+   "zoom": [
+    1.05,
+    1.18
+   ],
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "scene": "phone_close",
+   "clock": "01:11",
+   "text": "Filho... me fala o seu nome. Eu esqueci.",
+   "hl": {
+    "filho": "w2",
+    "nome": "r",
+    "esqueci": "r"
+   },
+   "zoom": [
+    1.0,
+    1.15
+   ],
+   "focus": [
+    0.5,
+    0.45
+   ],
+   "ghost": true,
+   "quote": true
+  },
+  {
+   "scene": "counter_down",
+   "clock": "01:11",
+   "text": "Eu desliguei. Sem dizer nada.",
+   "hl": {
+    "desliguei": "g",
+    "nada": "r"
+   },
+   "zoom": [
+    1.15,
+    1.05
+   ],
+   "focus": [
+    0.5,
+    0.55
+   ]
+  },
+  {
+   "scene": "wc",
+   "clock": "02:30",
+   "text": "Duas e meia. Alguém bateu na porta do banheiro. Por dentro.",
+   "hl": {
+    "bateu": "r",
+    "banheiro": "y",
+    "dentro": "r"
+   },
+   "zoom": [
+    1.0,
+    1.2
+   ],
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "knock": true
+  },
+  {
+   "scene": "wc",
+   "clock": "02:31",
+   "text": "Me tira daqui. Hoje é a minha vez de ir embora.",
+   "hl": {
+    "tira": "r",
+    "vez": "r",
+    "embora": "r"
+   },
+   "zoom": [
+    1.2,
+    1.4
+   ],
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "ghost": true,
+   "quote": true,
+   "knock": true
+  },
+  {
+   "scene": "counter_down",
+   "clock": "02:31",
+   "text": "Era a voz do frentista que saiu correndo na primeira noite.",
+   "hl": {
+    "frentista": "y",
+    "correndo": "r",
+    "primeira": "r"
+   },
+   "zoom": [
+    1.05,
+    1.2
+   ],
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "scene": "woman_cup",
+   "clock": "03:00",
+   "text": "Às três, ela voltou. Dessa vez, trouxe um café. Pra mim.",
+   "hl": {
+    "três": "r",
+    "voltou": "r",
+    "café": "g",
+    "mim": "r"
+   },
+   "zoom": [
+    1.0,
+    1.15
+   ],
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "scene": "woman_cup",
+   "clock": "03:01",
+   "text": "Eu não bebi. Ela ficou me olhando até amanhecer.",
+   "hl": {
+    "bebi": "g",
+    "olhando": "r",
+    "amanhecer": "y"
+   },
+   "zoom": [
+    1.15,
+    1.35
+   ],
+   "focus": [
+    0.5,
+    0.33
+   ]
+  },
+  {
+   "scene": "pump3_off",
+   "clock": "05:58",
+   "text": "Cinco e cinquenta e oito. A bomba três apagou.",
+   "hl": {
+    "bomba": "r",
+    "três": "r",
+    "apagou": "r"
+   },
+   "zoom": [
+    1.0,
+    1.15
+   ],
+   "focus": [
+    0.5,
+    0.45
+   ]
+  },
+  {
+   "scene": "ext_run",
+   "clock": "05:58",
+   "text": "Eu corri. Pela primeira vez, o céu estava clareando.",
+   "hl": {
+    "corri": "r",
+    "céu": "y",
+    "clareando": "y"
+   },
+   "zoom": [
+    1.0,
+    1.1
+   ],
+   "focus": [
+    0.4,
+    0.6
+   ]
+  },
+  {
+   "scene": "ext_dawn",
+   "clock": "06:00",
+   "text": "Seis horas. Eu tinha saído.",
+   "hl": {
+    "seis": "g",
+    "saído": "g"
+   },
+   "zoom": [
+    1.0,
+    1.4
+   ],
+   "focus": [
+    0.85,
+    0.5
+   ]
+  },
+  {
+   "scene": "store_window",
+   "clock": "06:00",
+   "text": "Mas, lá dentro, atrás do caixa, tinha alguém com o meu boné.",
+   "hl": {
+    "dentro": "r",
+    "caixa": "y",
+    "meu": "r",
+    "boné": "r"
+   },
+   "zoom": [
+    1.0,
+    1.15
+   ],
+   "focus": [
+    0.5,
+    0.45
+   ]
+  },
+  {
+   "scene": "store_window",
+   "clock": "06:00",
+   "text": "O telefone tocou. E ele atendeu. Com a minha voz.",
+   "hl": {
+    "telefone": "y",
+    "atendeu": "r",
+    "minha": "r",
+    "voz": "r"
+   },
+   "zoom": [
+    1.15,
+    1.35
+   ],
+   "focus": [
+    0.5,
+    0.42
+   ],
+   "ring": true
+  },
+  {
+   "scene": "store_window",
+   "clock": "06:01",
+   "text": "Posto vinte e quatro horas... boa noite.",
+   "hl": {
+    "boa": "r",
+    "noite": "r"
+   },
+   "zoom": [
+    1.7,
+    1.95
+   ],
+   "focus": [
+    0.5,
+    0.43
+   ],
+   "ghost": true,
+   "quote": true,
+   "glitch": true,
+   "night_to": "2"
+  },
+  {
+   "scene": "end",
+   "clock": "06:01",
+   "text": "",
+   "pause": 3.2
+  }
+ ]
+}

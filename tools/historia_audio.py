@@ -66,6 +66,19 @@ for b in TL["beats"]:
                 k = np.arange(int(rng.uniform(0.03, 0.15) * SR)); g = (rng.normal(0, 1, len(k)) * np.sign(np.sin(2 * np.pi * rng.uniform(200, 900) * k / SR))) * 0.12
                 add(g, gt, rng.uniform(0.2, 0.8))
             gt += 0.12
+    if b.get("ring"):   # telefone tocando (mesmo padrão do vídeo)
+        end = wt(b, "atendeu") if any(norm(x[0]) == "atendeu" for x in b["words"]) else t0 + 3.2
+        k = np.arange(int(1.05 * SR)) / SR; burst = (np.sin(2 * np.pi * 440 * k) + np.sin(2 * np.pi * 480 * k)) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 20 * k))) * 0.09
+        burst *= np.minimum(1, np.minimum(k / 0.01, (k[-1] - k) / 0.01 + 1e-3)); rt = t0
+        while rt < end: add(burst[: int(min(1.05, end - rt) * SR)], rt, 0.4 if s == "phone" else 0.25, 1.0 if s == "phone" else 0.5); rt += 1.6
+    if b.get("knock"):  # batidas na porta
+        kts = ([t0 + 0.2 + k * 1.7 + d for k in range(int((t1 - t0) / 1.7)) for d in (0, 0.22, 0.44)] if b.get("ghost")
+               else [wt(b, "bateu") + d for d in (0.1, 0.35, 0.6, 1.2, 1.45)])
+        k = np.arange(int(0.3 * SR)) / SR; knock = (np.sin(2 * np.pi * 95 * k) * 0.8 + lpf(rng.normal(0, 1, len(k)), 1 / 6) * 0.6) * np.exp(-k * 28) * 0.7
+        for kt in kts: add(knock, kt, 0.5)
+    if s == "pump3_off":
+        k = np.arange(int(0.8 * SR)) / SR; ton = wt(b, "apagou")
+        add(np.sign(np.sin(2 * np.pi * 100 * k)) * 0.05 * np.exp(-k * 5) + np.sin(2 * np.pi * 60 * k) * np.exp(-k * 18) * 0.6, ton, 0.6)
     if s == "end":
         k = np.arange(int(3 * SR)) / SR; f = 38 + 50 * np.exp(-k * 4)
         add(np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-k * 1.2) * 0.7, t0)

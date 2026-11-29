@@ -11,6 +11,7 @@ FD, TLF, OUTP = sys.argv[1], sys.argv[2], sys.argv[3]
 W, H, FPS = 1080, 1920, 30
 SC = 1.2; BW, BH = int(W * SC), int(H * SC)
 TL = json.load(open(TLF)); DUR = TL["dur"]; BEATS = TL["beats"]
+NIGHT = TL.get("noite", "1"); NEXT = TL.get("proxima", "NOITE 2")
 INTER = "/usr/share/fonts/opentype/inter/"
 
 _fc = {}
@@ -64,7 +65,7 @@ def vgrad(c, y0, y1, top, bot):
         c.d.line((0, y, BW, y), fill=tuple(int(top[i] + (bot[i] - top[i]) * k) for i in range(3)))
 
 # ---------------- personagens ----------------
-def attendant(c, cx, cy, down=False):
+def attendant(c, cx, cy, down=False, phone=False, double=False):
     c.rect(cx - 125, cy + 70, cx + 125, cy + 420, SHIRT, OUT, 5, 60)                   # corpo
     c.rect(cx - 125, cy + 70, cx - 60, cy + 420, CAP, None, 0, 30); c.rect(cx + 60, cy + 70, cx + 125, cy + 420, CAP, None, 0, 30)  # colete
     c.rect(cx - 125, cy + 70, cx + 125, cy + 420, None, OUT, 5, 60)
@@ -78,9 +79,16 @@ def attendant(c, cx, cy, down=False):
         c.line([(cx - 38, cy + 26), (cx - 16, cy + 30)], OUT, 6); c.line([(cx + 16, cy + 30), (cx + 38, cy + 26)], OUT, 6)
         c.line([(cx - 14, cy + 52), (cx - 5, cy + 48), (cx + 5, cy + 53), (cx + 14, cy + 49)], OUT, 4)
         c.poly([(cx + 92, cy - 8), (cx + 84, cy + 14), (cx + 100, cy + 14)], (150, 200, 235)); c.ell(cx + 92, cy + 16, 9, 9, (150, 200, 235))
+    elif double:
+        c.ell(cx - 28, cy + 6, 13, 15, (5, 5, 6)); c.ell(cx + 28, cy + 6, 13, 15, (5, 5, 6))
+        c.arc((cx - 58, cy - 4, cx + 58, cy + 62), 15, 165, (110, 10, 16), 5)
     else:
-        c.ell(cx - 27, cy + 8, 8, 9, OUT); c.ell(cx + 27, cy + 8, 8, 9, OUT)
+        r = 11 if phone else 8
+        c.ell(cx - 27, cy + 8, r, r + 1, OUT); c.ell(cx + 27, cy + 8, r, r + 1, OUT)
         c.line([(cx - 13, cy + 42), (cx + 13, cy + 42)], OUT, 4)
+    if phone:
+        c.line([(cx + 112, cy + 190), (cx + 120, cy + 110), (cx + 92, cy + 62)], SHIRT, 42); c.ell(cx + 90, cy + 58, 24, 24, SKIN, OUT, 4)
+        c.rect(cx + 70, cy - 40, cx + 104, cy + 86, (34, 34, 38), OUT, 4, 16)
 
 def woman(c, cx, cy, smile=False, scale=1.0):
     k = scale; f = lambda dx, dy: (cx + dx * k, cy + dy * k)
@@ -118,15 +126,15 @@ def pump(c, x, base, num, lit, dark=False):
     c.ell(x, base - 250, 30, 30, (245, 245, 240) if (num != 3 or lit) else (70, 70, 74), OUT, 4)
     c.text(x, base - 248, str(num), BLACK, 38, (30, 30, 30) if (num != 3 or lit) else (30, 30, 34))
 
-def ext(lit=False, with_car=False):
-    c = C(); vgrad(c, 0, 1100, (6, 8, 20), (28, 34, 60))
+def ext(lit=False, with_car=False, dawn=False, runner=False):
+    c = C(); vgrad(c, 0, 1100, (6, 8, 20), (28, 34, 60)) if not dawn else vgrad(c, 0, 1100, (34, 34, 78), (236, 132, 104))
     rnd = random.Random(7)
-    for _ in range(90): c.ell(rnd.uniform(0, 1080), rnd.uniform(0, 720), 2, 2, (200, 205, 225, ) )
-    c.ell(860, 250, 52, 52, (232, 230, 210)); c.ell(884, 236, 50, 50, (10, 12, 26))
+    for _ in range(0 if dawn else 90): c.ell(rnd.uniform(0, 1080), rnd.uniform(0, 720), 2, 2, (200, 205, 225, ) )
+    c.ell(860, 250, 52, 52, (232, 230, 210)); c.ell(884, 236, 50, 50, (10, 12, 26) if not dawn else (52, 48, 92))
     c.poly([(0, 1060), (160, 990), (330, 1030), (520, 970), (720, 1040), (900, 985), (1080, 1030), (1080, 1100), (0, 1100)], (14, 18, 32))
     c.rect(0, 1090, 1080, 1920, (34, 36, 44)); c.rect(0, 1480, 1080, 1700, (24, 25, 31))
     for x in range(-40, 1100, 170): c.rect(x, 1585, x + 90, 1597, (200, 190, 120))
-    c.glow(420, 1170, 400, 90, (255, 236, 190), 70, 30)
+    if not dawn: c.glow(420, 1170, 400, 90, (255, 236, 190), 70, 30)
     # placa POSTO 24H
     c.rect(52, 560, 64, 1180, (90, 90, 96)); c.rect(10, 420, 130, 590, (230, 230, 228), OUT, 4, 10)
     c.text(70, 470, "POSTO", BLACK, 30, RED); c.text(70, 535, "24H", BLACK, 52, (30, 30, 30))
@@ -137,13 +145,21 @@ def ext(lit=False, with_car=False):
     c.rect(815, 900, 1035, 1060, (255, 224, 150), OUT, 4); c.ell(905, 1010, 22, 22, (120, 90, 60)); c.rect(885, 1030, 925, 1060, (90, 70, 60))
     # cobertura + pilares + bombas
     for px in (150, 690): c.rect(px - 13, 705, px + 13, 1180, (178, 178, 184), OUT, 3)
-    c.glow(330, 760, 260, 60, (255, 240, 200), 120, 30)
+    if not dawn: c.glow(330, 760, 260, 60, (255, 240, 200), 120, 30)
     if lit: c.glow(580, 760, 80, 50, (190, 255, 210), 140, 25)
     c.rect(80, 640, 760, 712, (216, 216, 222), OUT, 4); c.rect(80, 690, 760, 712, RED, OUT, 4)
     for lx, on in ((210, 1), (330, 1), (450, 1), (580, lit)):
-        c.rect(lx - 40, 712, lx + 40, 722, (255, 248, 220) if on else (60, 60, 64))
+        c.rect(lx - 40, 712, lx + 40, 722, (255, 248, 220) if on and not dawn else (60, 60, 64))
     for i, x in enumerate((260, 420, 580)): pump(c, x, 1180, i + 1, lit if i == 2 else False)
     if with_car: car(c, 470, 1105, 1.0)
+    if dawn:
+        c.rect(887, 965, 923, 1060, CAP); c.chord((885, 975, 925, 1015), 180, 360, CAP); c.ell(905, 1000, 16, 16, SKIN)
+        c.overlay((255, 140, 90), 26)
+    if runner:
+        x, y = 330, 1540
+        c.line([(x - 10, y + 60), (x - 50, y + 120), (x - 80, y + 120)], (40, 44, 60), 16); c.line([(x + 10, y + 60), (x + 50, y + 105), (x + 40, y + 150)], (40, 44, 60), 16)
+        c.rect(x - 32, y - 10, x + 32, y + 70, SHIRT, OUT, 4, 14); c.line([(x - 30, y + 5), (x - 70, y + 40)], SHIRT, 14); c.line([(x + 30, y + 5), (x + 70, y - 25)], SHIRT, 14)
+        c.ell(x, y - 40, 30, 30, SKIN, OUT, 4); c.chord((x - 32, y - 76, x + 32, y - 20), 180, 360, CAP, OUT, 3)
     return c.rgb()
 
 def pump3(lit):
@@ -164,7 +180,7 @@ def pump3(lit):
     c.text(540, 676, "3", BLACK, 150, (30, 30, 30))
     return c.rgb()
 
-def counter(state="off", down=False, with_car=False, final=False):
+def counter(state="off", down=False, with_car=False, final=False, phone=False):
     c = C(TEAL); c.rect(0, 0, 1080, 190, TEAL_D)
     c.glow(540, 160, 330, 70, (220, 245, 240), 120, 30); c.rect(290, 150, 790, 168, (235, 250, 245), OUT, 3, 8)
     # janela com o posto lá fora
@@ -184,7 +200,7 @@ def counter(state="off", down=False, with_car=False, final=False):
     # papel das regras na parede
     c.poly([(36, 950), (120, 942), (128, 1060), (44, 1068)], (240, 232, 210), OUT, 3)
     for i in range(5): c.line([(52, 972 + i * 17), (112, 968 + i * 17)], (60, 70, 120), 3)
-    attendant(c, 540, 900, down)
+    attendant(c, 540, 900, down, phone)
     c.rect(0, 1150, 1080, 1200, WOOD, OUT, 5); c.rect(0, 1200, 1080, 1920, WOOD_D, OUT, 5)
     for x in (270, 540, 810): c.line([(x, 1240), (x, 1920)], (90, 56, 34), 6)
     c.rect(720, 1035, 920, 1150, (60, 62, 70), OUT, 5, 12); c.rect(745, 1050, 895, 1095, (120, 200, 160), OUT, 3, 6)
@@ -217,15 +233,15 @@ def wrap(txt, font, size, maxw):
         out.append(line)
     return out
 
-def note(back=False):
+def note(back=False, rules=None, title="REGRAS DO POSTO"):
     c = C((28, 44, 48))
     for y in range(0, 1920, 120): c.line([(0, y), (1080, y)], (32, 50, 54), 3)
     p = C((0, 0, 0)); p.im = Image.new("RGBA", (BW, BH), (0, 0, 0, 0)); p.d = ImageDraw.Draw(p.im)
     p.rect(150, 300, 930, 1290, (226, 220, 200) if back else (242, 234, 212), OUT, 5, 6)
     if not back:
-        p.text(540, 410, "REGRAS DO POSTO", "Caveat.ttf", 92, (30, 36, 80)); p.line([(260, 460), (820, 455)], (30, 36, 80), 5)
+        p.text(540, 410, title, "Caveat.ttf", 92, (30, 36, 80)); p.line([(260, 460), (820, 455)], (30, 36, 80), 5)
         y = 520
-        for r in ["1. Depois da meia-noite, a bomba 3 fica apagada. Se acender sozinha, NÃO OLHE.",
+        for r in rules or ["1. Depois da meia-noite, a bomba 3 fica apagada. Se acender sozinha, NÃO OLHE.",
                   "2. Carro sem placa? Não vá até ele. Ele vai embora sozinho.",
                   "3. Ninguém toma café às 3h. Se pedirem: acabou."]:
             for ln in wrap(r, "Caveat.ttf", 58, 660):
@@ -303,6 +319,72 @@ def end_scene():
     c = C((6, 6, 10)); c.glow(540, 900, 420, 300, (120, 10, 20), 70, 120)
     return c.rgb()
 
+
+# ---------------- cenas da Noite 2 ----------------
+def phone_scene():
+    c = C(TEAL); c.rect(0, 0, 1080, 200, TEAL_D); c.rect(0, 1320, 1080, 1920, TEAL_D); c.line([(0, 1320), (1080, 1320)], OUT, 6)
+    c.glow(540, 820, 330, 420, (200, 240, 230), 40, 60)
+    c.rect(400, 560, 720, 1130, (226, 216, 190), OUT, 7, 34)
+    c.rect(450, 600, 670, 680, (130, 190, 150), OUT, 4, 8); c.text(560, 642, "POSTO 24H", "SpaceMono-Bold.ttf", 26, (30, 60, 40))
+    for i in range(4):
+        for j in range(3): c.rect(470 + j * 66, 740 + i * 82, 520 + j * 66, 798 + i * 82, (250, 248, 240), OUT, 3, 10)
+    c.line([(330, 1080), (380, 1150), (320, 1200), (390, 1250), (330, 1290), (480, 1300), (560, 1130)], OUT, 8)
+    c.rect(290, 520, 372, 1090, (34, 34, 38), OUT, 6, 30); c.ell(331, 560, 58, 52, (34, 34, 38), OUT, 6); c.ell(331, 1050, 58, 52, (34, 34, 38), OUT, 6)
+    return c.rgb()
+
+def phone_close():
+    c = C((12, 8, 12)); c.glow(540, 860, 520, 640, (120, 10, 20), 120, 120)
+    L = Image.new("RGBA", (S(1000), S(330)), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    d.rounded_rectangle((S(150), S(110), S(850), S(220)), radius=S(50), fill=(34, 34, 38), outline=OUT, width=S(8))
+    for x in (150, 850): d.ellipse((S(x - 150), S(10), S(x + 150), S(320)), fill=(34, 34, 38), outline=OUT, width=S(8))
+    for x in (150, 850):
+        for k in range(-2, 3):
+            for m in range(-1, 2): d.ellipse((S(x + k * 34 - 9), S(165 + m * 34 - 9), S(x + k * 34 + 9), S(165 + m * 34 + 9)), fill=(12, 12, 14))
+    L = L.rotate(28, resample=Image.BICUBIC, expand=True); c.im.alpha_composite(L, (S(540) - L.width // 2, S(860) - L.height // 2))
+    for k in range(3): c.arc((640 - 120 - k * 70, 520 - 120 - k * 70, 640 + 120 + k * 70, 520 + 120 + k * 70), 280, 350, (230, 210, 215), 10)
+    return c.rgb()
+
+def wc_scene():
+    c = C(TEAL); c.rect(0, 0, 1080, 200, TEAL_D); c.glow(540, 170, 300, 60, (220, 245, 240), 90, 30)
+    for i, y in enumerate(range(1380, 1920, 110)):
+        for j, x in enumerate(range(0, 1080, 135)): c.rect(x, y, x + 135, y + 110, (58, 62, 68) if (i + j) % 2 else (46, 50, 56))
+    c.glow(540, 1380, 230, 18, (255, 30, 30), 160, 14)
+    c.rect(320, 360, 760, 1385, (92, 100, 108), OUT, 7, 6); c.rect(360, 400, 720, 1345, None, (70, 76, 84), 5, 4)
+    c.rect(465, 470, 615, 560, (245, 245, 245), OUT, 4, 10); c.text(540, 516, "WC", BLACK, 56, (30, 30, 30))
+    c.ell(395, 900, 20, 20, (190, 190, 196), OUT, 4); c.rect(370, 895, 440, 910, (190, 190, 196), OUT, 3, 6)
+    c.rect(640, 820, 800, 850, (200, 200, 206), OUT, 4, 6); c.rect(770, 760, 790, 830, (200, 200, 206), OUT, 3)
+    c.arc((760, 830, 830, 900), 180, 360, (170, 170, 176), 8); c.rect(755, 862, 835, 940, (206, 164, 60), OUT, 4, 10); c.ell(795, 895, 7, 7, OUT)
+    for k in range(4): c.line([(500 + k * 22, 1180), (480 + k * 22, 1300)], (70, 76, 84), 4)
+    return c.rgb()
+
+def woman_cup():
+    c = C(); c.im = woman_scene(False).convert("RGBA"); c.d = ImageDraw.Draw(c.im)
+    c.poly([(480, 1105), (600, 1105), (585, 1235), (495, 1235)], (245, 242, 236), OUT, 5); c.rect(487, 1150, 593, 1185, (150, 92, 54))
+    for k in (-25, 0, 25): c.line([(540 + k, 1090), (530 + k, 1050), (550 + k, 1010), (538 + k, 970)], (200, 205, 215, 150), 6)
+    return c.rgb()
+
+def store_window():
+    c = C((52, 58, 80))
+    c.rect(0, 260, 1080, 330, RED, OUT, 5); c.text(540, 295, "CONVENIÊNCIA", BLACK, 40, (245, 245, 240))
+    c.rect(80, 400, 1000, 1260, (255, 222, 150), OUT, 16)
+    c.rect(170, 540, 270, 700, (226, 216, 190), OUT, 4, 12); c.rect(150, 530, 185, 690, (34, 34, 38), OUT, 3, 10)
+    attendant(c, 540, 820, double=True)
+    c.line([(650, 960), (740, 860), (770, 700)], SHIRT, 44); c.ell(772, 680, 30, 30, SKIN, OUT, 4)
+    c.rect(88, 1060, 992, 1110, WOOD, OUT, 5); c.rect(88, 1110, 992, 1252, WOOD_D)
+    c.rect(80, 400, 1000, 1260, None, OUT, 16); c.rect(322, 400, 338, 1260, OUT)
+    c.line([(160, 470), (300, 640)], (255, 255, 255, 70), 10); c.line([(820, 900), (930, 1040)], (255, 255, 255, 50), 8)
+    c.rect(0, 1270, 1080, 1920, (60, 60, 70)); c.overlay((255, 140, 90), 30)
+    return c.rgb()
+
+def ringing(b, t):
+    end = word_t(b, "atendeu") if any(norm(w[0]) == "atendeu" for w in b["words"]) else b["t0"] + 3.2
+    return b.get("ring") and t < end and ((t - b["t0"]) % 1.6) < 1.05
+
+def knock_times(b):
+    if not b.get("knock"): return []
+    if b.get("ghost"): return [b["t0"] + 0.2 + k * 1.7 + d for k in range(int((b["t1"] - b["t0"]) / 1.7)) for d in (0, 0.22, 0.44)]
+    t0 = word_t(b, "bateu"); return [t0 + d for d in (0.1, 0.35, 0.6, 1.2, 1.45)]
+
 # ---------------- cache de cenas ----------------
 CACHE = {}
 def base(key):
@@ -313,7 +395,11 @@ def base(key):
              "counter_car": lambda: counter("on", False, True), "final": lambda: counter("on", False, False, True),
              "coffee": coffee, "note": lambda: note(False), "note_back": lambda: note(True), "door": door,
              "woman": lambda: woman_scene(False), "woman_smile": lambda: woman_scene(True), "woman_close": woman_close,
-             "clock": clock_scene, "end": end_scene}[key]()
+             "clock": clock_scene, "end": end_scene,
+             "note2": lambda: note(False, ["5. Se o telefone tocar, atenda. NUNCA diga o seu nome.", "6. O banheiro fica trancado por fora. Se baterem lá dentro, não abra.", "7. Quando a bomba 3 apagar, SAIA. Não espere o relógio."], "REGRAS - NOITE 2"),
+             "phone": phone_scene, "phone_close": phone_close, "wc": wc_scene, "woman_cup": woman_cup, "store_window": store_window,
+             "counter_phone": lambda: counter("on", False, False, False, True),
+             "ext_dawn": lambda: ext(False, False, True), "ext_run": lambda: ext(False, False, True, True)}[key]()
         CACHE[key] = b
     return CACHE[key]
 
@@ -328,9 +414,11 @@ def frame_base(b, t):
     s = b["scene"]
     if s == "ext_car": return base("ext_car_off" if b.get("ghostcar") else "ext_car")
     if s == "pump3": return base("pump3_on" if flick(t, word_t(b, "acender")) else "pump3_off")
+    if s == "pump3_lit": return base("pump3_on")
+    if s == "pump3_off": return base("pump3_off" if flick(t, word_t(b, "apagou")) else "pump3_on")
     if s == "counter": key = "counter_off"
     elif s == "counter_lit": key = "counter_on" if flick(t, word_t(b, "acendeu")) else "counter_off"
-    elif s in ("counter_down", "counter_car", "final", "clock"): key = s
+    elif s in ("counter_down", "counter_car", "final", "clock", "counter_phone"): key = s
     elif s == "woman": key = "woman_smile" if b.get("smile") and t >= word_t(b, "sorriu") else "woman"
     else: key = s
     return base(key)
@@ -351,6 +439,12 @@ def dynamic(b, t, img):
         gl = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(gl).text((S(540), S(770)), txt, font=F("SpaceMono-Bold.ttf", S(250)), fill=(255, 30, 30, 200), anchor="mm")
         im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(S(18))))
         d.text((S(540), S(770)), txt, font=F("SpaceMono-Bold.ttf", S(250)), fill=(255, 60, 50), anchor="mm")
+        return im
+    if b.get("ring") and ringing(b, t):
+        im = img.convert("RGBA"); d = ImageDraw.Draw(im); cx, cy = (330, 520) if s == "phone" else (170, 520)
+        for k in range(3):
+            r = 70 + k * 45 + 8 * math.sin(t * 30)
+            for a0, a1 in ((200, 250), (290, 340)): d.arc((S(cx - r), S(cy - r), S(cx + r), S(cy + r)), a0, a1, fill=(255, 230, 120), width=S(9))
         return im
     if s == "door":
         im = img.convert("RGBA"); tb = word_t(b, "sininho") + 0.35; dt = t - tb
@@ -420,6 +514,7 @@ for bi, b in enumerate(BEATS):
     if b.get("card"): CARDS[bi] = render_card(*b["card"])
 
 def ease(x): x = min(max(x, 0), 1); return x * x * (3 - 2 * x)
+def s_ring(b): return b["scene"] == "phone"
 
 def frame(t):
     bi = next((i for i, b in enumerate(BEATS) if t < b["t1"]), len(BEATS) - 1); b = BEATS[bi]
@@ -428,14 +523,16 @@ def frame(t):
         im = base("end").copy(); d = ImageDraw.Draw(im); a = ease((t - b["t0"]) / 0.8)
         d.text((S(540), S(860)), "CONTINUA...", font=F("Anton-Regular.ttf", S(150)), fill=tuple(int(v * a) for v in (245, 245, 245)), anchor="mm")
         d.rounded_rectangle((S(400), S(990), S(680), S(1060)), radius=S(12), fill=tuple(int(v * a) for v in (205, 30, 34)))
-        d.text((S(540), S(1026)), "NOITE 2", font=F(BOLD, S(44)), fill=tuple(int(v * a) for v in (255, 255, 255)), anchor="mm")
-        d.text((S(540), S(1150)), "comenta TURNO pra parte 2", font=F(BOLD, S(42)), fill=tuple(int(v * a) for v in (170, 170, 175)), anchor="mm")
+        d.text((S(540), S(1026)), NEXT, font=F(BOLD, S(44)), fill=tuple(int(v * a) for v in (255, 255, 255)), anchor="mm")
+        d.text((S(540), S(1150)), "comenta TURNO pra parte " + re.sub(r"\D", "", NEXT), font=F(BOLD, S(42)), fill=tuple(int(v * a) for v in (170, 170, 175)), anchor="mm")
         img = im.resize((W, H), Image.LANCZOS)
     else:
         src = frame_base(b, t); src = dynamic(b, t, src)
         z0, z1 = b.get("zoom", [1, 1.1]); z = z0 + (z1 - z0) * ease(p)
         fx, fy = b.get("focus", [0.5, 0.5])
         fx += 0.004 * math.sin(t * 0.9); fy += 0.003 * math.sin(t * 1.3 + 1)
+        if any(0 <= t - kt < 0.13 for kt in knock_times(b)) or (b.get("ring") and ringing(b, t) and s_ring(b)):
+            fx += random.uniform(-0.008, 0.008); fy += random.uniform(-0.005, 0.005)
         ww, wh = BW / z, BH / z; cx = min(max(fx * BW, ww / 2), BW - ww / 2); cy = min(max(fy * BH, wh / 2), BH - wh / 2)
         img = src.convert("RGB").resize((W, H), Image.BILINEAR, box=(cx - ww / 2, cy - wh / 2, cx + ww / 2, cy + wh / 2))
     img = img.convert("RGBA")
@@ -451,9 +548,9 @@ def frame(t):
         a = ease(dt / 0.12); cw = cw.copy(); cw.putalpha(cw.split()[3].point(lambda v: int(v * a)))
         sx = int(6 * math.sin(dt * 60) * max(0, 1 - dt / 0.35)); img.alpha_composite(cw, (W // 2 - cw.width // 2 + sx, 330 - cw.height // 2 + 90))
     # HUD
-    night = "1"
-    if b.get("glitch") and t >= word_t(b, "tempo"): night = "1284" if random.random() > 0.08 else "1"
-    elif b.get("glitch") and random.random() < 0.1: night = random.choice(["1284", "1", "12"])
+    night = NIGHT; nt = b.get("night_to", "1284")
+    if b.get("glitch") and nt != NIGHT and t >= word_t(b, "tempo"): night = nt if random.random() > 0.08 else NIGHT
+    elif b.get("glitch") and random.random() < 0.1: night = random.choice([nt, NIGHT, "?"])
     hk = (night, b["clock"], int(t * 1.25) % 2 == 0)
     if hk not in HUDS: HUDS[hk] = render_hud(*hk)
     if b["scene"] != "end": img.alpha_composite(HUDS[hk], (40, 110))
@@ -469,7 +566,7 @@ def frame(t):
     # pós: vinheta, grão, flicker, glitch
     a = np.asarray(img.convert("RGB"), dtype=np.float32)
     fl = 1.0
-    if b["scene"].startswith("counter") or b["scene"] in ("final", "coffee", "door", "woman"):
+    if b["scene"].startswith("counter") or b["scene"] in ("final", "coffee", "door", "woman", "woman_cup", "wc", "phone"):
         fl = 1 + 0.025 * math.sin(t * 50) * (random.random() > 0.7)
     a = a * VIG * fl + GRAIN[(int(t * FPS) // 2) % 6]
     if b.get("glitch") or (b["scene"] == "woman_close" and random.random() < 0.06):
