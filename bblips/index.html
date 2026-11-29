@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BBLips Estética</title>
-<meta name="description" content="BBLips Estética · Bruna Borges. Hyaluron Pen sin agujas, volumen de labios, surco nasogeniano y micropigmentación labial. Reserva tu cita.">
+<meta name="description" content="BBLips Estética · Bruna Borges · Madrid, Badajoz, Mérida y Estepona. Hyaluron Pen sin agujas, volumen de labios, surco nasogeniano y micropigmentación labial. Reserva tu cita.">
 <meta property="og:title" content="BBLips Estética · Bruna Borges">
 <meta property="og:description" content="Labios con volumen natural, sin agujas. Reserva tu cita.">
 <meta property="og:image" content="logo.png">
@@ -85,6 +85,12 @@ h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:1.65rem;colo
 .appt{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:7px 14px;border-radius:999px;
   background:var(--card);border:1px solid var(--line);color:var(--deep);font-size:.8rem;font-weight:600}
 .appt svg{width:15px;height:15px}
+.cities{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 16px;text-align:center;
+  box-shadow:var(--shadow);margin-top:2px}
+.cities h3{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--deep);font-weight:600;margin-bottom:12px}
+.cities .chips{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.cities .chips span{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:9px 8px;font-weight:500;font-size:.92rem}
+.cities p{color:var(--muted);font-size:.82rem;margin-top:12px}
 footer{text-align:center;color:var(--muted);font-size:.78rem;margin-top:34px}
 footer .social{display:flex;justify-content:center;gap:12px;margin-bottom:8px}
 footer .social a{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--card);
@@ -100,7 +106,7 @@ footer .ig{color:var(--deep);font-weight:500;margin-bottom:6px}
     <img class="logo" src="logo.png" alt="BBLips Estética">
     <div class="who">
       <img src="bruna.jpg" alt="Bruna Borges">
-      <div><b>Bruna Borges</b><span>Estética avanzada · labios</span></div>
+      <div><b>Bruna Borges</b><span>Estética avanzada · España</span></div>
     </div>
     <p class="intro">Labios con volumen, definición e hidratación de forma <strong>sutil y natural</strong>. Resultados que realzan tu belleza, sin agujas.</p>
     <p class="appt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Atención exclusiva con cita previa</p>
@@ -129,6 +135,14 @@ footer .ig{color:var(--deep);font-weight:500;margin-bottom:6px}
     <span>Instagram<small>Mira más resultados</small></span>
     <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
   </a>
+
+  <div class="cities">
+    <h3><span aria-hidden="true">🇪🇸</span> Dónde atiendo</h3>
+    <div class="chips">
+      <span>Madrid</span><span>Badajoz</span><span>Mérida</span><span>Estepona</span>
+    </div>
+    <p>Consulta las próximas fechas en tu ciudad y reserva tu cita por WhatsApp.</p>
+  </div>
 
   <div class="divider">✦</div>
   <h2>Tratamientos</h2>
@@ -169,7 +183,7 @@ footer .ig{color:var(--deep);font-weight:500;margin-bottom:6px}
   <div class="cta">
     <img class="cta-photo" src="bruna_estudio.jpg" alt="Bruna Borges en su estudio" loading="lazy">
     <h3>Reserva tu cita</h3>
-    <p>Te espero en mi estudio. Atiendo con cita previa, para dedicarte todo el tiempo y la atención que mereces. Cuéntame qué te gustaría mejorar y te ayudo a elegir el tratamiento ideal para ti.</p>
+    <p>Te espero en Madrid, Badajoz, Mérida o Estepona. Atiendo con cita previa, para dedicarte todo el tiempo y la atención que mereces. Cuéntame qué te gustaría mejorar y te ayudo a elegir el tratamiento ideal para ti.</p>
     <a class="btn" data-msg="¡Hola Bruna! Me gustaría reservar una cita." href="#" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
       <span>¡Quiero mi cita!</span>
@@ -180,6 +194,7 @@ footer .ig{color:var(--deep);font-weight:500;margin-bottom:6px}
   <footer>
     <p class="ig" id="igtxt"></p>
     <p id="horario"></p>
+    <p>Madrid · Badajoz · Mérida · Estepona</p>
     <p>© <span id="ano"></span> BBLips Estética · Bruna Borges</p>
   </footer>
 </div>
