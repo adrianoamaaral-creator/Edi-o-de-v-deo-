@@ -66,16 +66,46 @@ def timings_from_audio(path):
                           "-f", "null", "-"], capture_output=True, text=True).stderr
     starts = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", log)]
     ends = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", log)]
-    gaps = [(e - s, s, e) for s, e in zip(starts, ends) if s > 0.05 and e < dur - 0.05]
-    need = len(SENTENCES) - 1
-    if len(gaps) < need:
-        raise SystemExit(f"Achei só {len(gaps)} pausas no áudio, preciso de {need}. Confira se o texto é o mesmo.")
-    cuts = sorted(sorted(gaps, reverse=True)[:need], key=lambda g: g[1])
+    gaps = [(s, e) for s, e in zip(starts, ends) if s > 0.05 and e < dur - 0.05]
+    n = len(SENTENCES)
+    if len(gaps) < n - 1:
+        raise SystemExit(f"Achei só {len(gaps)} pausas no áudio, preciso de {n - 1}. Confira se o texto é o mesmo.")
     lead = [s for s in starts if s <= 0.05]
     first = ends[starts.index(lead[0])] if lead else 0.0
-    trail = [s for s in starts if s > dur - 1.0 and s not in [c[1] for c in cuts]]
+    trail = [s for s, e in zip(starts, ends) if e >= dur - 0.05]
     last = trail[-1] if trail else dur
-    bounds = [first] + [x for c in cuts for x in (c[1], c[2])] + [last]
+
+    # Escolhe as pausas que deixam cada frase com a duração mais próxima da esperada
+    # (proporcional ao nº de letras), com um pequeno bônus para pausas mais longas.
+    chars = [len(txt) for txt, _ in SENTENCES]
+    rate = (last - first) / sum(chars)
+    exp = [c * rate for c in chars]
+    m = len(gaps)
+    INF = float("inf")
+
+    def cost(i, a, b):
+        return ((b - a - exp[i]) / exp[i]) ** 2
+
+    # best[i][j]: melhor custo com as frases 0..i terminando na pausa j
+    best = [[INF] * m for _ in range(n - 1)]
+    prev = [[-1] * m for _ in range(n - 1)]
+    for j in range(m):
+        best[0][j] = cost(0, first, gaps[j][0]) - 1.5 * (gaps[j][1] - gaps[j][0])
+    for i in range(1, n - 1):
+        for j in range(i, m):
+            for k in range(i - 1, j):
+                if best[i - 1][k] == INF:
+                    continue
+                c = best[i - 1][k] + cost(i, gaps[k][1], gaps[j][0]) - 1.5 * (gaps[j][1] - gaps[j][0])
+                if c < best[i][j]:
+                    best[i][j], prev[i][j] = c, k
+    j = min(range(m), key=lambda j: best[n - 2][j] + cost(n - 1, gaps[j][1], last))
+    idx = []
+    for i in range(n - 2, -1, -1):
+        idx.append(j)
+        j = prev[i][j]
+    cuts = [gaps[k] for k in reversed(idx)]
+    bounds = [first] + [x for c in cuts for x in c] + [last]
     return [(bounds[2 * i], bounds[2 * i + 1]) for i in range(len(SENTENCES))], dur
 
 
