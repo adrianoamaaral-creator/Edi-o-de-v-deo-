@@ -14,5 +14,11 @@ Projeto de vídeos curtos (Reels / TikTok / Shorts) para um perfil "dark" de cur
 - A narração é gerada pelo usuário no ElevenLabs, com a voz Roger (Stability 50%, Similarity 75%).
 - `videos/render_*.py` renderizam os vídeos verticais (1080x1920) com Pillow + ffmpeg.
   Cada um gera uma versão com batida de fundo e outra sem música.
-- `render_aviao.py` sincroniza as cenas automaticamente pelas pausas da narração.
-  Use esse script como base para os próximos vídeos.
+- `videos/motor.py` é o motor compartilhado: sincronia automática pelas pausas da narração,
+  legenda karaokê, câmera, figurinhas e áudio.
+  Novos vídeos devem herdar de `motor.Video`, como em `render_microondas.py`.
+- Fluxo de um vídeo novo:
+  1. escrever `videos/<tema>-narracao.txt` e a legenda;
+  2. gerar uma prévia sem voz;
+  3. o usuário manda o MP3;
+  4. rodar `python3 render_<tema>.py <tema>-narracao.mp3`.
