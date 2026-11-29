@@ -74,6 +74,14 @@ h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:1.65rem;colo
 .cta .btn{margin:0;background:#fff;color:var(--deep)}
 .cta .btn svg,.cta .btn .arrow{color:var(--deep)}
 
+.video{position:relative;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);background:#000;
+  aspect-ratio:9/16;max-height:640px;margin:0 auto}
+.video video{width:100%;height:100%;object-fit:cover;display:block}
+#sound{position:absolute;right:12px;bottom:12px;width:44px;height:44px;border-radius:50%;border:0;
+  background:rgba(255,255,255,.9);color:var(--deep);display:grid;place-items:center;cursor:pointer}
+#sound svg{width:22px;height:22px}
+.cta-photo{display:block;width:190px;height:250px;border-radius:18px;object-fit:cover;object-position:30% 45%;
+  margin:0 auto 14px;border:3px solid rgba(255,255,255,.85)}
 footer{text-align:center;color:var(--muted);font-size:.78rem;margin-top:34px}
 footer .social{display:flex;justify-content:center;gap:12px;margin-bottom:8px}
 footer .social a{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--card);
@@ -145,9 +153,19 @@ footer .ig{color:var(--deep);font-weight:500;margin-bottom:6px}
     <p>Volumen de labios con Hyaluron Pen</p>
   </div>
 
+  <h2>Conoce mi estudio</h2>
+  <p class="sub">Abro las puertas para ti</p>
+  <div class="video">
+    <video id="vid" src="estudio.mp4" poster="estudio_poster.jpg" autoplay muted loop playsinline preload="metadata"></video>
+    <button id="sound" type="button" aria-label="Activar sonido">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M17 9l4 6M21 9l-4 6"/></svg>
+    </button>
+  </div>
+
   <div class="cta">
+    <img class="cta-photo" src="bruna_estudio.jpg" alt="Bruna Borges en su estudio" loading="lazy">
     <h3>Reserva tu cita</h3>
-    <p>Cuéntame qué te gustaría mejorar y te ayudo a elegir el tratamiento ideal para ti.</p>
+    <p>Te espero en mi estudio. Cuéntame qué te gustaría mejorar y te ayudo a elegir el tratamiento ideal para ti.</p>
     <a class="btn" data-msg="¡Hola Bruna! Me gustaría reservar una cita." href="#" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
       <span>¡Quiero mi cita!</span>
@@ -190,6 +208,12 @@ if (BB.mapa) { $("mapa").href = BB.mapa; if (BB.direccion) $("direccion").textCo
 $("igbtn").href = igURL;
 $("igtxt").textContent = "@" + BB.instagram;
 if (BB.horario) $("horario").textContent = BB.horario; else $("horario").remove();
+const vid = $("vid"), snd = $("sound");
+snd.addEventListener("click", () => {
+  vid.muted = !vid.muted; if (!vid.muted) { vid.currentTime = 0; vid.play(); }
+  $("wave").setAttribute("d", vid.muted ? "M17 9l4 6M21 9l-4 6" : "M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14");
+  snd.setAttribute("aria-label", vid.muted ? "Activar sonido" : "Silenciar");
+});
 $("ano").textContent = new Date().getFullYear();
 </script>
 </body>
