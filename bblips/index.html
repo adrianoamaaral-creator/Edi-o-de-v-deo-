@@ -77,8 +77,9 @@ h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:1.65rem;colo
 .video{position:relative;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);background:#000;
   aspect-ratio:9/16;max-height:640px;margin:0 auto}
 .video video{width:100%;height:100%;object-fit:cover;display:block}
-#sound{position:absolute;right:12px;bottom:12px;width:44px;height:44px;border-radius:50%;border:0;
-  background:rgba(255,255,255,.9);color:var(--deep);display:grid;place-items:center;cursor:pointer}
+#sound{position:absolute;right:12px;bottom:12px;height:44px;padding:0 16px 0 12px;border-radius:999px;border:0;
+  background:rgba(255,255,255,.92);color:var(--deep);display:flex;align-items:center;gap:8px;cursor:pointer;
+  font:600 .85rem "Montserrat",system-ui,sans-serif}
 #sound svg{width:22px;height:22px}
 .cta-photo{display:block;width:190px;height:250px;border-radius:18px;object-fit:cover;object-position:30% 45%;
   margin:0 auto 14px;border:3px solid rgba(255,255,255,.85)}
@@ -183,8 +184,9 @@ footer .ig{color:var(--deep);font-weight:500;margin-bottom:6px}
   <p class="sub">Abro las puertas para ti · Plaza de España, 3</p>
   <div class="video">
     <video id="vid" src="estudio.mp4" poster="estudio_poster.jpg" autoplay muted loop playsinline preload="metadata"></video>
-    <button id="sound" type="button" aria-label="Activar sonido">
+    <button id="sound" type="button" aria-label="Activar música">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M17 9l4 6M21 9l-4 6"/></svg>
+      <span id="soundTxt">Activar música</span>
     </button>
   </div>
 
@@ -240,7 +242,8 @@ const vid = $("vid"), snd = $("sound");
 snd.addEventListener("click", () => {
   vid.muted = !vid.muted; if (!vid.muted) { vid.currentTime = 0; vid.play(); }
   $("wave").setAttribute("d", vid.muted ? "M17 9l4 6M21 9l-4 6" : "M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14");
-  snd.setAttribute("aria-label", vid.muted ? "Activar sonido" : "Silenciar");
+  snd.setAttribute("aria-label", vid.muted ? "Activar música" : "Silenciar");
+  $("soundTxt").textContent = vid.muted ? "Activar música" : "Silenciar";
 });
 $("ano").textContent = new Date().getFullYear();
 </script>
