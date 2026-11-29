@@ -521,10 +521,15 @@ def frame(t):
     p = (t - b["t0"]) / max(b["t1"] - b["t0"], 0.01)
     if b["scene"] == "end":
         im = base("end").copy(); d = ImageDraw.Draw(im); a = ease((t - b["t0"]) / 0.8)
-        d.text((S(540), S(860)), "CONTINUA...", font=F("Anton-Regular.ttf", S(150)), fill=tuple(int(v * a) for v in (245, 245, 245)), anchor="mm")
-        d.rounded_rectangle((S(400), S(990), S(680), S(1060)), radius=S(12), fill=tuple(int(v * a) for v in (205, 30, 34)))
-        d.text((S(540), S(1026)), NEXT, font=F(BOLD, S(44)), fill=tuple(int(v * a) for v in (255, 255, 255)), anchor="mm")
-        d.text((S(540), S(1150)), "comenta TURNO pra parte " + re.sub(r"\D", "", NEXT), font=F(BOLD, S(42)), fill=tuple(int(v * a) for v in (170, 170, 175)), anchor="mm")
+        if NEXT == "FIM":   # história encerrada
+            d.text((S(540), S(880)), "FIM", font=F("Anton-Regular.ttf", S(220)), fill=tuple(int(v * a) for v in (245, 245, 245)), anchor="mm")
+            d.text((S(540), S(1050)), "REGRAS DO POSTO 24H", font=F("SpaceMono-Bold.ttf", S(40)), fill=tuple(int(v * a) for v in (205, 40, 40)), anchor="mm")
+            d.text((S(540), S(1130)), "você teria saído?", font=F(BOLD, S(42)), fill=tuple(int(v * a) for v in (170, 170, 175)), anchor="mm")
+        else:
+            d.text((S(540), S(860)), "CONTINUA...", font=F("Anton-Regular.ttf", S(150)), fill=tuple(int(v * a) for v in (245, 245, 245)), anchor="mm")
+            d.rounded_rectangle((S(400), S(990), S(680), S(1060)), radius=S(12), fill=tuple(int(v * a) for v in (205, 30, 34)))
+            d.text((S(540), S(1026)), NEXT, font=F(BOLD, S(44)), fill=tuple(int(v * a) for v in (255, 255, 255)), anchor="mm")
+            d.text((S(540), S(1150)), "comenta TURNO pra parte " + re.sub(r"\D", "", NEXT), font=F(BOLD, S(42)), fill=tuple(int(v * a) for v in (170, 170, 175)), anchor="mm")
         img = im.resize((W, H), Image.LANCZOS)
     else:
         src = frame_base(b, t); src = dynamic(b, t, src)

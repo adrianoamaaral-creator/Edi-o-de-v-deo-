@@ -1,7 +1,7 @@
 {
  "titulo": "Regras do Posto 24h — Noite 2",
  "noite": "2",
- "proxima": "NOITE 3",
+ "proxima": "FIM",
  "beats": [
   {
    "scene": "ext",
