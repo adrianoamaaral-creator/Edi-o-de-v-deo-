@@ -1,0 +1,257 @@
+{
+ "id": "ep03",
+ "animador": "animar_familia.py",
+ "titulo": "Batatinha Frita 1, 2, 3",
+ "subtitulo": "A família Capivara",
+ "trilha": {
+  "semente": 23,
+  "bpm": 100
+ },
+ "cenas": [
+  {
+   "tipo": "titulo",
+   "falas": [
+    {
+     "voz": "pipoca",
+     "texto": "Batatinha frita, um, dois, três!"
+    }
+   ]
+  },
+  {
+   "tipo": "sala",
+   "falas": [
+    {
+     "voz": "pipoca",
+     "texto": "Papai! Tá chovendo, e eu tô muito, muito entediada!",
+     "cam": "pipoca"
+    },
+    {
+     "voz": "papai",
+     "texto": "Hmm… E se a gente brincasse de batatinha frita?",
+     "cam": "papai"
+    },
+    {
+     "voz": "pipoca",
+     "texto": "Sim! Eu conto, e vocês tentam pegar o biscoito mágico!",
+     "cam": "pipoca"
+    },
+    {
+     "voz": "feijao",
+     "texto": "Eu também! Eu também!",
+     "cam": "feijao"
+    },
+    {
+     "voz": "pipoca",
+     "texto": "Mas, se eu virar e alguém se mexer, volta pro começo!",
+     "cam": "geral"
+    }
+   ]
+  },
+  {
+   "tipo": "rodada",
+   "pose_papai": "flamingo",
+   "pose_feijao": "flamingo",
+   "papai": [
+    1650,
+    1310
+   ],
+   "feijao": [
+    1480,
+    1170
+   ],
+   "falas": [
+    {
+     "voz": "pipoca",
+     "texto": "Batatinha frita, um, dois, três!",
+     "acao": "contar",
+     "pausa": 1.3,
+     "cam": "geral"
+    },
+    {
+     "voz": "pipoca",
+     "texto": "Hmmm… Ninguém se mexeu. Ainda.",
+     "cam": "papai_feijao"
+    },
+    {
+     "voz": "papai",
+     "texto": "Uma estátua muito equilibrada, senhorita.",
+     "cam": "papai"
+    }
+   ]
+  },
+  {
+   "tipo": "rodada",
+   "pose_papai": "pensador",
+   "pose_feijao": "pensador",
+   "feijao_cai": true,
+   "papai": [
+    1310,
+    980
+   ],
+   "feijao": [
+    1170,
+    860
+   ],
+   "falas": [
+    {
+     "voz": "pipoca",
+     "texto": "Batatinha frita, um, dois, três!",
+     "acao": "contar",
+     "pausa": 1.3,
+     "cam": "geral"
+    },
+    {
+     "voz": "feijao",
+     "texto": "Hihihi!",
+     "cam": "feijao"
+    },
+    {
+     "voz": "pipoca",
+     "texto": "Feijão! Você se mexeu! Volta pro começo!",
+     "cam": "pipoca"
+    },
+    {
+     "voz": "feijao",
+     "texto": "Ah, não!",
+     "cam": "feijao"
+    },
+    {
+     "voz": "papai",
+     "texto": "Psiu… Boa sorte, parceiro.",
+     "cam": "papai"
+    }
+   ]
+  },
+  {
+   "tipo": "rodada",
+   "pose_papai": "bailarina",
+   "pose_feijao": "em_pe",
+   "rapida": true,
+   "papai_pego": true,
+   "papai": [
+    980,
+    760
+   ],
+   "feijao": [
+    1480,
+    1480
+   ],
+   "falas": [
+    {
+     "voz": "pipoca",
+     "texto": "Batatinha frita, um dois três!",
+     "acao": "contar",
+     "pausa": 1.3,
+     "cam": "geral",
+     "len": 0.8
+    },
+    {
+     "voz": "pipoca",
+     "texto": "Te peguei, papai! Você tava andando!",
+     "cam": "pipoca"
+    },
+    {
+     "voz": "papai",
+     "texto": "Eu? Não, não. Eu sou uma estátua de bailarina.",
+     "cam": "papai"
+    },
+    {
+     "voz": "pipoca",
+     "texto": "Não existe estátua de bailarina que treme!",
+     "cam": "pipoca"
+    },
+    {
+     "voz": "papai",
+     "texto": "Tá bom, tá bom. Voltando pro começo.",
+     "cam": "geral"
+    }
+   ]
+  },
+  {
+   "tipo": "rodada",
+   "pose_papai": "em_pe",
+   "pose_feijao": "sorriso",
+   "feijao_vence": true,
+   "lenta": true,
+   "papai": [
+    1650,
+    1560
+   ],
+   "feijao": [
+    1480,
+    560
+   ],
+   "falas": [
+    {
+     "voz": "pipoca",
+     "texto": "Batatinha… frita… um… dois… três!",
+     "acao": "contar",
+     "pausa": 1.6,
+     "cam": "geral",
+     "len": 1.45
+    },
+    {
+     "voz": "pipoca",
+     "texto": "Uau, Feijão… Você não mexeu nem um pouquinho!",
+     "cam": "pipoca_feijao"
+    },
+    {
+     "voz": "feijao",
+     "texto": "Peguei o biscoito!",
+     "cam": "feijao"
+    },
+    {
+     "voz": "pipoca",
+     "texto": "Ah… Mas o biscoito era o prêmio…",
+     "cam": "pipoca"
+    }
+   ]
+  },
+  {
+   "tipo": "final",
+   "falas": [
+    {
+     "voz": "feijao",
+     "texto": "Pra você! E pro papai!",
+     "cam": "pipoca_feijao"
+    },
+    {
+     "voz": "papai",
+     "texto": "Sabe, filha? O melhor prêmio nem era o biscoito.",
+     "cam": "papai"
+    },
+    {
+     "voz": "pipoca",
+     "texto": "Era o quê?",
+     "cam": "pipoca"
+    },
+    {
+     "voz": "papai",
+     "texto": "Era a gente brincando junto, num dia de chuva.",
+     "cam": "geral"
+    },
+    {
+     "voz": "pipoca",
+     "texto": "Hmm… O biscoito também era bem bom.",
+     "cam": "pipoca"
+    }
+   ]
+  }
+ ],
+ "youtube": {
+  "titulo": "Batatinha Frita 1, 2, 3 🥔 | A Família Capivara | Desenho Infantil",
+  "descricao": "Num dia de chuva, a Pipoca inventa uma brincadeira de batatinha frita 1, 2, 3 com o Papai e o irmãozinho Feijão… mas quem vai pegar o biscoito mágico? 🍪\nUma história sobre brincar junto, saber perder e dividir.\n\n#desenhoinfantil #familiacapivara #batatinhafrita #brincadeiras #historiainfantil",
+  "tags": [
+   "desenho infantil",
+   "família capivara",
+   "capivara",
+   "batatinha frita 1 2 3",
+   "brincadeiras infantis",
+   "história infantil",
+   "dividir",
+   "saber perder",
+   "desenho animado brasileiro"
+  ],
+  "feito_para_criancas": true
+ }
+}

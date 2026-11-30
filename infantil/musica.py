@@ -107,5 +107,7 @@ for c in lt["cenas"]:
     for f in c.get("falas", []):
         if "assim que se faz" in f["texto"]: add(brilho(0.3), f["ini"] - 0.05, 0.5, E)
         if f["texto"].startswith("Ptch"): add(whoosh(0.25, 0.35), f["ini"] + 0.1, 0.5, E)
+        if f.get("acao") == "contar":   # a criança vira: "congela!"
+            add(whoosh(0.3, 0.3), f["fim"] - 0.15, 0.5, E); add(pop(0.4, 900, 300), f["fim"] + 0.05, 0.5, E)
 salva(sys.argv[3], *E)
 print("ok trilha + efeitos", DUR)

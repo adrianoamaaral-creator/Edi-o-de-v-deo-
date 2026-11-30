@@ -49,7 +49,18 @@ para cada cena basta definir onde as mãos ficam, e os cotovelos se ajustam sozi
 Cenas que ele já sabe fazer: `abertura`, `oi`, `molhar`, `sabao`, `esfregar`, `enxaguar`, `secar`, `pasta`, `escovar`, `cuspir`, `final`.
 Para ensinar algo novo (calçar o sapato, guardar os brinquedos, comer frutas, ir dormir), peça ao Claude as cenas novas.
 
-As vozes ficam em `voz.py`: `narrador` é a voz normal; `lulu` e `bebe` usam a mesma voz com o tom mais agudo.
+As vozes ficam em `voz.py`: `narrador` é a voz normal; `lulu`, `bebe`, `pipoca` e `feijao` usam a mesma voz com o tom mais agudo; `papai` é a voz normal.
+
+### Família Capivara: histórias em família (`animar_familia.py`)
+
+Estilo inspirado nos desenhos de família contemporâneos, mas com personagens 100% originais: cores chapadas, sem contorno,
+formas macias, brincadeira inventada pela criança com o pai entrando no faz-de-conta, humor e um final carinhoso.
+Os personagens são a **Pipoca** (6 anos, florzinha), o **Feijão** (2 anos) e o **Papai** (de óculos).
+
+- Cada personagem tem esqueleto (quadril, joelho, ombro, cotovelo) e poses prontas: `flamingo`, `pensador`, `bailarina`, `apontar`, `vibrar`, `triste`, `comer`…
+- A câmera corta para quem está falando (campo `"cam"` em cada fala: `pipoca`, `papai`, `feijao`, `papai_feijao`, `geral`…).
+- Cada um tem a própria voz e a boca se mexe só quando ele fala.
+- Para não copiar marcas registradas, nunca use nomes, personagens, casa ou música de desenhos existentes. Use só o estilo geral.
 
 ## Arquivos
 
@@ -57,6 +68,7 @@ As vozes ficam em `voz.py`: `narrador` é a voz normal; `lulu` e `bebe` usam a m
 - `musica.py`: trilha alegre (ukulele, xilofone, palmas) e efeitos (pop, brilho, passos) nos tempos certos
 - `animar.py`: animador da Lulu (contagem)
 - `animar_bebe.py`: animador do Bebê Téo (rotinas)
+- `animar_familia.py`: animador da Família Capivara (histórias)
 - `desenho.py`: funções de desenho compartilhadas
 - `render.sh`: junta tudo; a música abaixa sozinha quando alguém fala
 
