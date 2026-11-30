@@ -1,0 +1,18 @@
+{
+  "fps": 30,
+  "duration": 20.5,
+  "shots": [
+    {"id": "hook",  "t0": 0.0,  "t1": 2.2,  "cap": ["Antes y después en", "labios"]},
+    {"id": "rail",  "t0": 2.2,  "t1": 4.6,  "cap": ["Resultados", "reales"]},
+    {"id": "flips", "t0": 4.6,  "t1": 8.0,  "cap": ["Toca y el labio", "cambia"]},
+    {"id": "row2",  "t0": 8.0,  "t1": 10.2, "cap": ["Con Bruna,", "especialista"]},
+    {"id": "open",  "t0": 10.2, "t1": 13.0, "cap": ["Más volumen, sin", "agujas"]},
+    {"id": "drag",  "t0": 13.0, "t1": 15.8, "cap": ["Desliza y", "compara"]},
+    {"id": "dos",   "t0": 15.8, "t1": 18.0, "cap": ["Natural y", "sutil"]},
+    {"id": "end",   "t0": 18.0, "t1": 20.5}
+  ],
+  "flips": [[0, 5.0], [1, 6.2], [2, 7.3]],
+  "hook_flip": 0.8,
+  "clicks": [10.9],
+  "drag": [13.4, 15.4]
+}

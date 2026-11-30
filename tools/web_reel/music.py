@@ -1,7 +1,7 @@
 """Trilha original animada (~104 bpm) + efeitos (clique, "whoosh" nos giros e cortes) para o reel "web de prueba".
-Uso: music.py saida.wav"""
+Uso: music.py saida.wav [timeline.json]"""
 import sys, json, os, wave, numpy as np
-TL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "timeline.json")))
+TL = json.load(open(sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "timeline.json")))
 SR = 44100; DUR = TL["duration"]; n = int(DUR * SR); t = np.arange(n) / SR
 L = np.zeros(n); R = np.zeros(n); rng = np.random.default_rng(11)
 BPM = 104; beat = 60 / BPM

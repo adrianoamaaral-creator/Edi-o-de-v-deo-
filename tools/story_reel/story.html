@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<!-- Reel vertical (story 1080x1920) da BBLips. O estado de cada quadro vem de window.render(t), chamado por render.js. -->
+<style>
+@font-face{font-family:P;src:url(../../assets/fonts/poppins-latin-500-normal.woff);font-weight:500}
+@font-face{font-family:P;src:url(../../assets/fonts/poppins-latin-600-normal.woff);font-weight:600}
+@font-face{font-family:P;src:url(../../assets/fonts/poppins-latin-700-normal.woff);font-weight:700}
+@font-face{font-family:S;src:url(../../assets/fonts/playfair-display-latin-600-italic.woff);font-style:italic;font-weight:600}
+:root{--cream:#f8f3ed;--ink:#161213;--rose:#d67892;--rosehi:#f092ac;--gray:#6e625e;--beige:#ece0d2}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--cream);font-family:P;color:var(--ink)}
+#world{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;
+  background:radial-gradient(ellipse 900px 1100px at 50% 45%,#fbf7f2,var(--cream) 60%,#efe5da)}
+.head{position:absolute;left:0;right:0;top:70px;text-align:center}
+.head .logo{width:120px;height:112px;margin:0 auto;background:var(--ink);-webkit-mask:url(../../assets/logo_bblips_mask.png) center/contain no-repeat}
+.rail{position:absolute;left:40px;right:40px;height:10px;border-radius:5px;background:linear-gradient(#d9d2ca,#a99f96 60%,#cfc7bf)}
+.rail:before,.rail:after{content:"";position:absolute;top:-7px;width:24px;height:24px;border-radius:50%;background:#b8aea5}
+.rail:before{left:-12px}.rail:after{right:-12px}
+.card{position:absolute;width:300px;height:470px;transform-origin:50% 0;perspective:1600px}
+.hook{position:absolute;left:50%;top:0;width:3px;height:40px;margin-left:-1.5px;background:#9d938a}
+.clip{position:absolute;left:50%;top:30px;width:40px;height:18px;margin-left:-20px;border-radius:4px;background:#c9c0b6;box-shadow:0 2px 3px rgba(0,0,0,.15);z-index:3}
+.flipper{position:absolute;top:42px;left:0;width:300px;height:428px;transform-style:preserve-3d}
+.face{position:absolute;inset:0;backface-visibility:hidden;background:#fff;border-radius:8px;box-shadow:0 18px 34px rgba(60,40,30,.17),0 2px 6px rgba(60,40,30,.1);overflow:hidden}
+.face.back{transform:rotateY(180deg)}
+.face .ph{height:330px;background-size:cover;background-position:center}
+.face .tag{position:absolute;top:14px;left:14px;font-size:13px;font-weight:700;letter-spacing:2.5px;padding:6px 12px;border-radius:20px;background:rgba(248,243,237,.93)}
+.face.back .tag{background:var(--rose);color:#fff}
+.face .lab{padding:16px 18px 0;font-family:S;font-style:italic;font-weight:600;font-size:28px;line-height:1.1}
+.face .sub{padding:4px 18px;font-size:14px;color:var(--gray);font-weight:500}
+.hero{position:absolute;left:0;right:0;top:1500px;text-align:center}
+.hero h1{font-family:S;font-style:italic;font-weight:600;font-size:96px;line-height:1.02;transform:rotate(-2deg)}
+.hero p{margin-top:24px;font-size:24px;color:var(--gray);font-weight:500}
+.band{position:absolute;left:-60px;right:-60px;top:1790px;height:64px;background:var(--rose);transform:rotate(-2deg);overflow:hidden;white-space:nowrap;color:#fff;font-weight:700;font-size:20px;letter-spacing:4px;line-height:64px}
+.band span{display:inline-block}
+/* ficha aberta */
+.veil{position:absolute;inset:0;background:rgba(22,18,19,.55);opacity:0;z-index:20}
+.modal{position:absolute;left:40px;top:300px;width:1000px;height:1480px;background:var(--cream);border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.35);overflow:hidden;opacity:0;z-index:21}
+.modal .img{position:absolute;left:36px;top:36px;width:928px;height:820px;border-radius:18px;overflow:hidden;background:#ddd}
+.modal .img .a,.modal .img .d{position:absolute;inset:0;background-size:cover;background-position:50% 40%}
+.lbl{position:absolute;bottom:26px;font-size:18px;font-weight:700;letter-spacing:4px;padding:9px 18px;border-radius:24px;background:rgba(248,243,237,.93)}
+.lbl.l{left:26px}.lbl.r{right:26px;background:var(--rose);color:#fff}
+.handle{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#fff}
+.handle i{position:absolute;top:50%;left:50%;width:84px;height:84px;margin:-42px;border-radius:50%;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:30px;letter-spacing:8px;padding-left:8px}
+.info{position:absolute;left:64px;right:64px;top:900px}
+.info .k{font-size:18px;font-weight:700;letter-spacing:5px;color:var(--rose)}
+.info h2{font-family:S;font-style:italic;font-weight:600;font-size:92px;line-height:1.05;margin-top:10px}
+.info ul{list-style:none;margin-top:22px}
+.info li{font-size:26px;font-weight:600;padding:14px 0;border-bottom:1px solid #e4d8cc}
+.info li:before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--rose);margin-right:18px;vertical-align:middle}
+.info .row{display:flex;align-items:center;gap:28px;margin-top:34px}
+.info .cta{background:var(--ink);color:var(--cream);font-size:26px;font-weight:600;padding:22px 52px;border-radius:50px}
+.info .note{font-size:16px;color:var(--gray)}
+/* antes/depois final */
+.dos{position:absolute;inset:0;z-index:22;opacity:0;background:radial-gradient(ellipse 900px 1100px at 50% 50%,#fbf7f2,var(--cream) 60%,#efe5da)}
+.dos .p{position:absolute;left:90px;width:900px;height:600px;border-radius:16px;background-size:cover;background-position:50% 40%;box-shadow:0 18px 40px rgba(60,40,30,.18)}
+.dos .lbl{bottom:auto;top:24px;left:24px}
+/* cartela */
+.end{position:absolute;inset:0;z-index:30;opacity:0;background:radial-gradient(ellipse 620px 620px at 50% 50%,#ece0d2,var(--cream));text-align:center}
+.end .logo{position:absolute;left:50%;top:470px;width:560px;height:527px;margin-left:-280px;background:var(--ink);-webkit-mask:url(../../assets/logo_bblips_mask.png) center/contain no-repeat}
+.end .n{position:absolute;left:0;right:0;top:1080px;font-family:S;font-style:italic;font-weight:600;font-size:52px}
+.end .b{position:absolute;left:50%;top:1210px;width:500px;margin-left:-250px;height:106px;line-height:106px;border-radius:53px;background:var(--ink);color:var(--cream);font-size:44px;font-weight:600}
+.end .w{position:absolute;left:0;right:0;top:1370px;font-family:S;font-style:italic;font-weight:600;font-size:46px;color:var(--rose)}
+/* etiqueta e toque */
+#cap{position:absolute;left:50%;top:190px;z-index:40;transform-origin:50% 50%;white-space:nowrap;background:rgba(30,28,29,.9);color:#fff;font-weight:600;font-size:50px;padding:20px 38px;border-radius:26px;box-shadow:0 10px 26px rgba(0,0,0,.22)}
+#cap b{color:var(--rosehi);font-weight:600}
+#tap{position:absolute;z-index:39;width:110px;height:110px;margin:-55px;border-radius:50%;background:rgba(255,255,255,.55);border:4px solid rgba(255,255,255,.95);box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0}
+#ring{position:absolute;z-index:38;width:110px;height:110px;margin:-55px;border-radius:50%;border:5px solid var(--rose);opacity:0}
+</style></head><body>
+<div id="world">
+  <div class="head"><div class="logo"></div></div>
+  <div class="rail" style="top:398px"></div>
+  <div class="rail" style="top:948px;left:190px;right:190px"></div>
+  <div id="cards"></div>
+  <div class="hero"><h1>Hecho para<br>tus labios.</h1><p>Resultados reales · Bruna Borges</p></div>
+  <div class="band"><span id="marq"></span></div>
+</div>
+<div class="veil" id="veil"></div>
+<div class="modal" id="modal">
+  <div class="img"><div class="a" id="ma"></div><div class="d" id="md"></div>
+    <div class="lbl l">ANTES</div><div class="lbl r">DESPUÉS</div><div class="handle" id="mh"><i>‹ ›</i></div></div>
+  <div class="info"><div class="k">HYALURON PEN</div><h2>Más volumen</h2>
+    <ul><li>Sin agujas</li><li>Resultado natural y sutil</li><li>Fotos reales de nuestras clientas</li></ul>
+    <div class="row"><div class="cta">Reservar cita</div><div class="note">Los resultados pueden variar.</div></div></div>
+</div>
+<div class="dos" id="dos">
+  <div class="p" id="d1" style="top:330px"><div class="lbl">ANTES</div></div>
+  <div class="p" id="d2" style="top:1000px"><div class="lbl" style="background:var(--rose);color:#fff">DESPUÉS</div></div>
+</div>
+<div class="end" id="end"><div class="logo"></div><div class="n">Bruna Borges · especialista en labios</div><div class="b">Reserva tu cita</div><div class="w">Te esperamos</div></div>
+<div id="ring"></div><div id="tap"></div>
+<div id="cap"></div>
+<script>
+const A = "../../assets/";
+const CARDS = [
+  {a:"labios2/antes_recorte.png", d:"labios2/despues_recorte.png", lab:"Más volumen", sub:"Hyaluron Pen · labios", x:60, y:398},
+  {a:"antes_despues/antes.png", d:"antes_despues/despues.png", lab:"Surco suavizado", sub:"Hyaluron Pen · surco", x:390, y:398},
+  {a:"labios/antes_recorte.png", d:"labios/despues_recorte.png", lab:"Labios definidos", sub:"Antes y después", x:720, y:398},
+  {a:"hidragloss/labios_limpio.png", lab:"Hidragloss", sub:"Brillo e hidratación", x:225, y:948},
+  {a:"bruna/bruna_hyaluron_pen.jpg", lab:"Conoce a Bruna", sub:"Especialista en labios", x:555, y:948, pos:"50% 28%"},
+];
+const box = document.getElementById("cards");
+CARDS.forEach(c => {
+  const el = document.createElement("div"); el.className = "card"; el.style.left = c.x + "px"; el.style.top = (c.y + 8) + "px";
+  const face = (img, tag, back) => `<div class="face${back ? " back" : ""}"><div class="ph" style="background-image:url(${A}${img});background-position:${c.pos || "center"}"></div>${tag ? `<div class="tag">${tag}</div>` : ""}<div class="lab">${c.lab}</div><div class="sub">${c.sub}</div></div>`;
+  el.innerHTML = `<div class="hook"></div><div class="clip"></div><div class="flipper">${face(c.a, c.d ? "ANTES" : "", false)}${face(c.d || c.a, c.d ? "DESPUÉS" : "", true)}</div>`;
+  box.appendChild(el);
+});
+document.getElementById("marq").textContent = "RESERVA TU CITA  ·  SIN AGUJAS  ·  RESULTADOS NATURALES  ·  ".repeat(8);
+for (const [id, f] of [["ma", "antes"], ["md", "despues"], ["d1", "antes"], ["d2", "despues"]])
+  document.getElementById(id).style.backgroundImage = `url(${A}labios2/${f}_recorte.png)`;
+
+const cl = x => Math.min(Math.max(x, 0), 1);
+const sm = x => { x = cl(x); return x * x * (3 - 2 * x); };
+const io = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const back = x => { x = cl(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, u) => a + (b - a) * u;
+// centro dos cartões (foto) em coordenadas do "mundo"
+const CC = CARDS.map(c => [c.x + 150, c.y + 8 + 42 + 165]);
+// câmera por cena: [cx, cy, zoom] no início e no fim
+const CAM = {
+  hook:  [[CC[0][0], CC[0][1] + 40, 2.45], [CC[0][0], CC[0][1] + 40, 2.7]],
+  rail:  [[540, 1010, 1.0], [540, 1000, 1.07]],
+  flips: [[CC[0][0] + 60, CC[0][1] + 60, 1.75], [CC[2][0] - 60, CC[2][1] + 60, 1.75]],
+  row2:  [[CC[3][0], CC[3][1] + 60, 1.85], [CC[4][0], CC[4][1] + 60, 1.85]],
+  open:  [[CC[0][0] + 80, CC[0][1] + 80, 1.6], [CC[0][0] + 80, CC[0][1] + 80, 1.7]],
+};
+const TAPS = []; // [t0, t1, worldX, worldY] — toques nos cartões
+window.render = (t, TL) => {
+  const shot = TL.shots.find(s => t >= s.t0 && t < s.t1) || TL.shots[TL.shots.length - 1];
+  const u = (t - shot.t0) / (shot.t1 - shot.t0), age = t - shot.t0;
+  // câmera
+  let [cx, cy, z] = [540, 960, 1];
+  if (CAM[shot.id]) { const [a, b] = CAM[shot.id]; const e = shot.id === "flips" || shot.id === "row2" ? io(u) : sm(u); cx = lerp(a[0], b[0], e); cy = lerp(a[1], b[1], e); z = lerp(a[2], b[2], e); }
+  cx += Math.sin(t * 1.3) * 3; cy += Math.sin(t * 1.7 + 1) * 3;
+  const world = document.getElementById("world");
+  world.style.transform = `translate(540px,960px) scale(${z}) translate(${-cx}px,${-cy}px)`;
+  const w2s = (x, y) => [540 + (x - cx) * z, 960 + (y - cy) * z];
+  // cartões: balanço + giro
+  const flip = [0, 0, 0, 0, 0];
+  for (const [i, tf] of TL.flips) flip[i] = cl((t - tf) / 0.65);
+  if (shot.id === "hook") flip[0] = cl((t - TL.hook_flip) / 0.65);
+  [...box.children].forEach((el, i) => {
+    const sw = Math.sin(t * 1.6 + i * 1.3) * 1.2 + Math.sin(t * .7 + i) * .5;
+    const lift = Math.sin(Math.PI * cl(flip[i] * 1.0)) * (flip[i] < 1 ? 1 : 0);
+    el.style.transform = `rotate(${sw}deg) translateY(${-10 * lift}px) scale(${1 + .05 * lift})`;
+    el.style.zIndex = lift > 0 ? 5 : 1;
+    const ang = 180 * io(flip[i]); el.querySelector(".flipper").style.transform = `rotateY(${ang}deg)`;
+    const fs = el.querySelectorAll(".face"); fs[0].style.visibility = ang < 90 ? "visible" : "hidden"; fs[1].style.visibility = ang < 90 ? "hidden" : "visible";
+  });
+  document.getElementById("marq").style.transform = `translateX(${-(t * 70) % 800}px)`;
+  // toque (dedo)
+  const tap = document.getElementById("tap"), ring = document.getElementById("ring");
+  let tp = null;
+  const taps = TL.flips.map(([i, tf]) => [tf, i]).concat(TL.clicks.map(c => [c, 0]));
+  if (shot.id === "hook") taps.push([TL.hook_flip, 0]);
+  for (const [tc, i] of taps) if (t >= tc - .35 && t < tc + .45 && shot.id !== "rail") tp = [tc, i];
+  if (tp && t < 11.0 + .45) {
+    const [tc, i] = tp, [x, y] = w2s(CC[i][0] + 20, CC[i][1] + 30);
+    const k = t < tc ? sm((t - tc + .35) / .2) : 1 - sm((t - tc - .15) / .3);
+    tap.style.opacity = k; tap.style.left = x + "px"; tap.style.top = y + "px"; tap.style.transform = `scale(${t < tc ? 1 : .82 + .18 * sm((t - tc) / .2)})`;
+    ring.style.left = x + "px"; ring.style.top = y + "px";
+    const r = (t - tc) / .45; ring.style.opacity = r > 0 && r < 1 ? 1 - r : 0; ring.style.transform = `scale(${.5 + r * 1.4})`;
+  } else { tap.style.opacity = 0; ring.style.opacity = 0; }
+  // ficha
+  const c0 = TL.clicks[0], m = (shot.id === "open" || shot.id === "drag") ? cl((t - c0 - .1) / .6) : 0;
+  const me = back(m);
+  document.getElementById("veil").style.opacity = io(m);
+  const mo = document.getElementById("modal");
+  const [ox, oy] = w2s(CC[0][0], CC[0][1]);
+  mo.style.transformOrigin = `${ox - 40}px ${oy - 300}px`;
+  const dz = shot.id === "drag" ? 1 + .04 * sm(u) : 1;
+  mo.style.opacity = cl(m * 3); mo.style.transform = `scale(${(.18 + .82 * me) * dz})`;
+  let s = .5;
+  const [d0, d1] = TL.drag;
+  if (shot.id === "drag") {
+    const K = [[d0, .5], [d0 + .7, .08], [d0 + 1.5, .92], [d1, .55]];
+    for (let j = 1; j < K.length; j++) if (t <= K[j][0]) { s = lerp(K[j - 1][1], K[j][1], io((t - K[j - 1][0]) / (K[j][0] - K[j - 1][0]))); break; } else s = K[j][1];
+    if (t < d0) s = .5;
+    // dedo no comparador
+    const hx = ox + (36 + 928 * s - (ox - 40)) * dz, hy = oy + (446 - (oy - 300)) * dz;
+    const on = sm((t - d0 + .3) / .25) * (1 - sm((t - d1) / .3));
+    tap.style.opacity = on * .9; tap.style.left = hx + "px"; tap.style.top = hy + "px"; tap.style.transform = "scale(.85)";
+  }
+  document.getElementById("md").style.clipPath = `inset(0 0 0 ${s * 100}%)`;
+  document.getElementById("mh").style.left = s * 100 + "%";
+  // antes/depois final
+  const dos = document.getElementById("dos");
+  dos.style.opacity = shot.id === "dos" ? 1 : 0;
+  if (shot.id === "dos") {
+    document.getElementById("d1").style.transform = `translateX(${-60 * (1 - back(age / .55))}px) scale(${1 + .03 * u})`;
+    document.getElementById("d2").style.transform = `translateX(${60 * (1 - back((age - .25) / .55))}px) scale(${1 + .03 * u})`;
+    document.getElementById("d1").style.opacity = cl(age / .3); document.getElementById("d2").style.opacity = cl((age - .25) / .3);
+  }
+  // cartela
+  const end = document.getElementById("end");
+  end.style.opacity = shot.id === "end" ? cl(age / .35) : 0;
+  if (shot.id === "end") end.style.transform = `scale(${1.04 - .04 * sm(age / 1.5)})`;
+  // etiqueta
+  const cap = document.getElementById("cap");
+  if (shot.cap) {
+    cap.style.display = "block"; cap.innerHTML = `${shot.cap[0]} <b>${shot.cap[1]}</b>`;
+    const k = cl(age / .22); cap.style.opacity = k;
+    cap.style.transform = `translateX(-50%) scale(${.88 + .12 * back(age / .3)})`;
+  } else cap.style.display = "none";
+  // "respiro" de foco no corte
+  document.body.style.filter = age < .2 && shot.id !== "end" && t > .1 ? `blur(${(1 - age / .2) * 6}px)` : "none";
+};
+</script></body></html>
