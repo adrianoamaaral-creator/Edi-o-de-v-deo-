@@ -31,7 +31,8 @@ fi
 
 python3 "$ROOT/infantil/voz.py" "$EP" "$VOZ" "$WORK/$ID"
 python3 "$ROOT/infantil/musica.py" "$WORK/$ID/linha_tempo.json" "$WORK/$ID/trilha.wav" "$WORK/$ID/efeitos.wav"
-THUMB="$OUT/${ID}_miniatura.jpg" python3 "$ROOT/infantil/animar.py" "$WORK/$ID/linha_tempo.json" "$WORK/fonts" - \
+ANIM=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1], encoding='utf-8')).get('animador', 'animar.py'))" "$EP")
+THUMB="$OUT/${ID}_miniatura.jpg" python3 "$ROOT/infantil/$ANIM" "$WORK/$ID/linha_tempo.json" "$WORK/fonts" - \
  | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1920x1080 -r 30 -i - \
      -i "$WORK/$ID/voz.wav" -i "$WORK/$ID/trilha.wav" -i "$WORK/$ID/efeitos.wav" \
      -filter_complex "[1:a]aresample=48000,aformat=channel_layouts=stereo,asplit=2[v][sc];\

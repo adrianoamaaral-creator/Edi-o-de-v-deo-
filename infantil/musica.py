@@ -3,7 +3,8 @@ Uso: musica.py linha_tempo.json saida_trilha.wav saida_efeitos.wav
 Os efeitos (pop, brilho, passos, festa) caem nos tempos dos eventos da linha do tempo."""
 import sys, json, wave, numpy as np
 lt = json.load(open(sys.argv[1], encoding="utf-8")); DUR = lt["dur"]; SR = 44100
-n = int(DUR * SR) + SR; rng = np.random.default_rng(5)
+CFG = lt.get("trilha", {})
+n = int(DUR * SR) + SR; rng = np.random.default_rng(CFG.get("semente", 5))
 L = np.zeros(n); R = np.zeros(n)
 def hz(m): return 440 * 2 ** ((m - 69) / 12)
 def add(sig, t0, pan=0.5, buf=None):
@@ -34,7 +35,7 @@ def chocalho(amp=0.018):
     t = np.arange(int(0.06 * SR)) / SR; x = np.diff(rng.standard_normal(len(t) + 1)); return x * np.exp(-t * 60) * amp
 
 # C – G – Am – F (Dó maior), 112 bpm, 1 compasso por acorde
-BPM = 112; beat = 60 / BPM; bar = beat * 4
+BPM = CFG.get("bpm", 112); beat = 60 / BPM; bar = beat * 4
 acordes = [[60, 64, 67, 72], [59, 62, 67, 71], [57, 60, 64, 69], [57, 60, 65, 69]]
 raizes = [48, 43, 45, 41]
 melodia = [[(0, 76), (1, 79), (2, 76), (3, 72)], [(0, 74), (1.5, 71), (2, 74), (3, 79)],
@@ -89,5 +90,22 @@ for c in lt["cenas"]:
         if c.get("depois"): add(brilho(), c["depois"][0]["ini"] - 0.05, 0.6, E)
     if c["tipo"] == "final":
         for i in range(3): add(brilho(0.25), c["ini"] + i * 0.25, 0.3 + 0.2 * i, E)
+    # efeitos por cena (episódios de rotina): água, bolhas, escova, e brilho no "É assim que se faz!"
+    ef = c.get("efeito"); a0, a1 = c["ini"] + 0.3, c["fim"] - 0.3
+    if c.get("palavra"): add(whoosh(0.15, 0.4), c["ini"], 0.5, E)
+    if ef == "agua" and a1 > a0:
+        m = int((a1 - a0) * SR); x = np.convolve(rng.standard_normal(m), np.ones(6) / 6, "same")
+        x *= (0.6 + 0.4 * np.sin(np.arange(m) / SR * 2 * np.pi * 7) ** 2) * np.clip(np.minimum(np.arange(m) / (0.3 * SR), (m - np.arange(m)) / (0.4 * SR)), 0, 1) * 0.10
+        add(x, a0, 0.5, E)
+    if ef == "bolhas":
+        tt = a0
+        while tt < a1: add(pop(0.12, rng.uniform(700, 1100), rng.uniform(1400, 2200)), tt, rng.uniform(0.3, 0.7), E); tt += rng.uniform(0.18, 0.45)
+    if ef == "escova":
+        tt = a0
+        while tt < a1:
+            m = int(0.16 * SR); x = np.diff(rng.standard_normal(m + 1)) * np.sin(np.linspace(0, np.pi, m)) * 0.05; add(x, tt, 0.55, E); tt += 0.22
+    for f in c.get("falas", []):
+        if "assim que se faz" in f["texto"]: add(brilho(0.3), f["ini"] - 0.05, 0.5, E)
+        if f["texto"].startswith("Ptch"): add(whoosh(0.25, 0.35), f["ini"] + 0.1, 0.5, E)
 salva(sys.argv[3], *E)
 print("ok trilha + efeitos", DUR)

@@ -1,7 +1,8 @@
 """Gera a narração do episódio (Piper TTS, offline) e a linha do tempo que sincroniza a animação.
 Uso: voz.py episodio.json MODELO.onnx PASTA_SAIDA
 Saída: PASTA_SAIDA/voz.wav (mono 22050 Hz), PASTA_SAIDA/linha_tempo.json, PASTA_SAIDA/legendas.srt
-Vozes: "narrador" = voz do modelo; "lulu" = mesma voz com tom mais agudo (personagem)."""
+Vozes: "narrador" = voz do modelo; "lulu" e "bebe" = mesma voz com tom mais agudo (personagens).
+A boca animada segue as falas de qualquer voz que não seja o narrador."""
 import sys, json, os, subprocess, wave, tempfile
 import numpy as np
 
@@ -12,6 +13,7 @@ SR = 22050
 VOZES = {  # length_scale (>1 = mais devagar), tom (multiplicador de frequência)
     "narrador": dict(len=1.05, tom=1.0),
     "lulu": dict(len=1.12, tom=1.24),
+    "bebe": dict(len=1.08, tom=1.36),
 }
 PAUSA_FALA, PAUSA_CENA, PAUSA_CONTA, INICIO = 0.35, 0.7, 0.5, 0.6
 cache = {}
@@ -49,7 +51,7 @@ for c in ep["cenas"]:
             for f in c[parte]: cena[parte].append(poe(f["texto"], f["voz"])); pausa(PAUSA_FALA)
     if "contagem" in c:
         pausa(0.25); cena["contagem"] = []
-        for w in c["contagem"]: cena["contagem"].append(poe(w, "lulu")); pausa(PAUSA_CONTA)
+        for w in c["contagem"]: cena["contagem"].append(poe(w, ep.get("voz_contagem", "lulu"))); pausa(PAUSA_CONTA)
     if "depois" in c:
         cena["depois"] = []
         for f in c["depois"]: cena["depois"].append(poe(f["texto"], f["voz"])); pausa(PAUSA_FALA)
@@ -58,7 +60,7 @@ for c in ep["cenas"]:
 
 dur = cursor[0]; n = int(dur * SR) + 1
 mix = np.zeros(n, np.float32); lulu = np.zeros(n, np.float32)
-falas_lulu = {(f["ini"]) for c in cenas for k in ("falas", "antes", "contagem", "depois") for f in c.get(k, []) if f["voz"] == "lulu"}
+falas_lulu = {(f["ini"]) for c in cenas for k in ("falas", "antes", "contagem", "depois") for f in c.get(k, []) if f["voz"] != "narrador"}
 for t0, a in pista:
     s = int(t0 * SR); mix[s:s + len(a)] += a
     if round(t0, 3) in falas_lulu: lulu[s:s + len(a)] += a
@@ -71,7 +73,7 @@ FPS = 30; hop = SR // FPS; nf = int(dur * FPS) + 1
 rms = np.array([np.sqrt(np.mean(lulu[i * hop:(i + 1) * hop] ** 2)) if i * hop < n else 0 for i in range(nf)])
 boca = np.clip((rms - 0.015) / 0.12, 0, 1)
 json.dump(dict(dur=round(dur, 3), fps=FPS, cenas=cenas, boca=[round(float(b), 3) for b in boca],
-               titulo=ep["titulo"], subtitulo=ep.get("subtitulo", "")),
+               titulo=ep["titulo"], subtitulo=ep.get("subtitulo", ""), trilha=ep.get("trilha", {})),
           open(f"{OUT}/linha_tempo.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 def ts(s): h, r = divmod(s, 3600); m, r = divmod(r, 60); return f"{int(h):02d}:{int(m):02d}:{int(r):02d},{int(r % 1 * 1000):03d}"

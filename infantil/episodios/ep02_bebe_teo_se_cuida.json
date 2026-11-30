@@ -1,0 +1,63 @@
+{
+  "id": "ep02",
+  "animador": "animar_bebe.py",
+  "titulo": "Bebê Téo Aprende a Se Cuidar",
+  "subtitulo": "Lavar as mãos e escovar os dentes",
+  "trilha": {"semente": 11, "bpm": 118},
+  "cenas": [
+    {"tipo": "abertura",
+     "falas": [{"voz": "narrador", "texto": "Bebê Téo aprende a se cuidar!"},
+               {"voz": "narrador", "texto": "Vamos aprender juntos?"}]},
+
+    {"tipo": "oi",
+     "falas": [{"voz": "bebe", "texto": "Oi! Eu sou o Téo!"},
+               {"voz": "bebe", "texto": "Eu brinquei muito… olha minhas mãozinhas! Tão sujinhas!"}]},
+
+    {"tipo": "molhar", "secao": "maos", "passo": 0, "palavra": "MOLHAR", "efeito": "agua",
+     "falas": [{"voz": "narrador", "texto": "Primeiro, abre a torneira e molha as mãos."},
+               {"voz": "bebe", "texto": "Água! Que geladinha!"}]},
+
+    {"tipo": "sabao", "secao": "maos", "passo": 1, "palavra": "SABÃO", "efeito": "bolhas",
+     "falas": [{"voz": "narrador", "texto": "Agora, um pouquinho de sabão."},
+               {"voz": "bebe", "texto": "Ebaa! Bolhinhas!"}]},
+
+    {"tipo": "esfregar", "secao": "maos", "passo": 2, "palavra": "ESFREGAR", "efeito": "bolhas",
+     "falas": [{"voz": "narrador", "texto": "Esfrega, esfrega! A palma, as costas da mão e os dedinhos."},
+               {"voz": "bebe", "texto": "Esfrega, esfrega, esfrega!"}]},
+
+    {"tipo": "enxaguar", "secao": "maos", "passo": 3, "palavra": "ENXAGUAR", "efeito": "agua",
+     "falas": [{"voz": "narrador", "texto": "Enxágua bem, pra sujeira ir embora."},
+               {"voz": "bebe", "texto": "Tchau, sujeira!"}]},
+
+    {"tipo": "secar", "secao": "maos", "passo": 4, "palavra": "SECAR",
+     "falas": [{"voz": "narrador", "texto": "E seca com a toalha."},
+               {"voz": "bebe", "texto": "Mãozinhas limpinhas!"},
+               {"voz": "narrador", "texto": "É assim que se faz!"}]},
+
+    {"tipo": "pasta", "secao": "dentes", "passo": 0, "palavra": "PASTA",
+     "falas": [{"voz": "narrador", "texto": "Agora, é hora de escovar os dentes!"},
+               {"voz": "bebe", "texto": "Escova!"},
+               {"voz": "narrador", "texto": "Só um pouquinho de pasta, do tamanho de um grãozinho de arroz."}]},
+
+    {"tipo": "escovar", "secao": "dentes", "passo": 1, "palavra": "ESCOVAR", "efeito": "escova",
+     "falas": [{"voz": "narrador", "texto": "Escova os dentinhos da frente, de trás, e a linguinha também."},
+               {"voz": "bebe", "texto": "Escova, escova, escova!"}]},
+
+    {"tipo": "cuspir", "secao": "dentes", "passo": 2, "palavra": "CUSPIR",
+     "falas": [{"voz": "narrador", "texto": "No final, cospe a espuminha."},
+               {"voz": "bebe", "texto": "Ptchú!"},
+               {"voz": "bebe", "texto": "Olha meu sorriso brilhante!"},
+               {"voz": "narrador", "texto": "É assim que se faz!"}]},
+
+    {"tipo": "final",
+     "falas": [{"voz": "bebe", "texto": "Eu aprendi! Mãos limpinhas e dentes brilhando!"},
+               {"voz": "narrador", "texto": "Parabéns, Téo! E parabéns pra você também!"},
+               {"voz": "bebe", "texto": "Tchau, tchau!"}]}
+  ],
+  "youtube": {
+    "titulo": "Bebê Téo Aprende a Lavar as Mãos e Escovar os Dentes 🧼🪥 | Desenho Educativo Infantil",
+    "descricao": "O Bebê Téo brincou muito e agora vai aprender a se cuidar! 👶✨\nPasso a passo para lavar as mãos (molhar, sabão, esfregar, enxaguar e secar) e escovar os dentes (pasta do tamanho de um grão de arroz, escovar e cuspir).\n\nIdeal para crianças de 1 a 5 anos. Assista junto e faça os movimentos com a criança!\n\n#desenhoinfantil #lavarasmaos #escovarosdentes #habitosdehigiene #bebe #educacaoinfantil",
+    "tags": ["desenho infantil", "bebê", "lavar as mãos", "escovar os dentes", "higiene para crianças", "hábitos saudáveis", "rotina infantil", "educação infantil", "vídeo educativo"],
+    "feito_para_criancas": true
+  }
+}

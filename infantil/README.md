@@ -39,13 +39,24 @@ O roteiro é um JSON com cenas. Os tipos que o animador já conhece:
 - `final`: confete, "Parabéns!" e a Lulu acenando tchau
 
 Para outros temas (cores, formas, animais, letras, hábitos), peça ao Claude um tipo de cena novo em `animar.py`.
+
+### Bebê Téo: rotinas passo a passo (`animar_bebe.py`)
+
+O episódio `ep02_bebe_teo_se_cuida.json` usa outro animador (campo `"animador"`). O Bebê Téo tem braços articulados:
+para cada cena basta definir onde as mãos ficam, e os cotovelos se ajustam sozinhos. Também tem rosto expressivo
+(feliz, surpreso, piscando, sorriso com dentinhos), água, bolhas, espuma, brilhos, confete e uma barra de etapas que vai marcando ✓.
+
+Cenas que ele já sabe fazer: `abertura`, `oi`, `molhar`, `sabao`, `esfregar`, `enxaguar`, `secar`, `pasta`, `escovar`, `cuspir`, `final`.
+Para ensinar algo novo (calçar o sapato, guardar os brinquedos, comer frutas, ir dormir), peça ao Claude as cenas novas.
 As vozes ficam em `voz.py`: `narrador` é a voz normal, e `lulu` usa a mesma voz com o tom mais agudo.
 
 ## Arquivos
 
 - `voz.py`: gera a narração por fala, mede o tempo exato de cada uma e grava `linha_tempo.json` (com a abertura de boca quadro a quadro, para a sincronia labial)
 - `musica.py`: trilha alegre (ukulele, xilofone, palmas) e efeitos (pop, brilho, passos) nos tempos certos
-- `animar.py`: desenha e anima tudo, usando vários núcleos do processador
+- `animar.py`: animador da Lulu (contagem)
+- `animar_bebe.py`: animador do Bebê Téo (rotinas)
+- `desenho.py`: funções de desenho compartilhadas
 - `render.sh`: junta tudo; a música abaixa sozinha quando alguém fala
 
 ## Antes de publicar (YouTube)
