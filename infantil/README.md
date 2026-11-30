@@ -48,7 +48,8 @@ para cada cena basta definir onde as mãos ficam, e os cotovelos se ajustam sozi
 
 Cenas que ele já sabe fazer: `abertura`, `oi`, `molhar`, `sabao`, `esfregar`, `enxaguar`, `secar`, `pasta`, `escovar`, `cuspir`, `final`.
 Para ensinar algo novo (calçar o sapato, guardar os brinquedos, comer frutas, ir dormir), peça ao Claude as cenas novas.
-As vozes ficam em `voz.py`: `narrador` é a voz normal, e `lulu` usa a mesma voz com o tom mais agudo.
+
+As vozes ficam em `voz.py`: `narrador` é a voz normal; `lulu` e `bebe` usam a mesma voz com o tom mais agudo.
 
 ## Arquivos
 
