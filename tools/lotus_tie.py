@@ -18,15 +18,17 @@ def font(p, s):
     return F[p, s]
 
 # ---------- paleta Flor de Lótus ----------
-BG1, BG2 = (253, 244, 244), (247, 215, 225)
-INK = (78, 42, 72)
-PINK = (226, 112, 156)
-PINK_L = (246, 182, 204)
-PINK_D = (176, 66, 112)
+# identidade oficial: logo rosé sobre preto (assets/flor_de_lotus/logo_original.png)
+BG1, BG2 = (24, 17, 20), (6, 5, 6)
+INK = (246, 230, 226)        # texto sobre o preto
+CARD_INK = (70, 34, 46)      # setas dentro do cartão claro
+PINK = (221, 141, 142)       # rosé da logo
+PINK_L = (112, 70, 74)
+PINK_D = (206, 126, 128)
 LEAF = (108, 162, 124)
 LEAF_D = (74, 124, 92)
-TIE, TIE_D = (204, 64, 112), (140, 36, 76)
-TIE2 = (232, 160, 186)  # parte já amarrada (tom suave)
+TIE, TIE_D = (150, 28, 72), (88, 14, 42)
+TIE2 = (222, 158, 166)  # parte já amarrada (tom suave)
 SKIN, SKIN_D = (240, 200, 176), (206, 160, 136)
 SHIRT, SHIRT_D = (255, 255, 255), (214, 196, 204)
 
@@ -43,8 +45,8 @@ def make_bg():
         k = y / (H - 1); g.putpixel((0, y), tuple(int(lerp(BG1[i], BG2[i], k)) for i in range(3)))
     im = g.resize((W, H)).convert("RGBA")
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
-    d.ellipse((-300, -200, 700, 700), fill=PINK_L + (70,))
-    d.ellipse((600, 1300, 1500, 2200), fill=LEAF + (40,))
+    d.ellipse((-300, -200, 700, 700), fill=PINK + (45,))
+    d.ellipse((600, 1300, 1500, 2200), fill=PINK + (25,))
     ov = ov.filter(ImageFilter.GaussianBlur(120))
     return Image.alpha_composite(im, ov)
 BG = make_bg()
@@ -86,7 +88,7 @@ def floating_petals(d, t):
         y = (H + 200 - ((t * (38 + i * 7) + i * 230) % (H + 400)))
         a = 40 * math.sin(t * 0.8 + ph) + i * 30
         sc = 0.18 + (i % 3) * 0.05
-        d.polygon(petal_poly(x, y, a, 160 * sc, 50 * sc), fill=PINK_L + (120,))
+        d.polygon(petal_poly(x, y, a, 160 * sc, 50 * sc), fill=PINK + (60,))
 
 # ---------- traços (gravata, braço) ----------
 def catmull(pts, n=16):
@@ -127,7 +129,7 @@ def band(d, pts, w, col, dark, tip=True):
     else:
         p = cp[-1]; r = ww / 2; d.ellipse((p[0] - r, p[1] - r, p[0] + r, p[1] + r), fill=col)
 
-def arrow(d, pts, prog, col=INK):
+def arrow(d, pts, prog, col=CARD_INK):
     if prog <= 0: return
     cp = [P(*p) for p in catmull(pts, 24)]
     n = max(2, int(len(cp) * prog)); seg = cp[:n]
@@ -261,9 +263,28 @@ def spaced(d, cy, t, f, fill, sp):
     tw = sum(d.textlength(c, font=f) + sp for c in t) - sp; x = W / 2 - tw / 2
     for c in t: d.text((x, cy), c, font=f, fill=fill); x += d.textlength(c, font=f) + sp
 
+LOGO_SRC = Image.open(__import__("os").path.join(__import__("os").path.dirname(__file__), "..", "assets", "flor_de_lotus", "logo_alpha.png")).convert("RGBA")
+_LC = {}
+def logo(wd):
+    if wd not in _LC:
+        h = round(LOGO_SRC.height * wd / LOGO_SRC.width)
+        _LC[wd] = LOGO_SRC.resize((wd, h), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2, 60, 2))
+    return _LC[wd]
+def put_logo(L, wd, cx, cy, a=1.0, wipe=1.0):
+    lg = logo(wd).copy()
+    if a < 1 or wipe < 1:
+        al = lg.getchannel("A").point(lambda v: int(v * max(0, a)))
+        if wipe < 1:
+            m = Image.new("L", lg.size, 0); x = int(lg.width * max(0, wipe))
+            ImageDraw.Draw(m).rectangle((0, 0, x, lg.height), fill=255)
+            m = m.filter(ImageFilter.GaussianBlur(18))
+            from PIL import ImageChops
+            al = ImageChops.multiply(al, m)
+        lg.putalpha(al)
+    L.alpha_composite(lg, (int(cx - lg.width / 2), int(cy - lg.height / 2)))
+
 def brand_header(d, a=255):
-    lotus(d, W / 2 - 165, 182, 0.22, 1, a)
-    d.text((W / 2 - 118, 145), "Flor de Lótus", font=font(SERIFI, 44), fill=INK + (a,))
+    pass
 
 def with_alpha(layer, a):
     if a >= 1: return layer
@@ -276,9 +297,7 @@ def frame(t):
     L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
     if t < INTRO:
         k = t / INTRO
-        lotus(d, W / 2, 820, 1.35, min(1, t / 1.3))
-        a = int(255 * ease((t - 0.6) / 0.6))
-        spaced(d, 900, "FLOR DE LÓTUS", font(SANSSB, 40), INK + (a,), 10)
+        put_logo(L, 940, W / 2, 830, ease(t / 0.5), ease((t - 0.1) / 1.3) * 1.15)
         a2 = int(255 * ease((t - 1.0) / 0.6)); dy = 40 * (1 - ease((t - 1.0) / 0.6))
         spaced(d, 1050 + dy, S["kicker"], font(SANSB, 30), PINK_D + (a2,), 8)
         ctext(d, 1100 + dy, S["title"], font(SERIF, 86), INK + (a2,), 16)
@@ -287,18 +306,18 @@ def frame(t):
     elif t < INTRO + NST * SD:
         ts = t - INTRO; i = int(ts // SD); lt = ts - i * SD
         text, fn, path = S["steps"][i]
-        brand_header(d)
+        put_logo(L, 420, W / 2, 175)
         # badge + texto
         kb = back(lt / 0.45); r = 56 * kb
         if r > 1:
             d.ellipse((W / 2 - r, 300 - r, W / 2 + r, 300 + r), fill=PINK_D)
-            d.text((W / 2, 300), str(i + 1), font=font(SANSB, int(max(8, 60 * kb))), fill=(255, 255, 255), anchor="mm")
+            d.text((W / 2, 300), str(i + 1), font=font(SANSB, int(max(8, 60 * kb))), fill=BG2, anchor="mm")
         at = ease((lt - 0.15) / 0.4); dy = 30 * (1 - at)
         ctext(d, 390 + dy, text, font(SERIF, 58), INK + (int(255 * at),), 14)
         # cartão do diagrama
         ck = back((lt - 0.05) / 0.55)
         card = Image.new("RGBA", (W, H), (0, 0, 0, 0)); cd = ImageDraw.Draw(card)
-        cd.rounded_rectangle((70, 560, W - 70, 1660), radius=60, fill=(255, 250, 251, 235), outline=PINK_L + (255,), width=4)
+        cd.rounded_rectangle((70, 560, W - 70, 1660), radius=60, fill=(252, 244, 242, 255), outline=PINK + (255,), width=4)
         fn(cd)
         arrow(cd, path, ease((lt - 0.7) / 1.1))
         if ck < 1:
@@ -317,15 +336,13 @@ def frame(t):
         im = Image.alpha_composite(im, with_alpha(L, fade))
     else:
         lt = t - INTRO - NST * SD
-        lotus(d, W / 2, 860, 1.2, min(1, lt / 1.1))
-        a = int(255 * ease((lt - 0.5) / 0.6))
-        spaced(d, 940, "FLOR DE LÓTUS", font(SANSSB, 40), INK + (a,), 10)
+        put_logo(L, int(880 + 60 * ease(lt / 2.5)), W / 2, 860, ease(lt / 0.6), ease(lt / 1.2) * 1.15)
         a2 = int(255 * ease((lt - 0.9) / 0.6)); dy = 40 * (1 - ease((lt - 0.9) / 0.6))
         ctext(d, 1060 + dy, "Pronto! Elegante\nem poucos minutos.", font(SERIF, 64), INK + (a2,), 14)
         a3 = int(255 * ease((lt - 1.4) / 0.6))
         pw, ph = 560, 96; y0 = 1290
         d.rounded_rectangle((W / 2 - pw / 2, y0, W / 2 + pw / 2, y0 + ph), radius=48, fill=PINK_D + (a3,))
-        d.text((W / 2, y0 + ph / 2), "Salve e compartilhe", font=font(SANSSB, 40), fill=(255, 255, 255, a3), anchor="mm")
+        d.text((W / 2, y0 + ph / 2), "Salve e compartilhe", font=font(SANSSB, 40), fill=BG2 + (a3,), anchor="mm")
         im = Image.alpha_composite(im, L)
     return im.convert("RGB")
 
