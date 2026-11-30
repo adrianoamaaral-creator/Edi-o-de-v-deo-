@@ -1,0 +1,18 @@
+{
+  "fps": 30,
+  "duration": 20.5,
+  "shots": [
+    {"id": "hook",  "t0": 0.0,  "t1": 2.2,  "cap": ["Tu clínica de labios online en", "2026"]},
+    {"id": "wide",  "t0": 2.2,  "t1": 4.6,  "cap": ["Monté una web de", "prueba"]},
+    {"id": "hover", "t0": 4.6,  "t1": 8.0,  "cap": ["Pasas el mouse: el labio", "cambia"]},
+    {"id": "side",  "t0": 8.0,  "t1": 10.2, "cap": ["Cada resultado,", "real"]},
+    {"id": "open",  "t0": 10.2, "t1": 13.0, "cap": ["Haces clic y se", "abre"]},
+    {"id": "drag",  "t0": 13.0, "t1": 15.8, "cap": ["Arrastras y", "comparas"]},
+    {"id": "dos",   "t0": 15.8, "t1": 18.0, "cap": ["Hecho a partir de", "2 fotos"]},
+    {"id": "end",   "t0": 18.0, "t1": 20.5}
+  ],
+  "flips": [[0, 5.3], [1, 6.6], [2, 7.5]],
+  "hook_flip": 0.8,
+  "clicks": [11.2, 13.6],
+  "drag": [13.6, 15.4]
+}

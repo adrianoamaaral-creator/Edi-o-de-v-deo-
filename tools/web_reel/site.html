@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<!-- Página "loja de teste" da BBLips. Não é interativa: o estado de cada quadro é aplicado por window.setState(), chamado por render_screen.js. -->
+<style>
+@font-face{font-family:P;src:url(../../assets/fonts/poppins-latin-500-normal.woff);font-weight:500}
+@font-face{font-family:P;src:url(../../assets/fonts/poppins-latin-600-normal.woff);font-weight:600}
+@font-face{font-family:P;src:url(../../assets/fonts/poppins-latin-700-normal.woff);font-weight:700}
+@font-face{font-family:S;src:url(../../assets/fonts/playfair-display-latin-600-italic.woff);font-style:italic;font-weight:600}
+@font-face{font-family:S;src:url(../../assets/fonts/playfair-display-latin-400-italic.woff);font-style:italic;font-weight:400}
+@font-face{font-family:SN;src:url(../../assets/fonts/playfair-display-latin-700-normal.woff);font-weight:700}
+:root{--cream:#f8f3ed;--ink:#161213;--rose:#d67892;--gray:#6e625e;--beige:#ece0d2}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1600px;height:1000px;overflow:hidden;background:var(--cream);font-family:P;color:var(--ink)}
+.top{position:absolute;left:0;right:0;top:0;height:84px;display:flex;align-items:center;justify-content:space-between;padding:0 56px;border-bottom:1px solid #e4d8cc}
+.nav{display:flex;gap:34px;font-size:15px;font-weight:500;color:var(--gray);letter-spacing:.3px}
+.logo{position:absolute;left:50%;top:12px;width:64px;height:60px;transform:translateX(-50%);background:var(--ink);-webkit-mask:url(../../assets/logo_bblips_mask.png) center/contain no-repeat}
+.right{display:flex;gap:22px;align-items:center;font-size:15px;font-weight:600}
+.right .btn{background:var(--ink);color:var(--cream);padding:10px 22px;border-radius:30px}
+.rail{position:absolute;left:70px;right:70px;top:150px;height:8px;border-radius:4px;background:linear-gradient(#d9d2ca,#a99f96 60%,#cfc7bf)}
+.rail:before,.rail:after{content:"";position:absolute;top:-6px;width:20px;height:20px;border-radius:50%;background:#b8aea5}
+.rail:before{left:-10px}.rail:after{right:-10px}
+.card{position:absolute;top:158px;width:240px;height:372px;transform-origin:50% 0;perspective:1400px}
+.hook{position:absolute;left:50%;top:0;width:3px;height:34px;margin-left:-1.5px;background:#9d938a}
+.clip{position:absolute;left:50%;top:26px;width:34px;height:16px;margin-left:-17px;border-radius:4px;background:#c9c0b6;box-shadow:0 2px 3px rgba(0,0,0,.15);z-index:3}
+.flipper{position:absolute;top:36px;left:0;width:240px;height:336px;transform-style:preserve-3d}
+.face{position:absolute;inset:0;backface-visibility:hidden;background:#fff;border-radius:6px;box-shadow:0 14px 26px rgba(60,40,30,.16),0 2px 5px rgba(60,40,30,.1);overflow:hidden}
+.face.back{transform:rotateY(180deg)}
+.face .ph{height:262px;background-size:cover;background-position:center}
+.face .tag{position:absolute;top:12px;left:12px;font-size:11px;font-weight:700;letter-spacing:2px;padding:5px 10px;border-radius:20px;background:rgba(248,243,237,.92)}
+.face.back .tag{background:var(--rose);color:#fff}
+.face .lab{padding:12px 16px 0;font-family:S;font-style:italic;font-weight:600;font-size:22px;line-height:1.1}
+.face .sub{padding:3px 16px;font-size:11.5px;color:var(--gray);font-weight:500}
+.hero{position:absolute;left:0;right:0;top:604px;text-align:center}
+.hero h1{font-family:S;font-style:italic;font-weight:600;font-size:76px;letter-spacing:-.5px;transform:rotate(-2deg)}
+.hero p{margin-top:16px;font-size:17px;color:var(--gray);font-weight:500;letter-spacing:.5px}
+.band{position:absolute;left:-40px;right:-40px;top:842px;height:50px;background:var(--rose);transform:rotate(-1.3deg);overflow:hidden;white-space:nowrap;color:#fff;font-weight:700;font-size:15px;letter-spacing:3px;line-height:50px}
+.band span{display:inline-block}
+.foot{position:absolute;left:0;right:0;bottom:0;height:70px;display:flex;justify-content:center;align-items:center;gap:40px;font-size:13px;color:var(--gray)}
+/* modal */
+.veil{position:absolute;inset:0;z-index:20;background:rgba(22,18,19,.55);opacity:0}
+.modal{position:absolute;z-index:21;left:150px;top:90px;width:1300px;height:820px;background:var(--cream);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.35);overflow:hidden;opacity:0;transform-origin:70px 234px}
+.modal .img{position:absolute;left:40px;top:40px;width:660px;height:740px;border-radius:12px;overflow:hidden;background:#ddd}
+.modal .img .a,.modal .img .d{position:absolute;inset:0;background-size:cover;background-position:50% 35%}
+.modal .img .lbl{position:absolute;bottom:22px;font-size:13px;font-weight:700;letter-spacing:3px;padding:7px 14px;border-radius:20px;background:rgba(248,243,237,.92)}
+.modal .img .lbl.l{left:22px}.modal .img .lbl.r{right:22px;background:var(--rose);color:#fff}
+.handle{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff}
+.handle i{position:absolute;top:50%;left:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;color:var(--ink);font-size:20px;letter-spacing:6px;padding-left:6px}
+.info{position:absolute;left:760px;top:90px;right:60px}
+.info .k{font-size:13px;font-weight:700;letter-spacing:4px;color:var(--rose)}
+.info h2{font-family:S;font-style:italic;font-weight:600;font-size:72px;line-height:1.05;margin-top:14px}
+.info p{font-size:18px;line-height:1.6;color:var(--gray);margin-top:22px}
+.info ul{list-style:none;margin-top:28px}
+.info li{font-size:18px;font-weight:600;padding:12px 0;border-bottom:1px solid #e4d8cc}
+.info li:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--rose);margin-right:14px;vertical-align:middle}
+.info .cta{display:inline-block;margin-top:38px;background:var(--ink);color:var(--cream);font-size:18px;font-weight:600;padding:18px 44px;border-radius:40px}
+.info .note{font-size:12px;color:var(--gray);margin-top:18px}
+.x{position:absolute;right:28px;top:24px;font-size:28px;color:var(--gray)}
+/* página "2 fotos" */
+.dos{position:absolute;inset:0;z-index:22;background:#fff;display:none}
+.dos .p{position:absolute;top:290px;width:560px;height:430px;background-size:cover;background-position:center;border-radius:8px}
+.dos .t{position:absolute;top:740px;width:560px;text-align:center;font-size:20px;font-weight:500;color:var(--gray)}
+#cur{position:absolute;left:0;top:0;width:34px;height:48px;z-index:50;transform-origin:3px 3px}
+#ring{position:absolute;z-index:49;width:60px;height:60px;margin:-30px;border-radius:50%;border:3px solid var(--rose);opacity:0}
+</style></head><body>
+<div class="top">
+  <div class="nav"><span>Tratamientos</span><span>Resultados</span><span>Sobre Bruna</span></div>
+  <div class="logo"></div>
+  <div class="right"><span>ES</span><span class="btn">Reservar cita</span></div>
+</div>
+<div class="rail"></div>
+<div id="cards"></div>
+<div class="hero"><h1>Hecho para tus labios.</h1><p>Resultados reales · Bruna Borges, especialista en labios</p></div>
+<div class="band"><span id="marq"></span></div>
+<div class="foot"><span>Instagram</span><span>WhatsApp</span><span>Ubicación</span><span>© BBLips Estética</span></div>
+<div class="veil" id="veil"></div>
+<div class="modal" id="modal">
+  <div class="img" id="mimg"><div class="a" id="ma"></div><div class="d" id="md"></div>
+    <div class="lbl l">ANTES</div><div class="lbl r">DESPUÉS</div>
+    <div class="handle" id="mh"><i>‹ ›</i></div></div>
+  <div class="x">×</div>
+  <div class="info"><div class="k">HYALURON PEN</div><h2>Más volumen</h2>
+    <p>Labios más llenos y definidos, con un resultado sutil y natural.</p>
+    <ul><li>Sin agujas</li><li>Resultado natural</li><li>Fotos reales de nuestras clientas</li></ul>
+    <div class="cta">Reservar cita</div><div class="note">Los resultados pueden variar.</div></div>
+</div>
+<div class="dos" id="dos">
+  <div class="p" id="d1" style="left:225px"></div><div class="p" id="d2" style="left:815px"></div>
+  <div class="t" style="left:225px">antes</div><div class="t" style="left:815px">después</div>
+</div>
+<div id="ring"></div>
+<svg id="cur" viewBox="0 0 34 48"><path d="M3 3 L3 37 L11.5 29 L17.5 43 L23.5 40.5 L17.5 27 L29 27 Z" fill="#111" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></svg>
+<script>
+const A = "../../assets/";
+const CARDS = [
+  {a:"labios2/antes_recorte.png", d:"labios2/despues_recorte.png", lab:"Más volumen", sub:"Hyaluron Pen · labios"},
+  {a:"antes_despues/antes.png", d:"antes_despues/despues.png", lab:"Surco suavizado", sub:"Hyaluron Pen · surco nasogeniano"},
+  {a:"labios/antes_recorte.png", d:"labios/despues_recorte.png", lab:"Labios definidos", sub:"Antes y después"},
+  {a:"hidragloss/labios_limpio.png", lab:"Hidragloss", sub:"Brillo e hidratación"},
+  {a:"bruna/bruna_hyaluron_pen.jpg", lab:"Conoce a Bruna", sub:"Especialista en labios", pos:"50% 30%"},
+];
+const X0 = 100, CW = 240, GAP = 50;
+const box = document.getElementById("cards");
+CARDS.forEach((c, i) => {
+  const el = document.createElement("div"); el.className = "card"; el.style.left = (X0 + i * (CW + GAP)) + "px";
+  const face = (img, tag, back) => `<div class="face${back ? " back" : ""}"><div class="ph" style="background-image:url(${A}${img});background-position:${c.pos || "center"}"></div>${tag ? `<div class="tag">${tag}</div>` : ""}<div class="lab">${c.lab}</div><div class="sub">${c.sub}</div></div>`;
+  el.innerHTML = `<div class="hook"></div><div class="clip"></div><div class="flipper">${face(c.a, c.d ? "ANTES" : "", false)}${face(c.d || c.a, c.d ? "DESPUÉS" : "", true)}</div>`;
+  box.appendChild(el);
+});
+document.getElementById("marq").textContent = "RESERVA TU CITA  ·  SIN AGUJAS  ·  RESULTADOS NATURALES  ·  ".repeat(8);
+document.getElementById("ma").style.backgroundImage = `url(${A}labios2/antes_recorte.png)`;
+document.getElementById("md").style.backgroundImage = `url(${A}labios2/despues_recorte.png)`;
+document.getElementById("d1").style.backgroundImage = `url(${A}labios2/antes_recorte.png)`;
+document.getElementById("d2").style.backgroundImage = `url(${A}labios2/despues_recorte.png)`;
+const ease = x => { x = Math.min(Math.max(x, 0), 1); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+// s = {t, flip:[..], lift:[..], cur:{x,y,press,show}, ring, modal, slider, page}
+window.setState = s => {
+  [...box.children].forEach((el, i) => {
+    const sw = Math.sin(s.t * 1.6 + i * 1.3) * 1.1 + Math.sin(s.t * 0.7 + i) * 0.5;
+    const lift = s.lift[i] || 0;
+    el.style.transform = `rotate(${sw * (1 - lift * .6)}deg) translateY(${-6 * lift}px) scale(${1 + .04 * lift})`;
+    el.style.zIndex = lift > 0 ? 5 : 1;
+    el.querySelector(".flipper").style.transform = `rotateY(${180 * ease(s.flip[i] || 0)}deg)`;
+  });
+  document.getElementById("marq").style.transform = `translateX(${-(s.t * 60) % 700}px)`;
+  const m = ease(s.modal);
+  document.getElementById("veil").style.opacity = m;
+  const mo = document.getElementById("modal");
+  mo.style.opacity = Math.min(1, s.modal * 2.5); mo.style.transform = `scale(${0.22 + 0.78 * m})`;
+  const sl = s.slider * 100;
+  document.getElementById("md").style.clipPath = `inset(0 0 0 ${sl}%)`;
+  document.getElementById("mh").style.left = sl + "%";
+  document.getElementById("dos").style.display = s.page === "dos" ? "block" : "none";
+  const c = document.getElementById("cur");
+  c.style.display = s.cur.show ? "block" : "none";
+  c.style.transform = `translate(${s.cur.x - 3}px,${s.cur.y - 3}px) scale(${1 - .15 * s.cur.press})`;
+  const r = document.getElementById("ring");
+  r.style.left = s.cur.x + "px"; r.style.top = s.cur.y + "px";
+  r.style.opacity = s.ring > 0 ? (1 - s.ring) : 0; r.style.transform = `scale(${0.4 + s.ring * 1.2})`;
+};
+</script></body></html>
