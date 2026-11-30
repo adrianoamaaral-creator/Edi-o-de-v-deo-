@@ -263,7 +263,7 @@ def annotate(d, kind, cam, p):
         pill(d, V(560, 0)[0] - 75, V(0, 1140)[1], "sempre aberto", ease((p - 0.55) / 0.35), "rm", (60, 140, 90))
 
 # ---------------- linha do tempo ----------------
-INTRO, OVER, SD, OUTRO = 2.8, 2.6, 3.8, 3.4
+INTRO, OVER, SD, OUTRO = 2.8, 2.6, 3.8, 7.0
 N = len(STEPS); T_STEPS = INTRO + OVER
 DUR = T_STEPS + N * SD + OUTRO
 if "--dur" in sys.argv: print(f"{DUR:.2f}"); sys.exit()
@@ -358,10 +358,39 @@ def frame(t):
             return im.convert("RGB")
     lt = t - (DUR - OUTRO + 0.4)
     L2 = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d2 = ImageDraw.Draw(L2)
-    put_logo(L2, int(880 + 60 * ease(lt / 2.5)), W / 2, 820, ease(lt / 0.6), ease(lt / 1.2) * 1.15)
-    a2 = ease((lt - 0.5) / 0.6); dy = 40 * (1 - a2)
-    ctext(d2, 1010 + dy, "A elegância está\nnos detalhes.", font(SERIF, 66), INK + (int(255 * a2),), 14)
-    a3 = ease((lt - 1.0) / 0.6); pw, ph, y0 = 560, 96, 1250
+    put_logo(L2, int(800 + 40 * ease(lt / 3)), W / 2, 470, ease(lt / 0.6), ease(lt / 1.2) * 1.15)
+    a2 = ease((lt - 0.5) / 0.6); dy = 30 * (1 - a2)
+    ctext(d2, 640 + dy, "A elegância está\nnos detalhes.", font(SERIF, 62), INK + (int(255 * a2),), 14)
+    a = ease((lt - 1.0) / 0.6)
+    d2.line((W / 2 - 160 * a, 840, W / 2 + 160 * a, 840), fill=ROSE + (int(200 * a),), width=3)
+    X0, IX = 230, 170
+    rows = [
+        ("ig", 935, [("@flordelotusvestidos", font(SANSB, 46), ROSE)]),
+        ("pin", 1060, [("Rua Minas Gerais, nº 1188 – Centro", font(SANS, 38), INK), ("Cristalina – Goiás", font(SANS, 38), INK)]),
+        ("phone", 1215, [("(61) 99255-1874", font(SANSSB, 42), INK)]),
+        ("clock", 1335, [("Segunda a sexta-feira", font(SANS, 38), INK), ("das 13h30 às 17h30", font(SANS, 38), INK)]),
+    ]
+    for k, (ic, y, lines) in enumerate(rows):
+        ak = ease((lt - 1.3 - k * 0.35) / 0.5)
+        if ak <= 0: continue
+        A = int(255 * ak); dx = 30 * (1 - ak); c = ROSE + (A,)
+        cx, cy = IX + dx, y + 26
+        if ic == "ig":
+            d2.rounded_rectangle((cx - 24, cy - 24, cx + 24, cy + 24), radius=13, outline=c, width=5)
+            d2.ellipse((cx - 11, cy - 11, cx + 11, cy + 11), outline=c, width=5); d2.ellipse((cx + 11, cy - 17, cx + 17, cy - 11), fill=c)
+        elif ic == "pin":
+            d2.polygon([(cx - 20, cy - 4), (cx + 20, cy - 4), (cx, cy + 30)], fill=c)
+            d2.ellipse((cx - 21, cy - 34, cx + 21, cy + 8), fill=c); d2.ellipse((cx - 8, cy - 21, cx + 8, cy - 5), fill=BG2 + (A,))
+        elif ic == "phone":
+            d2.rounded_rectangle((cx - 17, cy - 28, cx + 17, cy + 28), radius=8, outline=c, width=5)
+            d2.line((cx - 6, cy + 18, cx + 6, cy + 18), fill=c, width=4)
+        else:
+            d2.ellipse((cx - 25, cy - 25, cx + 25, cy + 25), outline=c, width=5)
+            d2.line((cx, cy, cx, cy - 15), fill=c, width=5); d2.line((cx, cy, cx + 12, cy + 6), fill=c, width=5)
+        yy = y
+        for txt, f, col in lines:
+            d2.text((X0 + dx, yy), txt, font=f, fill=col + (A,)); yy += f.size + 16
+    a3 = ease((lt - 3.0) / 0.6); pw, ph, y0 = 560, 96, 1560
     d2.rounded_rectangle((W / 2 - pw / 2, y0, W / 2 + pw / 2, y0 + ph), radius=48, fill=ROSE + (int(255 * a3),))
     d2.text((W / 2, y0 + ph / 2), "Salve e compartilhe", font=font(SANSSB, 40), fill=BG2 + (int(255 * a3),), anchor="mm")
     im.alpha_composite(L2)
