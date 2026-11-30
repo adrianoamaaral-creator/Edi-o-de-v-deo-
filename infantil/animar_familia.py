@@ -5,7 +5,7 @@ Uso: animar_familia.py linha_tempo.json FONTS_DIR -            → frames RGB24 
      THUMB=arquivo.jpg ...                                      → também salva a miniatura"""
 import sys, os, math, random, json
 from multiprocessing import Pool
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import desenho as D
 from desenho import Tela, ease, ease_io, back, lerp, cola, texto, WHITE
@@ -18,9 +18,12 @@ TODAS = [f for c in CENAS for f in c.get("falas", [])]
 
 # ---------- personagens ----------
 P = {
-    "papai":  dict(sc=1.58, pelo=(156, 108, 72), sombra=(124, 84, 56), barriga=(198, 154, 112), nariz=(66, 44, 34)),
-    "pipoca": dict(sc=1.16, pelo=(214, 146, 86), sombra=(180, 116, 64), barriga=(240, 196, 146), nariz=(92, 56, 40)),
-    "feijao": dict(sc=0.84, pelo=(226, 176, 116), sombra=(196, 146, 92), barriga=(248, 214, 170), nariz=(104, 66, 46)),
+    "papai":  dict(sc=1.62, pelo=(158, 110, 74), sombra=(128, 88, 60), focinho=(198, 152, 110), nariz=(64, 42, 34), sobrancelha=(92, 62, 44),
+                   roupa=(92, 146, 122), roupa_s=(72, 120, 100), gola=(244, 240, 228), manga=1.0, sapato=(96, 66, 50)),
+    "pipoca": dict(sc=1.2, pelo=(216, 148, 88), sombra=(186, 120, 68), focinho=(242, 198, 150), nariz=(96, 58, 42), sobrancelha=(150, 92, 52),
+                   roupa=(252, 194, 74), roupa_s=(226, 160, 54), gola=(255, 255, 255), manga=0.55, sapato=(228, 74, 86)),
+    "feijao": dict(sc=0.9, pelo=(228, 178, 118), sombra=(200, 148, 94), focinho=(250, 216, 172), nariz=(106, 68, 48), sobrancelha=(170, 116, 70),
+                   roupa=(108, 168, 236), roupa_s=(84, 140, 210), gola=(255, 255, 255), manga=0.55, sapato=(200, 150, 96)),
 }
 OLHO = (44, 30, 28)
 BASE = dict(an=8, cn=12, af=-6, cf=12, pn=0, jn=0, pf=0, jf=0, lean=0, head=0, pulo=0)
@@ -57,78 +60,125 @@ def rot(p, piv, ang):
 def seg(p, L, ang):
     a = math.radians(ang); return (p[0] + L * math.sin(a), p[1] + L * math.cos(a))
 
-def capivara(quem, x, chao, dr, ps, t, boca=0.0, olho="normal", K=WS, giro=0.0, extra=None):
-    """Desenha uma capivara de perfil virada para dr (+1 direita, -1 esquerda). Retorna (sprite, posição em px)."""
+def capivara(quem, x, chao, dr, ps, t, boca=0.0, olho="normal", K=WS, giro=0.0, extra=None, olhar=None, mov=0.0):
+    """Capivara em vista 3/4, virada para dr (+1 direita, -1 esquerda). Retorna (sprite, posição em px).
+    olhar: ponto (x, y) do mundo para onde os olhos apontam; mov: quanto o personagem está se mexendo (orelhas balançam)."""
     c = P[quem]; sc = c["sc"]; extra = extra or {}
-    T = Tela(470 * sc, 540 * sc, K, x - 235 * sc, chao - 500 * sc)
+    sobe = ps["pulo"] * sc
+    T = Tela(360 * sc, 420 * sc + sobe, K, x - 180 * sc, chao - 380 * sc - sobe)
     def Wp(p): return (x + p[0] * sc * dr, chao + p[1] * sc)
     def E(p, rx, ry, cor): q = Wp(p); T.ell(q[0], q[1], rx * sc, ry * sc, cor)
     def C(p, q, r, cor): T.capsula(Wp(p), Wp(q), r * sc, cor)
-    L1, L2, U, F = 44, 42, 40, 38
+    def Pg(pts, cor): T.poly([Wp(p) for p in pts], cor)
+    def A(p, rx, ry, a0, a1, cor, w):
+        q = Wp(p)
+        if dr < 0: a0, a1 = 180 - a1, 180 - a0
+        T.arc(q[0], q[1], rx * sc, ry * sc, a0, a1, cor, w * sc)
+    L1, L2, U, F = 34, 32, 32, 30
     pernas = {}
-    for lado, a1, a2, hx in (("n", ps["pn"], ps["jn"], 6), ("f", ps["pf"], ps["jf"], -6)):
+    for lado, a1, a2, hx in (("n", ps["pn"], ps["jn"], 7), ("f", ps["pf"], ps["jf"], -7)):
         k = seg((hx, 0), L1, a1); f = seg(k, L2, a1 + a2); pernas[lado] = (hx, k, f)
-    alt = max(v[2][1] for v in pernas.values())
-    hipy = -alt - ps["pulo"]
-    def Pl(p): return (p[0], p[1] + hipy)            # perna: coordenadas relativas ao quadril
-    def B(p): return rot((p[0], p[1] + hipy), (0, hipy), ps["lean"])   # corpo inclinado
-    pesc = B((14, -128))
-    def Hd(p): return rot((pesc[0] + p[0], pesc[1] + p[1]), pesc, ps["head"] + ps["lean"] * 0)
-    # braço/perna de trás (tom mais escuro)
-    def braco(lado, cor):
-        sh = B((8 if lado == "n" else -8, -104)); a = ps["a" + lado] + ps["lean"]; b = ps["c" + lado]
+    hipy = -max(v[2][1] for v in pernas.values()) - ps["pulo"]
+    resp = 1 + 0.014 * math.sin(t * 2.3 + sc * 3)                       # respiração
+    estica = 1 + 0.07 * min(ps["pulo"] / 40, 1)                          # estica no pulo
+    def Pl(p): return (p[0], p[1] + hipy)
+    def B(p): return rot((p[0], p[1] * resp * estica + hipy), (0, hipy), ps["lean"])
+    nk = B((8, -100))
+    cab = ps["head"] - 5 * boca * math.sin(t * 13) - 3 * boca           # cabeça acompanha a fala
+    def Hd(p): return rot((nk[0] + 4 + p[0], nk[1] - 50 + p[1]), nk, cab + ps["lean"] * 0.3)
+    roupa, roupa_s = c["roupa"], c["roupa_s"]
+    def braco(lado):
+        sh = B((7 if lado == "n" else -7, -84)); a = ps["a" + lado] + ps["lean"]; b = ps["c" + lado]
         el = seg(sh, U, a); hd = seg(el, F, a + b)
-        if lado == "n":   # sombra suave em volta do braço da frente (sem contorno, mas separa do corpo)
-            C(sh, el, 15.5, c["sombra"]); C(el, hd, 14.5, c["sombra"]); E(hd, 16.5, 16.5, c["sombra"])
-        C(sh, el, 13, cor); C(el, hd, 12, cor); E(hd, 14, 14, cor); return hd
-    def perna(lado, cor):
-        hx, k, f = pernas[lado]; C(Pl((hx, 0)), Pl(k), 16, cor); C(Pl(k), Pl(f), 14, cor); E(Pl((f[0] + 9, f[1] - 2)), 21, 11, cor)
-    mao_f = braco("f", c["sombra"]); perna("f", c["sombra"])
-    perna("n", c["pelo"])
-    # tronco e barriga
-    E(B((0, -62)), 60, 78, c["pelo"]); E(B((0, -24)), 66, 46, c["pelo"]); E(B((16, -44)), 34, 46, c["barriga"])
-    # cabeça
-    E(Hd((-34, -64)), 14, 12, c["sombra"]); E(Hd((-32, -63)), 7, 6, c["barriga"])
-    E(Hd((-4, -30)), 50, 45, c["pelo"]); E(Hd((22, -38)), 40, 34, c["pelo"]); E(Hd((42, -34)), 44, 32, c["pelo"])
-    E(Hd((56, -14)), 26, 14, c["barriga"])
-    E(Hd((78, -50)), 11, 8, c["nariz"])
+        pelo = c["pelo"] if lado == "n" else c["sombra"]; manga = roupa if lado == "n" else roupa_s
+        mid = (lerp(sh[0], el[0], c["manga"]), lerp(sh[1], el[1], c["manga"]))
+        if lado == "n":
+            C(sh, el, 12.5, roupa_s); C(el, hd, 11.5, c["sombra"]); E(hd, 13.5, 13.5, c["sombra"])
+        C(el, hd, 9.5, pelo); C(sh, el, 10, pelo); C(sh, mid, 11, manga)
+        E(hd, 11.5, 11.5, pelo); E((hd[0] + 6, hd[1] - 6), 5, 5, pelo)
+        return hd
+    def perna(lado):
+        hx, k, f = pernas[lado]; pelo = c["pelo"] if lado == "n" else c["sombra"]
+        C(Pl((hx, 0)), Pl(k), 13, pelo); C(Pl(k), Pl(f), 11.5, pelo)
+        sap = c["sapato"] if lado == "n" else tuple(int(v * 0.85) for v in c["sapato"])
+        E(Pl((f[0] + 8, f[1] - 3)), 18, 10, sap); E(Pl((f[0] + 4, f[1] - 7)), 9, 4, tuple(min(255, v + 30) for v in sap))
+    braco("f"); perna("f"); perna("n")
+    # tronco (roupa) com sombra de um lado: desenha a sombra e por cima a cor clara um pouco deslocada
+    E(B((0, -48)), 48, 54, roupa_s); E(B((0, -20)), 52, 32, roupa_s)
+    E(B((4, -50)), 43, 50, roupa); E(B((4, -22)), 47, 28, roupa)
+    if quem == "pipoca":   # vestidinho rodado
+        Pg([B((-44, -26)), B((50, -26)), B((62, 4)), B((-56, 4))], roupa_s); Pg([B((-38, -26)), B((50, -26)), B((60, 1)), B((-44, 1))], roupa)
+        for i in range(4): E(B((-30 + i * 26, -2)), 5, 5, WHITE)
+    if quem == "feijao": E(B((18, -48)), 13, 13, (255, 230, 110)); E(B((18, -48)), 6, 6, (255, 250, 200))
+    if quem == "papai":
+        for yy in (-70, -52, -34): E(B((30, yy)), 3.5, 3.5, (230, 230, 220))
+    Pg([B((-6, -98)), B((24, -98)), B((10, -82))], c["gola"])
+    # ---- cabeça (3/4) ----
+    bal = (6 * mov + 2 * boca) * math.sin(t * 9)                         # orelhas balançam
+    E(Hd((8 + bal * 0.3, -50)), 13, 11, c["sombra"]); E(Hd((8 + bal * 0.3, -49)), 6, 5, (226, 150, 150))
+    E(Hd((0, 0)), 62, 55, c["sombra"]); E(Hd((4, -3)), 57, 51, c["pelo"])
+    E(Hd((-36 - bal * 0.4, -40)), 15, 12, c["pelo"]); E(Hd((-35 - bal * 0.4, -39)), 7.5, 6, (236, 160, 160))
     if quem == "feijao":
-        for dx_, r in ((-12, 9), (-2, 11), (8, 8)): E(Hd((dx_, -76)), r * 0.8, r, c["sombra"])
-    # olho e sobrancelha
-    ep = Hd((18, -52))
-    if olho in ("fechado",) or (olho == "normal" and (t + hash(quem) % 7 * 0.37) % 3.4 < 0.12):
-        T.arc(*Wp(ep), 8 * sc, 4 * sc, 0, 180, OLHO, 3.2 * sc)
-    elif olho == "feliz": T.arc(*Wp((ep[0], ep[1] + 3)), 8 * sc, 7 * sc, 190, 350, OLHO, 3.4 * sc)
-    else:
-        r = 7.5 if olho == "surpresa" else 6.5
-        E(ep, r, r * 1.08, OLHO); E((ep[0] + 2, ep[1] - 2.5), 2.2, 2.2, WHITE)
-        if olho == "desconfiado": C((ep[0] - 9, ep[1] - 5), (ep[0] + 9, ep[1] - 3), 3.2, c["pelo"])
-    sob = {"desconfiado": (-6, 4), "triste": (6, -6), "surpresa": (0, 0)}.get(olho, (0, 0))
-    yb = -10 if olho == "surpresa" else 0
-    C((ep[0] - 9, ep[1] - 14 + sob[0] * 0.3 + yb), (ep[0] + 8, ep[1] - 14 + sob[1] * 0.3 + yb), 2.4, c["sombra"])
-    if quem == "papai":   # óculos
-        q = Wp(ep); T.arc(q[0], q[1], 15 * sc, 15 * sc, 0, 360, (60, 44, 40), 3 * sc)
-        T.line([Wp((ep[0] - 15, ep[1] - 2)), Wp(Hd((-24, -50)))], (60, 44, 40), 3 * sc)
-    if quem == "pipoca":  # florzinha no cabelo
-        fc = Hd((-22, -78))
-        for i in range(5):
-            a = i * 72 * math.pi / 180; E((fc[0] + 9 * math.cos(a), fc[1] + 9 * math.sin(a)), 7, 7, (236, 76, 92))
-        E(fc, 5, 5, (255, 214, 90))
+        A(Hd((6, -66)), 10, 10, 160, 420, c["sombra"], 5); E(Hd((-6, -56)), 9, 7, c["sombra"])
+    if quem == "pipoca":
+        for i, dx_ in enumerate((-4, 10, 24)): E(Hd((dx_, -48 + i * 2)), 10, 8, c["sombra"])
+    E(Hd((44, 16)), 49, 37, c["sombra"]); E(Hd((47, 13)), 46, 34, c["focinho"])
+    # dentinhos de capivara
+    # bochechas
+    E(Hd((26, 14)), 12, 7, (255, 140, 140, 110)); E(Hd((-22, 12)), 8, 6, (255, 140, 140, 90))
+    # nariz largo
+    E(Hd((76, 0)), 20, 11, c["nariz"]); E(Hd((70, -4)), 7, 3, (255, 255, 255, 90))
     # boca
-    mp = Hd((54, -12))
+    m = Hd((62, 31))
     if boca > 0.06:
-        E((mp[0], mp[1] + 2 + 4 * boca), 8 + 4 * boca, 3 + 9 * boca, (110, 46, 46)); E((mp[0], mp[1] + 5 + 8 * boca), 5 + 2 * boca, 2 + 3 * boca, (230, 120, 120))
-    else: C((mp[0] - 7, mp[1] + 1), (mp[0] + 6, mp[1] - 1 if olho != "triste" else mp[1] + 3), 2.2, c["nariz"])
-    mao_n = braco("n", c["pelo"])
+        o = boca; E((m[0], m[1] + 4 * o), 8 + 5 * o, 3 + 11 * o, (110, 40, 46)); E((m[0] + 1, m[1] + 8 * o + 3), 5 + 3 * o, 2 + 4 * o, (236, 120, 120))
+        E((m[0], m[1] - 3), 5.5, 4, WHITE)                               # dentinhos
+    else:
+        sorri = olho in ("feliz", "normal", "surpresa", "fechado")
+        A((m[0], m[1] - (6 if sorri else -2)), 11, 7, 20 if sorri else 200, 160 if sorri else 340, c["nariz"], 2.6)
+        E((m[0] + 1, m[1] - 1), 4.5, 3.5, WHITE)
+    # olhos
+    ol = []
+    for nome, p_, rx, ry in (("n", (20, -14), 13, 15.5), ("f", (-14, -16), 9.5, 14)):
+        ep = Hd(p_); ol.append(ep)
+        pisca = olho == "fechado" or (olho not in ("feliz",) and (t * 1.0 + (hash(quem) % 13) * 0.29) % 3.7 < 0.13)
+        if olho == "feliz": A((ep[0], ep[1] + 4), rx * 0.9, ry * 0.7, 200, 340, OLHO, 3.6); continue
+        if pisca: A((ep[0], ep[1] - 2), rx * 0.9, ry * 0.5, 20, 160, OLHO, 3.4); continue
+        s_ = 1.15 if olho == "surpresa" else 1.0
+        E(ep, rx * s_, ry * s_, WHITE)
+        vx, vy = 0.0, 0.0
+        if olhar is not None:
+            wq = Wp(ep); vx, vy = (olhar[0] - wq[0]) * dr, olhar[1] - wq[1]; n_ = math.hypot(vx, vy) or 1; vx, vy = vx / n_, vy / n_
+        ir = (0.52 if olho == "surpresa" else 0.68)
+        ic = (ep[0] + vx * rx * 0.32 + 1.5, ep[1] + vy * ry * 0.25 + 1)
+        E(ic, rx * ir, ry * ir, OLHO); E((ic[0] - rx * 0.22, ic[1] - ry * 0.26), rx * 0.24, rx * 0.24, WHITE); E((ic[0] + rx * 0.2, ic[1] + ry * 0.24), rx * 0.1, rx * 0.1, WHITE)
+        if olho in ("desconfiado", "triste"):    # pálpebra
+            cobre = 0.55 if olho == "desconfiado" else 0.4
+            E((ep[0], ep[1] - ry * (1.05 + 0.0) + ry * cobre * 0.9), rx * 1.15, ry * 0.75, c["pelo"])
+    # sobrancelhas
+    for i, ep in enumerate(ol):
+        w_ = 12 if i == 0 else 9; yb = ep[1] - (21 if i == 0 else 19) - (6 if olho == "surpresa" else 0)
+        incl = {"desconfiado": (5, -3), "triste": (-4, 5), "feliz": (-2, -2), "surpresa": (-1, -1)}.get(olho, (0, 0))
+        if i == 1: incl = (incl[1], incl[0])
+        C((ep[0] - w_ * 0.6, yb + incl[0]), (ep[0] + w_ * 0.6, yb + incl[1]), 2.8, c["sobrancelha"])
+    if quem == "papai":   # óculos redondos
+        for i, ep in enumerate(ol):
+            q = Wp(ep); r = (17 if i == 0 else 13) * sc; T.arc(q[0], q[1], r * (1 if i == 0 else 0.8), r, 0, 360, (58, 42, 38), 3.2 * sc)
+        T.line([Wp((ol[1][0] + 10, ol[1][1] - 2)), Wp((ol[0][0] - 17, ol[0][1] - 2))], (58, 42, 38), 3 * sc)
+    if quem == "pipoca":  # florzinha
+        fc = Hd((-26 - bal * 0.5, -50))
+        for i in range(5):
+            a = i * 72 * math.pi / 180 + 0.3; E((fc[0] + 8 * math.cos(a), fc[1] + 8 * math.sin(a)), 6.5, 6.5, (238, 76, 98))
+        E(fc, 4.5, 4.5, (255, 214, 90))
+    mao_n = braco("n")
     if extra.get("suor"):
-        s = Hd((-48 + 4 * math.sin(t * 3), -60 + 10 * ((t * 1.5) % 1))); E(s, 6, 9, (140, 200, 255)); E((s[0], s[1] - 8), 3.5, 5, (140, 200, 255))
-    if extra.get("biscoito"): biscoito(T, Wp(mao_n), 22 * sc * extra.get("biscoito_k", 1), extra.get("pedaco", False))
-    sp = T.fim(); px, py = (x - 235 * sc - T.ox) * 0 + 0, 0
-    pos = ((x - 235 * sc) * K, (chao - 500 * sc) * K)
+        s = Hd((-56 + 3 * math.sin(t * 3), -40 + 14 * ((t * 1.5) % 1))); E(s, 5, 8, (140, 200, 255)); E((s[0], s[1] - 7), 3, 4.5, (140, 200, 255))
+    if extra.get("biscoito"): biscoito(T, Wp(mao_n), 20 * sc * extra.get("biscoito_k", 1), extra.get("pedaco", False))
+    sp = T.fim(); pos = ((x - 180 * sc) * K, (chao - 380 * sc - sobe) * K)
     if giro:
-        pe = ((x - (x - 235 * sc)) * K, (chao - (chao - 500 * sc)) * K)
+        pe = (180 * sc * K, (380 * sc + sobe) * K)
         big = Image.new("RGBA", (sp.width * 2, sp.height * 2), (0, 0, 0, 0)); big.alpha_composite(sp, (sp.width // 2, sp.height // 2))
-        big = big.rotate(giro, Image.BICUBIC, center=(pe[0] + sp.width // 2, pe[1] + sp.height // 2))
+        big = big.rotate(giro * dr, Image.BICUBIC, center=(pe[0] + sp.width // 2, pe[1] + sp.height // 2))
         return big, (pos[0] - sp.width // 2, pos[1] - sp.height // 2)
     return sp, pos
 
@@ -318,22 +368,38 @@ def camera(t, S):
     f = fala_atual(t); cam = (f or {}).get("cam", "geral"); ci, c = cena_de(t)
     if c["tipo"] == "rodada" and f is c["falas"][0]: cam = "geral"
     def alvo(q): st = S[q]; return st["x"] + 30 * st["d"] * P[q]["sc"]
-    if cam in P: cx = alvo(cam); z = 1.55; cy = CHAO - 250 * P[cam]["sc"]
+    foco = 0.0
+    if cam in P: cx = alvo(cam); z = 1.55; cy = CHAO - 230 * P[cam]["sc"]; foco = 1.0
     elif "_" in cam:
         a, b = cam.split("_"); xa, xb = alvo(a), alvo(b); cx = (xa + xb) / 2; z = max(1.0, min(1.4, 1920 / (abs(xa - xb) + 820)))
-        cy = CHAO - 250 * max(P[a]["sc"], P[b]["sc"])
+        cy = CHAO - 230 * max(P[a]["sc"], P[b]["sc"]); foco = 0.6
     else: cx, z, cy = 960, 1.0, H / 2
     dt = t - (f["ini"] if f else 0); z *= 1 + 0.012 * min(dt, 4)
     if c["tipo"] == "final" and f is c["falas"][-1] and t > f["fim"]: z = lerp(z, 1.0, ease((t - f["fim"]) / 1.5)); cx = lerp(cx, 960, ease((t - f["fim"]) / 1.5))
     z = min(z, WS); vw, vh = W / z, H / z
     cx = min(max(cx, vw / 2), W - vw / 2); cy = min(max(cy, vh / 2), H - vh / 2)
-    return cx - vw / 2, cy - vh / 2, vw, vh
+    if c["tipo"] == "rodada" and c.get("feijao_cai") and len(c["falas"]) > 1:   # tremidinha quando o Feijão cai
+        a = t - c["falas"][1]["ini"] - 0.25
+        if 0 <= a < 0.4: k = (1 - a / 0.4) * 9; cx += k * math.sin(a * 90); cy += k * math.cos(a * 77)
+    cx = min(max(cx, vw / 2), W - vw / 2); cy = min(max(cy, vh / 2), H - vh / 2)
+    return cx - vw / 2, cy - vh / 2, vw, vh, foco
 
 # ---------- quadro ----------
 R_ = {}
 def prepara():
     if R_: return
     R_["sala"] = sala(); R_["jan"] = {}
+    R_["sala_blur"] = R_["sala"].filter(ImageFilter.GaussianBlur(9 * WS))
+    sh = Image.new("RGBA", (300, 80), (0, 0, 0, 0)); ImageDraw.Draw(sh).ellipse((30, 20, 270, 60), fill=(120, 74, 44, 110))
+    R_["sombra"] = sh.filter(ImageFilter.GaussianBlur(8))
+    # vinheta quente bem suave + grão de papel (acabamento de animação atual)
+    import numpy as np
+    yy, xx = np.mgrid[0:H, 0:W]; r = np.sqrt(((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2) / math.sqrt(2)
+    al = (np.clip((r - 0.5) / 0.5, 0, 1) ** 1.6 * 70).astype(np.uint8)
+    ov = Image.new("RGBA", (W, H), (90, 50, 30, 0)); ov.putalpha(Image.fromarray(al))
+    rng = np.random.default_rng(1); g = (128 + rng.normal(0, 40, (H, W))).clip(0, 255).astype(np.uint8)
+    gi = Image.fromarray(g); gr = Image.merge("RGBA", (gi, gi, gi, Image.new("L", (W, H), 7)))
+    ov.alpha_composite(gr); R_["acab"] = ov
 def janela_k(sol):
     k = round(sol * 20) / 20
     if k not in R_["jan"]: R_["jan"][k] = janela(k)
@@ -349,34 +415,47 @@ def cartela(t, fi, S):
         d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 210, 128))
     b = bocas(fi)
     for q in ("papai", "pipoca", "feijao"):
-        st = S[q]; sp, pos = capivara(q, st["x"] / 1.25, 1050 / 1.25, st["d"], st["p"], t, b[q], st["o"], K=1.25)
+        st = S[q]; sp, pos = capivara(q, st["x"] / 1.25, 1050 / 1.25, st["d"], st["p"], t, b[q], st["o"], K=1.25, olhar=(W / 2 / 1.25, 300 / 1.25), mov=0.5)
         fr.alpha_composite(sp, (int(pos[0]), int(pos[1])))
     c = CENAS[0]; lt = t - c["ini"]
     cola(fr, texto("Batatinha Frita", 190, stroke=(214, 96, 60), sw=16), W / 2, 140 + 6 * math.sin(t * 3), sc=back(lt / 0.6))
     cola(fr, texto("1, 2, 3!", 150, stroke=(110, 150, 220), sw=13), W / 2, 300, sc=back((lt - 0.4) / 0.5), ang=-3)
     return fr
 
-def mundo(t, fi, S, sol):
-    w = R_["sala"].copy()
-    w.alpha_composite(janela_k(sol), (int(120 * WS), int(170 * WS)))
+def olhares(t, S):
+    f = fala_atual(t); fal = f["voz"] if f and t < f["fim"] + 0.6 else None
+    par = {"pipoca": "papai", "papai": "pipoca", "feijao": "pipoca"}
+    out = {}
+    for q in S:
+        alvo = fal if fal and fal != q else par[q]
+        st = S[alvo]; out[q] = (st["x"], CHAO - 250 * P[alvo]["sc"])
+    return out
+
+def mundo(t, fi, S, sol, foco=0.0):
+    w = (R_["sala_blur"] if foco > 0.3 else R_["sala"]).copy()
+    jan = janela_k(sol)
+    if foco > 0.3: jan = jan.filter(ImageFilter.GaussianBlur(9 * WS))
+    w.alpha_composite(jan, (int(120 * WS), int(170 * WS)))
     if sol < 0.95:   # chuva no vidro
-        d = ImageDraw.Draw(w); a = int(200 * (1 - sol))
+        d = ImageDraw.Draw(w); a = int((200 if foco < 0.3 else 90) * (1 - sol))
         for i in range(46):
             x = 140 + (i * 47) % 360; y = 190 + ((t * 520 + i * 97) % 450)
             if 400 <= y <= 430 or 310 <= x <= 330: continue
-            d.line((x * WS, y * WS, (x - 4) * WS, (y + 26) * WS), fill=(225, 238, 250, a), width=int(3 * WS))
+            d.line((x * WS, y * WS, (x - 4) * WS, (y + 26) * WS), fill=(225, 238, 250, a), width=int((3 if foco < 0.3 else 6) * WS))
     if sol > 0.01:
         luz = Image.new("RGBA", w.size, (0, 0, 0, 0)); ImageDraw.Draw(luz).polygon([(140 * WS, 660 * WS), (520 * WS, 660 * WS), (900 * WS, 1080 * WS), (300 * WS, 1080 * WS)], fill=(255, 240, 180, int(60 * sol)))
         w.alpha_composite(luz)
-    sombra = ImageDraw.Draw(w)
     for q, st in S.items():
-        rx = 70 * P[q]["sc"] * WS; sombra.ellipse((st["x"] * WS - rx, CHAO * WS - 14 * WS, st["x"] * WS + rx, CHAO * WS + 14 * WS), fill=(170, 120, 80))
+        sc = P[q]["sc"]; up = st["p"]["pulo"]; k = max(0.5, 1 - up / 120)
+        sh = R_["sombra"].resize((int(300 * sc * 0.62 * WS * k), int(80 * sc * 0.6 * WS)))
+        w.alpha_composite(sh, (int(st["x"] * WS - sh.width / 2), int(CHAO * WS - sh.height / 2)))
     pega = any(st["e"].get("biscoito") for st in S.values())
     if not pega:
         mini = Tela(80, 60, WS, 430, 810); biscoito(mini, (470, 842), 22); w.alpha_composite(mini.fim(), (int(430 * WS), int(810 * WS)))
-    b = bocas(fi)
+    b = bocas(fi); ol = olhares(t, S)
     for q in ("papai", "feijao", "pipoca"):
-        st = S[q]; sp, pos = capivara(q, st["x"], CHAO, st["d"], st["p"], t, b[q], st["o"], WS, st["g"], st["e"])
+        st = S[q]; mov = min(1, abs(st["p"]["pn"] - st["p"]["pf"]) / 40)
+        sp, pos = capivara(q, st["x"], CHAO, st["d"], st["p"], t, b[q], st["o"], WS, st["g"], st["e"], ol[q], mov)
         w.alpha_composite(sp, (int(pos[0]), int(pos[1])))
     return w
 
@@ -385,8 +464,9 @@ def frame(fi):
     if c["tipo"] == "titulo": fr = cartela(t, fi, S)
     else:
         fin = CENAS[-1]; sol = ease((t - fin["falas"][3]["ini"]) / 2.0) if c["tipo"] == "final" else 0.0
-        w = mundo(t, fi, S, sol); x0, y0, vw, vh = camera(t, S)
+        x0, y0, vw, vh, foco = camera(t, S); w = mundo(t, fi, S, sol, foco)
         fr = w.resize((W, H), Image.BICUBIC, box=(x0 * WS, y0 * WS, (x0 + vw) * WS, (y0 + vh) * WS))
+    fr.alpha_composite(R_["acab"])
     if t < 0.4 or t > DUR - 1.0:
         k = min(t / 0.4, (DUR - t) / 1.0); fr = Image.blend(Image.new("RGBA", fr.size, (255, 255, 255, 255)), fr, max(0, min(k, 1)))
     return fr.convert("RGB")
@@ -395,7 +475,7 @@ def frame_bytes(fi): return frame(fi).tobytes()
 def miniatura(path):
     prepara(); r = next(c for c in CENAS if c["tipo"] == "rodada")
     t = r["falas"][0]["fim"] + 0.8; S = estado(t); w = mundo(t, 0, S, 0.0)
-    fr = w.resize((W, H), Image.LANCZOS)
+    fr = w.resize((W, H), Image.LANCZOS); fr.alpha_composite(R_["acab"])
     cola(fr, texto("Batatinha", 150, stroke=(214, 96, 60), sw=14), 560, 170, ang=-4)
     cola(fr, texto("Frita 1, 2, 3!", 150, stroke=(110, 150, 220), sw=14), 760, 330, ang=-4)
     fr.convert("RGB").resize((1280, 720), Image.LANCZOS).save(path, quality=92)
