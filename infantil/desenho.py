@@ -88,3 +88,23 @@ def bolha(r):
     t.arc(c, c, r * 0.92, r * 0.92, 0, 360, (255, 255, 255, 240), max(2, r * 0.08))
     t.arc(c, c, r * 0.72, r * 0.72, 200, 260, (255, 255, 255, 220), max(2, r * 0.1))
     t.ell(c + r * 0.35, c + r * 0.4, r * 0.12, r * 0.12, (255, 190, 240, 160)); return t.fim()
+
+def inflar(im, raio, brilho=0.38, forca=1.0, luz=(-0.45, -0.62, 0.64)):
+    """Dá volume de "3D" a uma camada chapada: usa o alfa borrado como relevo e ilumina (difusa + brilho especular)."""
+    import numpy as np
+    from PIL import ImageFilter as _F
+    a = im.getchannel("A")
+    if a.getbbox() is None: return im
+    h = np.asarray(a.filter(_F.GaussianBlur(max(1, raio))), np.float32) / 255.0
+    gy, gx = np.gradient(h)
+    k = raio * 2.2 * forca
+    nx, ny, nz = -gx * k, -gy * k, np.ones_like(h)
+    n = np.sqrt(nx * nx + ny * ny + nz * nz); nx /= n; ny /= n; nz /= n
+    L = np.array(luz, np.float32); L /= np.linalg.norm(L)
+    dif = np.clip(nx * L[0] + ny * L[1] + nz * L[2], 0, 1)
+    hv = L + np.array([0, 0, 1], np.float32); hv /= np.linalg.norm(hv)
+    spec = np.clip(nx * hv[0] + ny * hv[1] + nz * hv[2], 0, 1) ** 28
+    rgb = np.asarray(im.convert("RGB"), np.float32)
+    sh = (0.5 + 0.72 * dif)[..., None]
+    out = rgb * sh + (255 * brilho) * spec[..., None]
+    o = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGB").convert("RGBA"); o.putalpha(a); return o

@@ -1,7 +1,7 @@
 """Gera a narração do episódio (Piper TTS, offline) e a linha do tempo que sincroniza a animação.
 Uso: voz.py episodio.json MODELO.onnx PASTA_SAIDA
 Saída: PASTA_SAIDA/voz.wav (mono 22050 Hz), PASTA_SAIDA/linha_tempo.json, PASTA_SAIDA/legendas.srt
-Vozes: "narrador" = voz do modelo; "lulu" e "bebe" = mesma voz com tom mais agudo (personagens).
+Vozes: "narrador" = voz do modelo Piper; "lulu", "bebe"… = mesma voz com tom mais agudo; "bia" e "vovo" = voz feminina (Kokoro).
 A boca animada segue as falas de qualquer voz que não seja o narrador."""
 import sys, json, os, subprocess, wave, tempfile
 import numpy as np
@@ -17,7 +17,16 @@ VOZES = {  # length_scale (>1 = mais devagar), tom (multiplicador de frequência
     "papai": dict(len=1.0, tom=0.97),
     "pipoca": dict(len=1.05, tom=1.3),
     "feijao": dict(len=0.98, tom=1.5),
+    # vozes femininas (Kokoro TTS, offline): precisam de KOKORO_DIR com model.onnx e voices.npz
+    "bia": dict(motor="kokoro", kvoz="pf_dora", vel=0.9, tom=1.22),
+    "vovo": dict(motor="kokoro", kvoz="pf_dora", vel=0.84, tom=0.93),
 }
+_kok = []
+def kokoro():
+    if not _kok:
+        from kokoro_onnx import Kokoro
+        d = os.environ.get("KOKORO_DIR", "kokoro"); _kok.append(Kokoro(f"{d}/model.onnx", f"{d}/voices.npz"))
+    return _kok[0]
 PAUSA_FALA, PAUSA_CENA, PAUSA_CONTA, INICIO = 0.35, 0.7, 0.5, 0.6
 cache = {}
 
@@ -25,13 +34,19 @@ def sintetiza(texto, voz, ls=None):
     key = (texto, voz, ls)
     if key in cache: return cache[key]
     v = dict(VOZES[voz])
-    if ls: v["len"] = ls
+    if ls and "len" in v: v["len"] = ls
     with tempfile.TemporaryDirectory() as d:
         raw, fx = f"{d}/a.wav", f"{d}/b.wav"
-        subprocess.run(["piper", "-m", MODEL, "-f", raw, "--length-scale", str(v["len"]), "--sentence-silence", "0.15"],
-                       input=texto.encode(), check=True, capture_output=True)
+        sr_in = SR
+        if v.get("motor") == "kokoro":
+            a, sr = kokoro().create(texto, voice=v["kvoz"], speed=v["vel"] / (ls or 1.0), lang="pt-br")
+            sr_in = sr; w = wave.open(raw, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+            w.writeframes((np.clip(a, -1, 1) * 32767).astype(np.int16).tobytes()); w.close()
+        else:
+            subprocess.run(["piper", "-m", MODEL, "-f", raw, "--length-scale", str(v["len"]), "--sentence-silence", "0.15"],
+                           input=texto.encode(), check=True, capture_output=True)
         t = v["tom"]
-        af = f"asetrate={SR * t:.0f},aresample={SR},atempo={1 / t:.4f}," if t != 1 else ""
+        af = f"asetrate={sr_in * t:.0f},aresample={SR},atempo={1 / t:.4f}," if t != 1 else ""
         af += "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
         af += "highpass=f=80,loudnorm=I=-16:TP=-1.5"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", af, "-ar", str(SR), "-ac", "1", fx], check=True)

@@ -1,0 +1,55 @@
+{
+  "id": "ep04",
+  "animador": "animar_bia.py",
+  "titulo": "Bia e a Bagunça dos Brinquedos",
+  "subtitulo": "Historinhas da Bia",
+  "trilha": {"semente": 31, "bpm": 104},
+  "cenas": [
+    {"tipo": "titulo",
+     "falas": [{"voz": "bia", "texto": "Bia e a bagunça dos brinquedos!"}]},
+
+    {"tipo": "procura",
+     "falas": [{"voz": "bia", "texto": "Cadê o Bolinha? Bolinha!", "cam": "bia"},
+               {"voz": "bia", "texto": "Vovó! Eu não acho o meu ursinho!", "cam": "bia"}]},
+
+    {"tipo": "vovo_chega",
+     "falas": [{"voz": "vovo", "texto": "O que foi, meu amor?", "cam": "geral"},
+               {"voz": "bia", "texto": "O Bolinha sumiu!", "cam": "bia"},
+               {"voz": "vovo", "texto": "Ih… com essa bagunça toda, fica difícil de achar, né?", "cam": "vovo"},
+               {"voz": "vovo", "texto": "Que tal a gente arrumar juntinhas? Cada brinquedo tem a sua casinha.", "cam": "dupla"},
+               {"voz": "bia", "texto": "Casinha? Ebaa!", "cam": "bia"}]},
+
+    {"tipo": "arrumar", "brinquedo": "blocos",
+     "falas": [{"voz": "vovo", "texto": "Os blocos moram na caixa vermelha.", "cam": "geral"},
+               {"voz": "bia", "texto": "Um! Dois! Três! Pronto!", "cam": "geral"}]},
+
+    {"tipo": "arrumar", "brinquedo": "bola",
+     "falas": [{"voz": "bia", "texto": "E a bola vai no cesto azul!", "cam": "geral"}]},
+
+    {"tipo": "arrumar", "brinquedo": "carrinho",
+     "falas": [{"voz": "vovo", "texto": "E o carrinho?", "cam": "dupla"},
+               {"voz": "bia", "texto": "Vrum, vrum! Na caixa amarela!", "cam": "geral"}]},
+
+    {"tipo": "arrumar", "brinquedo": "livros",
+     "falas": [{"voz": "vovo", "texto": "E os livrinhos vão na prateleira.", "cam": "geral"},
+               {"voz": "bia", "texto": "Prontinho!", "cam": "bia"}]},
+
+    {"tipo": "achou",
+     "falas": [{"voz": "vovo", "texto": "Olha só, Bia! O que é aquilo embaixo da cama?", "cam": "dupla"},
+               {"voz": "bia", "texto": "É a orelha do Bolinha!", "cam": "geral"},
+               {"voz": "bia", "texto": "Achei você, Bolinha!", "cam": "bia"}]},
+
+    {"tipo": "licao",
+     "falas": [{"voz": "vovo", "texto": "Viu só? Quando cada coisa fica no seu lugar, fica muito mais fácil de achar.", "cam": "vovo"},
+               {"voz": "bia", "texto": "E o quarto fica lindo!", "cam": "bia"},
+               {"voz": "bia", "texto": "Obrigada, vovó! Eu te amo!", "cam": "dupla"},
+               {"voz": "vovo", "texto": "Também te amo, minha florzinha.", "cam": "dupla"},
+               {"voz": "bia", "texto": "Tchau, tchau! Guarda os brinquedos, tá?", "cam": "bia"}]}
+  ],
+  "youtube": {
+    "titulo": "Bia e a Bagunça dos Brinquedos 🧸 | Historinhas da Bia | Desenho Educativo Infantil",
+    "descricao": "A Bia não acha o ursinho Bolinha no meio da bagunça! 🧸 Com a ajuda da Vovó Nena, ela aprende que cada brinquedo tem a sua casinha — e arrumar fica divertido!\nHistorinha sobre organização, cores e carinho entre avó e neta.\n\n#desenhoinfantil #historinhasinfantis #arrumarosbrinquedos #desenhoeducativo #vovo",
+    "tags": ["desenho infantil", "desenho educativo", "historinha infantil", "arrumar os brinquedos", "organização para crianças", "vovó", "cores", "bons hábitos", "desenho em português"],
+    "feito_para_criancas": true
+  }
+}
