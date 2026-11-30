@@ -7,8 +7,9 @@ import sys, os, math, random
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 FD = sys.argv[1]; PREVIEW = sys.argv[3] if len(sys.argv) > 3 else None
-ENDERECO = os.environ.get("ENDERECO", "[Endereço da Flor de Lótus]")
-TELEFONE = os.environ.get("TELEFONE", "(00) 00000-0000")
+ENDERECO = os.environ.get("ENDERECO", "Rua Minas Gerais, nº 1188 – Centro\nCristalina – GO")
+TELEFONE = os.environ.get("TELEFONE", "(61) 99255-1874")
+INSTAGRAM = os.environ.get("INSTAGRAM", "@flordelotusvestidos")
 W, H, FPS = 1080, 1920, 30
 BG = (250, 245, 241); INK = (62, 42, 56); GRAY = (124, 108, 116); ROSE = (205, 126, 152); ROSE_D = (168, 82, 114)
 ROSE_L = (247, 222, 230); GOLD = (186, 150, 96); EDGE = (232, 214, 206); WHITE = (255, 255, 255); PLUM = (74, 46, 66)
@@ -97,6 +98,11 @@ def ico_phone(col=ROSE_D, sz=64):
     d.rounded_rectangle((Z * 0.27, Z * 0.06, Z * 0.73, Z * 0.94), radius=9 * s, fill=col + (255,))
     d.rounded_rectangle((Z * 0.33, Z * 0.16, Z * 0.67, Z * 0.76), radius=3 * s, fill=WHITE + (255,))
     d.ellipse((Z * 0.46, Z * 0.81, Z * 0.54, Z * 0.89), fill=WHITE + (255,)); return icon_fin(im, sz)
+def ico_insta(col=ROSE_D, sz=64):
+    im, d = icon_canvas(sz); s = SS; Z = sz * s; w = int(5 * s); m = 5 * s
+    d.rounded_rectangle((m, m, Z - m, Z - m), radius=16 * s, outline=col + (255,), width=w)
+    r = Z * 0.2; d.ellipse((Z / 2 - r, Z / 2 - r, Z / 2 + r, Z / 2 + r), outline=col + (255,), width=w)
+    r2 = 3.5 * s; d.ellipse((Z * 0.74 - r2, Z * 0.26 - r2, Z * 0.74 + r2, Z * 0.26 + r2), fill=col + (255,)); return icon_fin(im, sz)
 def ico_check(col=ROSE, sz=52):
     im, d = icon_canvas(sz); s = SS; Z = sz * s; d.ellipse((0, 0, Z - 1, Z - 1), fill=col + (255,))
     d.line([(Z * 0.28, Z * 0.52), (Z * 0.44, Z * 0.68), (Z * 0.73, Z * 0.35)], fill=WHITE + (255,), width=int(5 * s), joint="curve")
@@ -200,14 +206,14 @@ def scene_elems():
         (text_img("Tire suas dúvidas, peça informações\ne receba orientações sem sair de casa.", PR(38), GRAY), (W // 2, 1440), 0, 2.4),
     ]
     # 3 — presencial
-    info = stack([row([ico_clock(), text_img("Das 13h30 às 17h30", SER(64), ROSE_D)], 20)], 18)
+    info = stack([row([ico_cal(), text_img("Segunda a sexta-feira", PM(46), INK)], 20), row([ico_clock(), text_img("Das 13h30 às 17h30", SER(64), ROSE_D)], 20)], 18)
     E[2] = [
         (draw_lotus(1, 200, water=False), (W // 2, 460), 0, 0.2),
         (kicker("Atendimento presencial"), (W // 2, 620), 0, 0.4),
         (text_img("Venha nos fazer\numa visita!", SER(84), INK), (W // 2, 800), 0, 0.7),
-        (card(info), (W // 2, 1080), 0, 1.5),
-        (pill("Sem precisar agendar", ROSE, WHITE, PS(46)), (W // 2, 1250), 0, 2.3),
-        (text_img("É só chegar: será um prazer\nreceber você.", SERI(48), GRAY), (W // 2, 1440), 0, 3.0),
+        (card(info), (W // 2, 1100), 0, 1.5),
+        (pill("Sem precisar agendar", ROSE, WHITE, PS(46)), (W // 2, 1320), 0, 2.3),
+        (text_img("É só chegar: será um prazer\nreceber você.", SERI(48), GRAY), (W // 2, 1490), 0, 3.0),
     ]
     # 4 — agendados
     items = [row([ico_check(), text_img(t, PM(48), INK)], 22) for t in ("Noivas", "Cerimônias religiosas", "Ajustes")]
@@ -230,13 +236,13 @@ def scene_elems():
     ]
     # 6 — contato
     addr = fit_text(ENDERECO, PM, 40, INK, MAXW - 220) if "\n" not in ENDERECO else text_img(ENDERECO, PM(38), INK, align="left")
-    contact = stack([row([ico_pin(), addr], 22), row([ico_phone(), text_img(TELEFONE, PS(50), ROSE_D)], 22)], 34, align="left")
+    contact = stack([row([ico_pin(), addr], 22), row([ico_phone(), text_img(TELEFONE, PS(50), ROSE_D)], 22), row([ico_insta(), text_img(INSTAGRAM, PM(42), INK)], 22)], 30, align="left")
     E[5] = [
         ("lotus_s", None, 470, 0.0),
         (text_img("Flor de Lótus", SCRIPT(150), PLUM), (W // 2, 760), 0, 0.5),
         (kicker("Esperamos por você"), (W // 2, 900), 0, 1.0),
-        (card(contact, padx=56, pady=46), (W // 2, 1140), 0, 1.6),
-        (text_img("On-line: seg. a sex., 8h às 18h\nPresencial: 13h30 às 17h30", PR(36), GRAY), (W // 2, 1410), 0, 2.4),
+        (card(contact, padx=56, pady=46), (W // 2, 1180), 0, 1.6),
+        (text_img("Seg. a sex. · On-line: 8h às 18h\nPresencial: 13h30 às 17h30", PR(36), GRAY), (W // 2, 1500), 0, 2.4),
     ]
     return E
 E = scene_elems()
