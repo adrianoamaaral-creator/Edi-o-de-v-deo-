@@ -62,6 +62,13 @@ Os personagens são a **Pipoca** (6 anos, florzinha), o **Feijão** (2 anos) e o
 - Cada um tem a própria voz e a boca se mexe só quando ele fala.
 - Para não copiar marcas registradas, nunca use nomes, personagens, casa ou música de desenhos existentes. Use só o estilo geral.
 
+### Historinhas da Bia: visual "3D" (`animar_bia.py`)
+
+Inspirado nos desenhos 3D de historinhas do dia a dia, com personagens originais: a **Bia** (3 anos, cabelo cacheado com dois puxinhos)
+e a **Vovó Nena** (óculos vermelhos, cabelo branquinho). Cada parte do corpo é desenhada e depois recebe volume
+(luz, sombra e brilho), por `desenho.inflar`. Os olhos são grandes e brilhantes, com lágrimas, corações e brinquedos que voam e quicam até a "casinha".
+As vozes `bia` e `vovo` usam uma voz feminina (Kokoro TTS, offline), baixada sozinha pelo `render.sh`.
+
 ## Arquivos
 
 - `voz.py`: gera a narração por fala, mede o tempo exato de cada uma e grava `linha_tempo.json` (com a abertura de boca quadro a quadro, para a sincronia labial)
@@ -69,6 +76,7 @@ Os personagens são a **Pipoca** (6 anos, florzinha), o **Feijão** (2 anos) e o
 - `animar.py`: animador da Lulu (contagem)
 - `animar_bebe.py`: animador do Bebê Téo (rotinas)
 - `animar_familia.py`: animador da Família Capivara (histórias)
+- `animar_bia.py`: animador das Historinhas da Bia (visual 3D)
 - `desenho.py`: funções de desenho compartilhadas
 - `render.sh`: junta tudo; a música abaixa sozinha quando alguém fala
 

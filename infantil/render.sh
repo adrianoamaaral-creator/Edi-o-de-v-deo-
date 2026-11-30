@@ -29,6 +29,14 @@ for fam in ("Fredoka:wght@400;600;700", "Baloo+2:wght@700;800"):
 PY
 fi
 
+if grep -q '"voz": "\(bia\|vovo\)"' "$EP" && [ ! -f "$WORK/kokoro/voices.npz" ]; then
+  echo "baixando voz feminina (Kokoro)…"; mkdir -p "$WORK/kokoro"; pip install -q kokoro-onnx soundfile
+  HF=https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main
+  curl -sfL -o "$WORK/kokoro/model.onnx" "$HF/onnx/model_quantized.onnx"
+  curl -sfL -o "$WORK/kokoro/pf_dora.bin" "$HF/voices/pf_dora.bin"
+  python3 -c "import numpy as np,sys; d=sys.argv[1]; np.savez(d+'/voices.npz', pf_dora=np.fromfile(d+'/pf_dora.bin', dtype=np.float32).reshape(-1,1,256))" "$WORK/kokoro"
+fi
+export KOKORO_DIR="${KOKORO_DIR:-$WORK/kokoro}"
 python3 "$ROOT/infantil/voz.py" "$EP" "$VOZ" "$WORK/$ID"
 python3 "$ROOT/infantil/musica.py" "$WORK/$ID/linha_tempo.json" "$WORK/$ID/trilha.wav" "$WORK/$ID/efeitos.wav"
 ANIM=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1], encoding='utf-8')).get('animador', 'animar.py'))" "$EP")
