@@ -1,0 +1,13 @@
+Como um avião é visto a centenas de quilômetros, à noite, no meio das nuvens?
+A resposta é o radar.
+Ele funciona como um grito num lugar vazio... só que com ondas de rádio.
+A antena dispara um pulso de onda, que viaja na velocidade da luz.
+Quando bate em um avião, uma parte volta: é o eco.
+O radar mede quanto tempo o eco demorou pra voltar e calcula a distância.
+Se o avião estiver a 150 quilômetros, o eco volta em só um milésimo de segundo.
+E como a antena fica girando, ele também descobre a direção.
+É assim que aparece aquele pontinho na tela.
+E tem mais: se o avião está chegando, a onda volta mais apertadinha, e o radar descobre até a velocidade.
+É o mesmo truque da pistola de radar que a polícia usa nos carros.
+E o magnetron, aquela peça do micro-ondas, foi aperfeiçoado justamente para os radares da Segunda Guerra.
+Você já levou multa por excesso de velocidade? Comenta aí.
