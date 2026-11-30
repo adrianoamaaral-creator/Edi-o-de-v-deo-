@@ -1,0 +1,376 @@
+"""Vídeo animado 'Etiqueta do terno' — identidade Flor de Lótus (logo oficial, preto + rosé).
+Uma ilustração original de terno; a câmera aproxima em cada detalhe com destaque e medida.
+Uso: etiqueta_terno.py > frames.raw (rgb24 1080x1920 @30)  |  --preview DIR  |  --dur"""
+import sys, os, math
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
+
+W, H, FPS = 1080, 1920, 30
+HERE = os.path.dirname(os.path.abspath(__file__))
+SERIF = "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"
+SANS = "/usr/share/fonts/opentype/inter/Inter-Regular.otf"
+SANSB = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
+SANSSB = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
+_F = {}
+def font(p, s):
+    if (p, s) not in _F: _F[p, s] = ImageFont.truetype(p, s)
+    return _F[p, s]
+
+BG1, BG2 = (24, 17, 20), (6, 5, 6)
+INK = (246, 230, 226)
+ROSE = (221, 141, 142)
+ROSE_D = (178, 92, 98)
+ROSE_DIM = (112, 70, 74)
+CARD = (252, 244, 242)
+CARD_INK = (70, 34, 46)
+
+def ease(t): t = max(0.0, min(1.0, t)); return 1 - (1 - t) ** 3
+def ease_io(t): t = max(0.0, min(1.0, t)); return t * t * (3 - 2 * t)
+def back(t):
+    t = max(0.0, min(1.0, t)); c = 1.70158
+    return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2
+def lerp(a, b, t): return a + (b - a) * t
+
+# ---------------- fundo ----------------
+def make_bg():
+    g = Image.new("RGB", (1, H))
+    for y in range(H):
+        k = y / (H - 1); g.putpixel((0, y), tuple(int(lerp(BG1[i], BG2[i], k)) for i in range(3)))
+    im = g.resize((W, H)).convert("RGBA")
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+    d.ellipse((-300, -200, 700, 700), fill=ROSE + (45,)); d.ellipse((600, 1300, 1500, 2200), fill=ROSE + (25,))
+    return Image.alpha_composite(im, ov.filter(ImageFilter.GaussianBlur(120)))
+BG = make_bg()
+
+def petal_poly(cx, cy, ang, h, w):
+    pts = []
+    for i in range(21):
+        s = i / 20; pts.append((w * math.sin(math.pi * s) ** 0.75, -s * h))
+    for i in range(20, -1, -1):
+        s = i / 20; pts.append((-w * math.sin(math.pi * s) ** 0.75, -s * h))
+    a = math.radians(ang); ca, sa = math.cos(a), math.sin(a)
+    return [(cx + x * ca - y * sa, cy + x * sa + y * ca) for x, y in pts]
+def floating_petals(d, t):
+    for i in range(9):
+        ph = i * 1.37
+        x = (120 + i * 117 + 60 * math.sin(t * 0.5 + ph)) % W
+        y = H + 200 - ((t * (38 + i * 7) + i * 230) % (H + 400))
+        sc = 0.18 + (i % 3) * 0.05
+        d.polygon(petal_poly(x, y, 40 * math.sin(t * 0.8 + ph) + i * 30, 160 * sc, 50 * sc), fill=ROSE + (60,))
+
+# ---------------- logo oficial ----------------
+LOGO_SRC = Image.open(os.path.join(HERE, "..", "assets", "flor_de_lotus", "logo_alpha.png")).convert("RGBA")
+_LC = {}
+def logo(wd):
+    if wd not in _LC:
+        h = round(LOGO_SRC.height * wd / LOGO_SRC.width)
+        _LC[wd] = LOGO_SRC.resize((wd, h), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2, 60, 2))
+    return _LC[wd]
+def put_logo(L, wd, cx, cy, a=1.0, wipe=1.0):
+    lg = logo(wd).copy()
+    if a < 1 or wipe < 1:
+        al = lg.getchannel("A").point(lambda v: int(v * max(0, a)))
+        if wipe < 1:
+            m = Image.new("L", lg.size, 0)
+            ImageDraw.Draw(m).rectangle((0, 0, int(lg.width * max(0, wipe)), lg.height), fill=255)
+            al = ImageChops.multiply(al, m.filter(ImageFilter.GaussianBlur(18)))
+        lg.putalpha(al)
+    L.alpha_composite(lg, (int(cx - lg.width / 2), int(cy - lg.height / 2)))
+
+# ---------------- ilustração do terno (coordenadas 1200x3000, desenhada em 2x) ----------------
+FS = 2; FW, FH = 1200, 3000
+SKIN, SKIN_D = (236, 196, 172), (196, 150, 128)
+HAIR = (58, 40, 34)
+SHIRT, SHIRT_D = (255, 255, 255), (200, 190, 196)
+JACKET, JACKET_D, LAPEL = (52, 54, 66), (30, 31, 40), (42, 44, 56)
+TROUSER, TROUSER_D = (48, 50, 62), (30, 31, 40)
+TIE, TIE_D = (150, 28, 72), (88, 14, 42)
+SHOE = (22, 18, 18)
+BELT, BUCKLE = (60, 40, 32), (205, 196, 186)
+
+def mirror(pts): return [(FW - x, y) for x, y in pts]
+
+def draw_figure(ghost=False):
+    im = Image.new("RGBA", (FW * FS, FH * FS), (0, 0, 0, 0))
+    jl = Image.new("RGBA", im.size, (0, 0, 0, 0))  # camada do paletó (pode ficar translúcida)
+    d = ImageDraw.Draw(im); dj = ImageDraw.Draw(jl)
+    def Q(pts): return [(x * FS, y * FS) for x, y in pts]
+    def poly(dd, pts, fill, outline=None, w=3):
+        dd.polygon(Q(pts), fill=fill, outline=outline, width=w * FS if outline else 0)
+    def both(dd, pts, fill, outline=None, w=3):
+        poly(dd, pts, fill, outline, w); poly(dd, mirror(pts), fill, outline, w)
+    def ell(dd, box, fill, outline=None, w=3):
+        dd.ellipse([v * FS for v in box], fill=fill, outline=outline, width=w * FS if outline else 0)
+    def line(dd, pts, fill, w):
+        dd.line(Q(pts), fill=fill, width=w * FS, joint="curve")
+
+    # sapatos
+    ell(d, (428, 2732, 592, 2836), SHOE); ell(d, (608, 2732, 772, 2836), SHOE)
+    ell(d, (470, 2790, 530, 2815), (70, 62, 62)); ell(d, (670, 2790, 730, 2815), (70, 62, 62))
+        # calça (com leve quebra sobre o sapato)
+    leg = [(425, 1225), (598, 1225), (594, 2700), (590, 2768), (520, 2780), (446, 2768), (440, 2700)]
+    both(d, leg, TROUSER, TROUSER_D, 3)
+    for sgn in (0, 1):
+        f = (lambda p: p) if sgn == 0 else (lambda p: (FW - p[0], p[1]))
+        line(d, [f((515, 1250)), f((517, 2690))], TROUSER_D + (160,), 2)  # vinco
+        line(d, [f((452, 2712)), f((500, 2728)), f((560, 2722)), f((588, 2706))], TROUSER_D, 4)  # quebra
+    # camisa (tronco)
+    poly(d, [(545, 430), (655, 430), (735, 520), (785, 1240), (415, 1240), (465, 520)], SHIRT, SHIRT_D, 2)
+    for y in (700, 850, 1000, 1150): ell(d, (594, y - 6, 606, y + 6), SHIRT_D)
+    # cinto
+    poly(d, [(415, 1200), (785, 1200), (785, 1240), (415, 1240)], BELT)
+    poly(d, [(578, 1196), (622, 1196), (622, 1244), (578, 1244)], BUCKLE, (140, 130, 120), 2)
+    # gravata (ponta na fivela)
+    poly(d, [(582, 515), (618, 515), (650, 1150), (600, 1198), (550, 1150)], TIE, TIE_D, 3)
+    line(d, [(600, 530), (600, 1180)], TIE_D + (90,), 2)
+    # pescoço + cabeça
+    poly(d, [(556, 330), (644, 330), (648, 440), (552, 440)], SKIN, SKIN_D, 2)
+    ell(d, (505, 140, 695, 380), SKIN, SKIN_D, 3)
+    d.chord([v * FS for v in (500, 128, 700, 330)], 180, 360, fill=HAIR)
+    # gola do paletó por trás + colarinho da camisa aparecendo ~1 cm acima
+    both(d, [(488, 432), (545, 398), (562, 448), (500, 478)], JACKET_D)
+    both(d, [(498, 412), (552, 378), (560, 412), (500, 438)], SHIRT, SHIRT_D, 2)
+    # pontas do colarinho + nó
+    both(d, [(548, 410), (600, 470), (575, 540), (522, 462)], SHIRT, SHIRT_D, 2)
+    poly(d, [(568, 455), (632, 455), (618, 522), (582, 522)], TIE, TIE_D, 3)
+    line(d, [(592, 462), (600, 515)], TIE_D, 2)
+
+    # paletó: duas metades com o decote em V; abotoado no botão de cima, aberto embaixo
+    left = [(532, 432), (600, 1010), (604, 1035), (566, 1380), (318, 1380), (300, 760), (302, 560), (345, 488), (470, 452)]
+    both(dj, left, JACKET, JACKET_D, 3)
+    # lapelas
+    lap = [(532, 432), (600, 1010), (560, 900), (452, 652), (412, 610), (440, 540), (488, 452)]
+    both(dj, lap, LAPEL, JACKET_D, 3)
+    # bolsos + lenço rosé
+    line(dj, [(370, 1160), (500, 1166)], JACKET_D, 4); line(dj, [(700, 1166), (830, 1160)], JACKET_D, 4)
+    line(dj, [(700, 700), (810, 694)], JACKET_D, 4)
+    poly(dj, [(712, 699), (740, 660), (760, 690), (785, 655), (800, 696)], ROSE, ROSE_D, 2)
+    # botões: de cima abotoado, de baixo aberto
+    ell(dj, (586, 1006, 614, 1034), (24, 24, 30), (90, 90, 100), 2)
+    ell(dj, (570, 1126, 598, 1154), (24, 24, 30), (90, 90, 100), 2)
+    if ghost:
+        jl.putalpha(jl.getchannel("A").point(lambda v: int(v * 0.22)))
+    im = Image.alpha_composite(im, jl)
+    d = ImageDraw.Draw(im)
+    # mangas + punhos brancos + mãos
+    sleeve = [(345, 492), (290, 530), (246, 640), (232, 1290), (330, 1300), (338, 700)]
+    both(d, sleeve, JACKET, JACKET_D, 3)
+    both(d, [(234, 1288), (330, 1298), (329, 1330), (234, 1321)], SHIRT, SHIRT_D, 2)
+    ell(d, (236, 1316, 330, 1455), SKIN, SKIN_D, 3); ell(d, (870, 1316, 964, 1455), SKIN, SKIN_D, 3)
+    return im
+
+PADX, PADY = 800, 200  # margem para a câmera poder sair da figura
+def mips(im):
+    big = Image.new("RGBA", (im.width + 2 * PADX * FS, im.height + 2 * PADY * FS), (0, 0, 0, 0))
+    big.paste(im, (PADX * FS, PADY * FS)); im = big
+    out = [(1.0, im)]
+    for s in (0.5, 0.25):
+        out.append((s, im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS)))
+    return out
+FIG = mips(draw_figure(False))
+FIG_G = mips(draw_figure(True))
+
+# ---------------- câmera / cartão ----------------
+VX0, VY0, VW, VH = 90, 580, 900, 1060  # área do cartão onde a ilustração aparece
+ASP = VW / VH
+def cam_view(cam, levels):
+    cx, cy, hh = cam  # centro e altura visível (unidades da figura)
+    ww = hh * ASP
+    ppu = VH / hh  # pixels de tela por unidade
+    # escolhe o nível de detalhe
+    for s, img in levels[::-1]:
+        if s * FS >= ppu * 0.9: src, sc = img, s * FS; break
+    else: src, sc = levels[0][1], FS
+    cx += PADX; cy += PADY
+    box = ((cx - ww / 2) * sc, (cy - hh / 2) * sc, (cx + ww / 2) * sc, (cy + hh / 2) * sc)
+    return src.resize((VW, VH), Image.BICUBIC, box=box)
+def to_view(cam, x, y):
+    cx, cy, hh = cam; ppu = VH / hh
+    return (VX0 + VW / 2 + (x - cx) * ppu, VY0 + VH / 2 + (y - cy) * ppu)
+
+FULL = (600, 1500, 3080)
+STEPS = [
+    dict(title="Colarinho à mostra", sub="Cerca de 1 cm da camisa\nacima da gola do paletó", cam=(560, 470, 420), kind="collar"),
+    dict(title="Punhos à mostra", sub="1 a 1,5 cm da camisa\nalém da manga do paletó", cam=(300, 1300, 420), kind="cuff"),
+    dict(title="Gravata alinhada", sub="Nó firme e centralizado,\nbem no meio do colarinho", cam=(600, 520, 420), kind="knot"),
+    dict(title="Comprimento certo", sub="A ponta da gravata toca\na fivela do cinto", cam=(600, 1010, 820), kind="length"),
+    dict(title="Barra da calça", sub="Uma leve quebra, apenas\nencostando no sapato", cam=(600, 2700, 520), kind="hem"),
+    dict(title="Botões do paletó", sub="Abotoe em pé — o último\nbotão fica sempre aberto", cam=(600, 1080, 560), kind="buttons"),
+]
+
+def dashed(d, a, b, col, w=6, dash=18, gap=12):
+    L = math.hypot(b[0] - a[0], b[1] - a[1]); n = 0.0
+    ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+    while n < L:
+        e = min(n + dash, L); d.line([(a[0] + ux * n, a[1] + uy * n), (a[0] + ux * e, a[1] + uy * e)], fill=col, width=w); n = e + gap
+
+def ring(d, c, r, prog, col=ROSE_D, w=8):
+    if prog <= 0: return
+    d.arc((c[0] - r, c[1] - r, c[0] + r, c[1] + r), -90, -90 + 360 * prog, fill=col, width=w)
+
+def pill(d, x, y, text, a, anchor="mm", col=ROSE_D):
+    if a <= 0: return
+    f = font(SANSB, 34); tw = d.textlength(text, font=f); pw, ph = tw + 44, 62
+    if anchor == "lm": x0 = x
+    elif anchor == "rm": x0 = x - pw
+    else: x0 = x - pw / 2
+    d.rounded_rectangle((x0, y - ph / 2, x0 + pw, y + ph / 2), radius=31, fill=col + (int(255 * a),))
+    d.text((x0 + pw / 2, y), text, font=f, fill=(255, 255, 255, int(255 * a)), anchor="mm")
+
+def bracket(d, p1, p2, side, col=ROSE_D, w=6):
+    """colchete de medida vertical entre p1 e p2 (tela)"""
+    x = p1[0]; tk = 18 * side
+    d.line([(x + tk, p1[1]), (x, p1[1]), (x, p2[1]), (x + tk, p2[1])], fill=col, width=w)
+
+def check(d, c, a, ok=True):
+    if a <= 0: return
+    r = 30; col = ((60, 140, 90) if ok else (190, 60, 70)) + (int(255 * a),)
+    d.ellipse((c[0] - r, c[1] - r, c[0] + r, c[1] + r), fill=col)
+    if ok: d.line([(c[0] - 13, c[1]), (c[0] - 3, c[1] + 11), (c[0] + 15, c[1] - 11)], fill=(255, 255, 255, int(255 * a)), width=7)
+    else:
+        d.line([(c[0] - 11, c[1] - 11), (c[0] + 11, c[1] + 11)], fill=(255, 255, 255, int(255 * a)), width=7)
+        d.line([(c[0] - 11, c[1] + 11), (c[0] + 11, c[1] - 11)], fill=(255, 255, 255, int(255 * a)), width=7)
+
+def annotate(d, kind, cam, p):
+    """p: progresso 0..1 da anotação"""
+    V = lambda x, y: to_view(cam, x, y)
+    r1 = ease(p / 0.5); a2 = ease((p - 0.35) / 0.4)
+    if kind == "collar":
+        c = V(528, 418); ring(d, c, 95, r1)
+        bracket(d, V(478, 392), V(478, 425), 1)
+        pill(d, V(478, 0)[0] - 20, V(0, 408)[1], "≈ 1 cm", a2, "rm")
+    elif kind == "cuff":
+        c = V(282, 1310); ring(d, c, 120, r1)
+        bracket(d, V(352, 1298), V(352, 1331), -1)
+        pill(d, V(370, 0)[0], V(0, 1314)[1], "1 – 1,5 cm", a2, "lm")
+    elif kind == "knot":
+        top, bot = V(600, 405), V(600, 640)
+        if r1 > 0: dashed(d, top, (bot[0], lerp(top[1], bot[1], r1)), ROSE_D + (255,), 6)
+        ring(d, V(600, 488), 110, r1)
+        pill(d, V(600, 0)[0], V(0, 660)[1] + 20, "centralizado", a2)
+    elif kind == "length":
+        y = V(0, 1198)[1]; x0, x1 = V(380, 0)[0], V(820, 0)[0]
+        if r1 > 0: dashed(d, (x0, y), (lerp(x0, x1, r1), y), ROSE_D + (255,), 6)
+        ring(d, V(600, 1205), 70, r1)
+        pill(d, V(820, 0)[0] - 10, y - 70, "fivela do cinto", a2, "rm")
+    elif kind == "hem":
+        ring(d, V(520, 2740), 120, r1); ring(d, V(680, 2740), 120, r1)
+        pill(d, V(600, 0)[0], V(0, 2540)[1], "leve quebra", a2)
+    elif kind == "buttons":
+        check(d, (V(640, 1020)[0] + 30, V(0, 1020)[1]), a2, True)
+        check(d, (V(560, 1140)[0] - 30, V(0, 1140)[1]), ease((p - 0.55) / 0.35), True)
+        ring(d, V(600, 1020), 50, r1); ring(d, V(584, 1140), 50, ease((p - 0.2) / 0.5))
+        pill(d, V(640, 0)[0] + 75, V(0, 1020)[1], "abotoado", a2, "lm", (60, 140, 90))
+        pill(d, V(560, 0)[0] - 75, V(0, 1140)[1], "sempre aberto", ease((p - 0.55) / 0.35), "rm", (60, 140, 90))
+
+# ---------------- linha do tempo ----------------
+INTRO, OVER, SD, OUTRO = 2.8, 2.6, 3.8, 3.4
+N = len(STEPS); T_STEPS = INTRO + OVER
+DUR = T_STEPS + N * SD + OUTRO
+if "--dur" in sys.argv: print(f"{DUR:.2f}"); sys.exit()
+
+def ctext(d, y, t, f, fill, spacing=12):
+    d.multiline_text((W / 2, y), t, font=f, fill=fill, anchor="ma", align="center", spacing=spacing)
+def spaced(d, cy, t, f, fill, sp):
+    tw = sum(d.textlength(c, font=f) + sp for c in t) - sp; x = W / 2 - tw / 2
+    for c in t: d.text((x, cy), c, font=f, fill=fill); x += d.textlength(c, font=f) + sp
+def with_alpha(layer, a):
+    if a >= 1: return layer
+    layer.putalpha(layer.getchannel("A").point(lambda v: int(v * max(0, a)))); return layer
+
+def camera_at(t):
+    if t < T_STEPS: return FULL, 0.0
+    ts = t - T_STEPS
+    if ts >= N * SD:  # saída: volta ao corpo inteiro
+        k = ease_io((ts - N * SD) / 1.0); c = STEPS[-1]["cam"]
+        return tuple(lerp(c[j], FULL[j], k) for j in range(3)), 0.0
+    i = int(ts // SD); lt = ts - i * SD
+    prev = FULL if i == 0 else STEPS[i - 1]["cam"]; cur = STEPS[i]["cam"]
+    k = ease_io(lt / 1.0)
+    cam = tuple(lerp(prev[j], cur[j], k) for j in range(3))
+    g = 0.0
+    if STEPS[i]["kind"] == "length": g = ease_io((lt - 0.4) / 0.6) * (1 - ease_io((lt - SD + 0.5) / 0.5))
+    return cam, g
+
+def card_layer(t):
+    cam, g = camera_at(t)
+    card = Image.new("RGBA", (W, H), (0, 0, 0, 0)); cd = ImageDraw.Draw(card)
+    cd.rounded_rectangle((70, 560, W - 70, 1660), radius=60, fill=CARD + (255,), outline=ROSE + (255,), width=4)
+    view = cam_view(cam, FIG)
+    if g > 0: view = Image.blend(view, cam_view(cam, FIG_G), g)
+    mask = Image.new("L", (VW, VH), 0); ImageDraw.Draw(mask).rounded_rectangle((0, 0, VW - 1, VH - 1), radius=44, fill=255)
+    view.putalpha(ImageChops.multiply(view.getchannel("A"), mask))
+    card.alpha_composite(view, (VX0, VY0))
+    ts = t - T_STEPS
+    if 0 <= ts < N * SD:
+        i = int(ts // SD); lt = ts - i * SD
+        p = (lt - 1.0) / 1.6
+        fade = 1 - ease((lt - SD + 0.35) / 0.3)
+        if p > 0 and fade > 0:
+            an = Image.new("RGBA", (W, H), (0, 0, 0, 0)); annotate(ImageDraw.Draw(an), STEPS[i]["kind"], cam, p)
+            card.alpha_composite(with_alpha(an, fade))
+    return card
+
+def frame(t):
+    im = BG.copy()
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); floating_petals(ImageDraw.Draw(ov), t); im.alpha_composite(ov)
+    L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    if t < INTRO:
+        put_logo(L, 940, W / 2, 780, ease(t / 0.5), ease((t - 0.1) / 1.3) * 1.15)
+        a2 = ease((t - 0.9) / 0.6); dy = 40 * (1 - a2)
+        spaced(d, 990 + dy, "GUIA DE ESTILO", font(SANSB, 30), ROSE + (int(255 * a2),), 8)
+        ctext(d, 1045 + dy, "Etiqueta\ndo terno", font(SERIF, 104), INK + (int(255 * a2),), 16)
+        a3 = ease((t - 1.4) / 0.6)
+        ctext(d, 1330, "Os detalhes que fazem\num terno impecável", font(SANS, 42), INK + (int(200 * a3),), 12)
+        im.alpha_composite(with_alpha(L, 1 - ease((t - INTRO + 0.35) / 0.35)))
+        return im.convert("RGB")
+    if t < DUR - OUTRO + 0.6:
+        put_logo(L, 420, W / 2, 175)
+        ck = back((t - INTRO) / 0.6)
+        card = card_layer(t)
+        if ck < 1:
+            s = max(0.01, 0.85 + 0.15 * ck)
+            sc = card.resize((int(W * s), int(H * s)), Image.BILINEAR)
+            card = Image.new("RGBA", (W, H), (0, 0, 0, 0)); card.paste(sc, (int(W * (1 - s) / 2), int(1110 - 1110 * s)))
+            card = with_alpha(card, max(0, ck))
+        ts = t - T_STEPS
+        if ts < 0:
+            a = ease((t - INTRO - 0.3) / 0.6)
+            ctext(d, 330, "Antes de sair,\nconfira estes 6 detalhes", font(SERIF, 58), INK + (int(255 * a),), 14)
+        elif ts < N * SD:
+            i = int(ts // SD); lt = ts - i * SD; st = STEPS[i]
+            fo = 1 - ease((lt - SD + 0.3) / 0.3)
+            kb = back(lt / 0.45); r = 46 * kb
+            if r > 1:
+                d.ellipse((W / 2 - r, 290 - r, W / 2 + r, 290 + r), fill=ROSE + (int(255 * fo),))
+                d.text((W / 2, 290), str(i + 1), font=font(SANSB, int(max(8, 50 * kb))), fill=BG2 + (int(255 * fo),), anchor="mm")
+            at = ease((lt - 0.15) / 0.4) * fo; dy = 26 * (1 - ease((lt - 0.15) / 0.4))
+            ctext(d, 352 + dy, st["title"], font(SERIF, 62), ROSE + (int(255 * at),))
+            at2 = ease((lt - 0.35) / 0.4) * fo
+            ctext(d, 436 + dy, st["sub"], font(SANS, 38), INK + (int(235 * at2),), 10)
+            for j in range(N):
+                x = W / 2 + (j - (N - 1) / 2) * 50; rr = 11 if j == i else 8
+                d.ellipse((x - rr, 1745 - rr, x + rr, 1745 + rr), fill=(ROSE if j <= i else ROSE_DIM) + (255,))
+        out = 1 - ease((t - (DUR - OUTRO + 0.2)) / 0.4)
+        im.alpha_composite(with_alpha(card, out)); im.alpha_composite(with_alpha(L, out))
+        if out < 1 and t >= DUR - OUTRO + 0.2:
+            pass
+        else:
+            return im.convert("RGB")
+    lt = t - (DUR - OUTRO + 0.4)
+    L2 = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d2 = ImageDraw.Draw(L2)
+    put_logo(L2, int(880 + 60 * ease(lt / 2.5)), W / 2, 820, ease(lt / 0.6), ease(lt / 1.2) * 1.15)
+    a2 = ease((lt - 0.5) / 0.6); dy = 40 * (1 - a2)
+    ctext(d2, 1010 + dy, "A elegância está\nnos detalhes.", font(SERIF, 66), INK + (int(255 * a2),), 14)
+    a3 = ease((lt - 1.0) / 0.6); pw, ph, y0 = 560, 96, 1250
+    d2.rounded_rectangle((W / 2 - pw / 2, y0, W / 2 + pw / 2, y0 + ph), radius=48, fill=ROSE + (int(255 * a3),))
+    d2.text((W / 2, y0 + ph / 2), "Salve e compartilhe", font=font(SANSSB, 40), fill=BG2 + (int(255 * a3),), anchor="mm")
+    im.alpha_composite(L2)
+    return im.convert("RGB")
+
+if "--preview" in sys.argv:
+    out = sys.argv[sys.argv.index("--preview") + 1]
+    times = [1.8, INTRO + 1.5] + [T_STEPS + i * SD + 2.9 for i in range(N)] + [DUR - 0.3]
+    for k, tt in enumerate(times): frame(tt).save(f"{out}/etiqueta_{k:02d}.png")
+else:
+    o = sys.stdout.buffer
+    for n in range(int(round(DUR * FPS))): o.write(frame(n / FPS).tobytes())
