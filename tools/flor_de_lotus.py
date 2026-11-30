@@ -4,14 +4,15 @@ Env: ENDERECO="Rua ..., 123 – Bairro, Cidade"  TELEFONE="(00) 00000-0000"  PRE
 Fontes (fontsource/npm): playfair-display-latin-600-normal.woff, playfair-display-latin-500-italic.woff,
 poppins-latin-{400,500,600}-normal.woff, great-vibes-latin-400-normal.woff"""
 import sys, os, math, random
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
-FD = sys.argv[1]; PREVIEW = sys.argv[3] if len(sys.argv) > 3 else None
+FD = sys.argv[1]; AD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "flor_de_lotus"); PREVIEW = sys.argv[3] if len(sys.argv) > 3 else None
 ENDERECO = os.environ.get("ENDERECO", "Rua Minas Gerais, nº 1188 – Centro\nCristalina – GO")
 TELEFONE = os.environ.get("TELEFONE", "(61) 99255-1874")
 INSTAGRAM = os.environ.get("INSTAGRAM", "@flordelotusvestidos")
 W, H, FPS = 1080, 1920, 30
-BG = (250, 245, 241); INK = (62, 42, 56); GRAY = (124, 108, 116); ROSE = (205, 126, 152); ROSE_D = (168, 82, 114)
+BG = (250, 245, 241); INK = (62, 42, 56); GRAY = (124, 108, 116); ROSE = (196, 126, 126); ROSE_D = (158, 88, 92)
 ROSE_L = (247, 222, 230); GOLD = (186, 150, 96); EDGE = (232, 214, 206); WHITE = (255, 255, 255); PLUM = (74, 46, 66)
 
 # cenas: (início, fim)
@@ -162,6 +163,18 @@ def draw_lotus(k, sz=520, line=ROSE_D, fillk=None, water=True):
             if wk > 0: d.line([(x0 * S, (base[1] + dy) * S), (x1 * S, (base[1] + dy) * S)], fill=GOLD + (255,), width=max(2, int(4 * S)))
     return im.resize((sz, sz), Image.LANCZOS)
 
+# ---------- logo oficial (gerada por tools/flor_logo.py) ----------
+LOGO = Image.open(f"{AD}/logo_full.png"); ICON = Image.open(f"{AD}/logo_icon.png")
+def scaled(im, w): return im.resize((w, int(im.height * w / im.width)), Image.LANCZOS)
+LOGO_BIG = scaled(LOGO, 900); LOGO_END = scaled(LOGO, 820); ICON_S = scaled(ICON, 190)
+def wipe(im, k):
+    """revela a logo da esquerda para a direita, com borda suave"""
+    if k >= 1: return im
+    w = im.width; edge = 140; x = k * (w + edge) - edge
+    g = np.clip((x + edge - np.arange(w)) / edge, 0, 1)
+    m = Image.fromarray((np.tile(g, (im.height, 1)) * 255).astype(np.uint8), "L")
+    out = im.copy(); out.putalpha(Image.fromarray((np.asarray(im.getchannel("A"), dtype=np.float32) * np.asarray(m) / 255).astype(np.uint8))); return out
+
 # ---------- fundo ----------
 def make_bg():
     im = Image.new("RGB", (W, H), BG); g = Image.new("L", (W, H), 0); ImageDraw.Draw(g).ellipse((W / 2 - 620, 420, W / 2 + 620, 1560), fill=110)
@@ -177,7 +190,7 @@ def petal_sprite(r, ang):
     s = 4; im = Image.new("RGBA", (int(r * 4 * s), int(r * 4 * s)), (0, 0, 0, 0)); c = r * 2 * s
     p = catmull([(0, r * s), (r * 0.7 * s, 0), (0, -r * s), (-r * 0.7 * s, 0)], closed=True)
     p = [(c + x * math.cos(ang) - y * math.sin(ang), c + x * math.sin(ang) + y * math.cos(ang)) for x, y in p]
-    ImageDraw.Draw(im).polygon(p, fill=(232, 170, 192, 120)); return im.resize((int(r * 4), int(r * 4)), Image.LANCZOS)
+    ImageDraw.Draw(im).polygon(p, fill=(226, 172, 168, 120)); return im.resize((int(r * 4), int(r * 4)), Image.LANCZOS)
 def floating(fr, t):
     for p in PETALS:
         y = (p["y"] + t * p["sp"]) % (H + 80) - 40; x = p["x"] + 26 * math.sin(t * 0.6 + p["ph"])
@@ -191,10 +204,9 @@ def scene_elems():
     E = {}
     # 1 — abertura
     E[0] = [
-        ("lotus", None, 700, 0.15),
-        (text_img("Flor de Lótus", SCRIPT(170), PLUM), (W // 2, 1180), 0, 1.6),
-        (kicker("Nossos atendimentos"), (W // 2, 1330), 0, 2.4),
-        (text_img("Saiba como e quando\nfalar com a gente", SERI(50), GRAY), (W // 2, 1450), 0, 2.9),
+        ("logo", None, 860, 0.15),
+        (kicker("Nossos atendimentos"), (W // 2, 1150), 0, 2.2),
+        (text_img("Saiba como e quando\nfalar com a gente", SERI(54), GRAY), (W // 2, 1290), 0, 2.7),
     ]
     # 2 — on-line
     info = stack([row([ico_cal(), text_img("Segunda a sexta-feira", PM(46), INK)], 20), row([ico_clock(), text_img("Das 8h às 18h", SER(64), ROSE_D)], 20)], 18)
@@ -208,7 +220,7 @@ def scene_elems():
     # 3 — presencial
     info = stack([row([ico_cal(), text_img("Segunda a sexta-feira", PM(46), INK)], 20), row([ico_clock(), text_img("Das 13h30 às 17h30", SER(64), ROSE_D)], 20)], 18)
     E[2] = [
-        (draw_lotus(1, 200, water=False), (W // 2, 460), 0, 0.2),
+        (ICON_S, (W // 2, 450), 0, 0.2),
         (kicker("Atendimento presencial"), (W // 2, 620), 0, 0.4),
         (text_img("Venha nos fazer\numa visita!", SER(84), INK), (W // 2, 800), 0, 0.7),
         (card(info), (W // 2, 1100), 0, 1.5),
@@ -238,8 +250,7 @@ def scene_elems():
     addr = fit_text(ENDERECO, PM, 40, INK, MAXW - 220) if "\n" not in ENDERECO else text_img(ENDERECO, PM(38), INK, align="left")
     contact = stack([row([ico_pin(), addr], 22), row([ico_phone(), text_img(TELEFONE, PS(50), ROSE_D)], 22), row([ico_insta(), text_img(INSTAGRAM, PM(42), INK)], 22)], 30, align="left")
     E[5] = [
-        ("lotus_s", None, 470, 0.0),
-        (text_img("Flor de Lótus", SCRIPT(150), PLUM), (W // 2, 760), 0, 0.5),
+        ("logo_end", None, 640, 0.0),
         (kicker("Esperamos por você"), (W // 2, 900), 0, 1.0),
         (card(contact, padx=56, pady=46), (W // 2, 1180), 0, 1.6),
         (text_img("Seg. a sex. · On-line: 8h às 18h\nPresencial: 13h30 às 17h30", PR(36), GRAY), (W // 2, 1500), 0, 2.4),
@@ -258,6 +269,12 @@ def frame(t):
             if k <= 0: continue
             vis = k * (1 - out)
             if vis <= 0.003: continue
+            if im == "logo":
+                lk = ease(min(max((lt - delay) / 2.2, 0), 1)); L = wipe(LOGO_BIG, lk); L = alpha(L, 1 - out)
+                fr.alpha_composite(L, (W // 2 - L.width // 2, cy - L.height // 2)); continue
+            if im == "logo_end":
+                sc = 0.9 + 0.1 * back((lt - delay) / 0.9); L = LOGO_END.resize((int(LOGO_END.width * sc), int(LOGO_END.height * sc)), Image.LANCZOS)
+                fr.alpha_composite(alpha(L, vis), (W // 2 - L.width // 2, cy - L.height // 2)); continue
             if im == "lotus":
                 lk = min(max((lt - delay) / 2.0, 0), 1); L = draw_lotus(lk, 560); fr.alpha_composite(alpha(L, 1 - out), (W // 2 - 280, cy - 300)); continue
             if im == "lotus_s":
