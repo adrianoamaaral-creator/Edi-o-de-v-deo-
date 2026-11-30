@@ -21,6 +21,21 @@ VOZES = {  # length_scale (>1 = mais devagar), tom (multiplicador de frequência
     "bia": dict(motor="kokoro", kvoz="pf_dora", vel=0.9, tom=1.22),
     "vovo": dict(motor="kokoro", kvoz="pf_dora", vel=0.84, tom=0.93),
 }
+# o episódio pode trocar/definir vozes no campo "vozes", ex.:
+# "vozes": {"bia": {"motor": "eleven", "voice_id": "...", "modelo": "eleven_v3", "tom": 1.2}}
+VOZES.update(ep.get("vozes", {}))
+
+def eleven(texto, v, out_path):
+    """ElevenLabs TTS. A chave vem de ELEVEN_API_KEY ou do arquivo em ELEVEN_KEY_FILE (nunca do repositório)."""
+    import urllib.request
+    key = os.environ.get("ELEVEN_API_KEY") or open(os.environ["ELEVEN_KEY_FILE"]).read().strip()
+    body = {"text": texto, "model_id": v.get("modelo", "eleven_multilingual_v2"),
+            "voice_settings": {"stability": v.get("estabilidade", 0.45), "similarity_boost": 0.8, "style": v.get("estilo", 0.45), "use_speaker_boost": True}}
+    if v.get("modelo") == "eleven_v3": body["voice_settings"] = {"stability": v.get("estabilidade", 0.5)}
+    req = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{v['voice_id']}?output_format=mp3_44100_128",
+                                 data=json.dumps(body).encode(), headers={"xi-api-key": key, "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=180) as r: open(out_path, "wb").write(r.read())
+
 _kok = []
 def kokoro():
     if not _kok:
@@ -38,7 +53,10 @@ def sintetiza(texto, voz, ls=None):
     with tempfile.TemporaryDirectory() as d:
         raw, fx = f"{d}/a.wav", f"{d}/b.wav"
         sr_in = SR
-        if v.get("motor") == "kokoro":
+        if v.get("motor") == "eleven":
+            eleven(texto, v, f"{d}/e.mp3"); sr_in = 44100
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{d}/e.mp3", "-ar", "44100", "-ac", "1", raw], check=True)
+        elif v.get("motor") == "kokoro":
             a, sr = kokoro().create(texto, voice=v["kvoz"], speed=v["vel"] / (ls or 1.0), lang="pt-br")
             sr_in = sr; w = wave.open(raw, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
             w.writeframes((np.clip(a, -1, 1) * 32767).astype(np.int16).tobytes()); w.close()
