@@ -263,8 +263,8 @@ def annotate(d, kind, cam, p):
         pill(d, V(600, 0)[0], V(0, 2540)[1], "leve quebra", a2)
     elif kind == "sit":
         lt = p * 1.6 + 1.0
-        a1 = ease((lt - 1.0) / 0.4) * (1 - ease((lt - 2.4) / 0.3))
-        a2 = ease((lt - 2.6) / 0.4)
+        a1 = ease((lt - SIT_OPEN - 0.1) / 0.4) * (1 - ease((lt - SIT_CLOSE + 0.2) / 0.3))
+        a2 = ease((lt - SIT_CLOSE - 0.1) / 0.4)
         y = V(0, 600)[1]
         pill(d, W / 2, y, "Ao sentar: abra o paletó", a1)
         pill(d, W / 2, y, "Ao levantar: feche o paletó", a2, col=(60, 140, 90))
@@ -276,9 +276,27 @@ def annotate(d, kind, cam, p):
         pill(d, V(560, 0)[0] - 75, V(0, 1140)[1], "sempre aberto", ease((p - 0.55) / 0.35), "rm", (60, 140, 90))
 
 # ---------------- linha do tempo ----------------
-INTRO, OVER, SD, OUTRO = 2.8, 2.6, 4.0, 7.0
-N = len(STEPS); T_STEPS = INTRO + OVER
-DUR = T_STEPS + N * SD + OUTRO
+N = len(STEPS)
+NARR = "--narrado" in sys.argv  # tempos sincronizados com a narração gravada (assets/flor_de_lotus/narracao_etiqueta.m4a)
+if NARR:
+    # inícios das cenas no vídeo (s), medidos na narração (+0,3 s de atraso do áudio)
+    BOUNDS = [3.35, 6.6, 12.4, 17.3, 22.0, 25.7, 29.5, 35.4, 40.7, 55.6]
+    INTRO, OVER = BOUNDS[0], BOUNDS[1] - BOUNDS[0]
+    DURS = [BOUNDS[k + 2] - BOUNDS[k + 1] for k in range(N)]
+    OUTRO = BOUNDS[-1] - BOUNDS[-2]
+    SIT_OPEN, SIT_CLOSE = 0.4, 3.1
+    ROW_T, BTN_T = [2.2, 3.6, 6.0, 8.2], 10.5
+else:
+    INTRO, OVER, OUTRO = 2.8, 2.6, 7.0
+    DURS = [4.0] * N
+    SIT_OPEN, SIT_CLOSE = 1.0, 2.5
+    ROW_T, BTN_T = [1.3, 1.65, 2.0, 2.35], 3.0
+STARTS = [sum(DURS[:k]) for k in range(N)]
+T_STEPS = INTRO + OVER; TS_TOTAL = sum(DURS)
+DUR = T_STEPS + TS_TOTAL + OUTRO
+def step_at(ts):
+    i = max(k for k in range(N) if STARTS[k] <= ts)
+    return i, ts - STARTS[i], DURS[i]
 if "--dur" in sys.argv: print(f"{DUR:.2f}"); sys.exit()
 
 def ctext(d, y, t, f, fill, spacing=12):
@@ -293,16 +311,16 @@ def with_alpha(layer, a):
 def camera_at(t):
     if t < T_STEPS: return FULL, 0.0
     ts = t - T_STEPS
-    if ts >= N * SD:  # saída: volta ao corpo inteiro
-        k = ease_io((ts - N * SD) / 1.0); c = STEPS[-1]["cam"]
+    if ts >= TS_TOTAL:  # saída: volta ao corpo inteiro
+        k = ease_io((ts - TS_TOTAL) / 1.0); c = STEPS[-1]["cam"]
         return tuple(lerp(c[j], FULL[j], k) for j in range(3)), 0.0
-    i = int(ts // SD); lt = ts - i * SD
+    i, lt, SD = step_at(ts)
     prev = FULL if i == 0 else STEPS[i - 1]["cam"]; cur = STEPS[i]["cam"]
     k = ease_io(lt / 1.0)
     cam = tuple(lerp(prev[j], cur[j], k) for j in range(3))
     g = 0.0
     if STEPS[i]["kind"] == "length": g = ease_io((lt - 0.4) / 0.6) * (1 - ease_io((lt - SD + 0.5) / 0.5))
-    if STEPS[i]["kind"] == "sit": g = -(ease_io((lt - 1.0) / 0.5) * (1 - ease_io((lt - 2.5) / 0.5)))  # negativo = abrir paletó
+    if STEPS[i]["kind"] == "sit": g = -(ease_io((lt - SIT_OPEN) / 0.5) * (1 - ease_io((lt - SIT_CLOSE) / 0.5)))  # negativo = abrir paletó
     return cam, g
 
 def card_layer(t):
@@ -316,11 +334,11 @@ def card_layer(t):
     view.putalpha(ImageChops.multiply(view.getchannel("A"), mask))
     card.alpha_composite(view, (VX0, VY0))
     ts = t - T_STEPS
-    if 0 <= ts < N * SD:
-        i = int(ts // SD); lt = ts - i * SD
+    if 0 <= ts < TS_TOTAL:
+        i, lt, SD = step_at(ts)
         p = (lt - 1.0) / 1.6
         fade = 1 - ease((lt - SD + 0.35) / 0.3)
-        if p > 0 and fade > 0:
+        if (p > 0 or STEPS[i]["kind"] == "sit") and fade > 0:
             an = Image.new("RGBA", (W, H), (0, 0, 0, 0)); annotate(ImageDraw.Draw(an), STEPS[i]["kind"], cam, p)
             card.alpha_composite(with_alpha(an, fade))
     return card
@@ -351,8 +369,8 @@ def frame(t):
         if ts < 0:
             a = ease((t - INTRO - 0.3) / 0.6)
             ctext(d, 330, "Antes de sair,\nconfira estes 7 detalhes", font(SERIF, 58), INK + (int(255 * a),), 14)
-        elif ts < N * SD:
-            i = int(ts // SD); lt = ts - i * SD; st = STEPS[i]
+        elif ts < TS_TOTAL:
+            i, lt, SD = step_at(ts); st = STEPS[i]
             fo = 1 - ease((lt - SD + 0.3) / 0.3)
             kb = back(lt / 0.45); r = 46 * kb
             if r > 1:
@@ -386,7 +404,7 @@ def frame(t):
         ("clock", 1335, [("Segunda a sexta-feira", font(SANS, 38), INK), ("das 13h30 às 17h30", font(SANS, 38), INK)]),
     ]
     for k, (ic, y, lines) in enumerate(rows):
-        ak = ease((lt - 1.3 - k * 0.35) / 0.5)
+        ak = ease((lt - ROW_T[k]) / 0.5)
         if ak <= 0: continue
         A = int(255 * ak); dx = 30 * (1 - ak); c = ROSE + (A,)
         cx, cy = IX + dx, y + 26
@@ -405,7 +423,7 @@ def frame(t):
         yy = y
         for txt, f, col in lines:
             d2.text((X0 + dx, yy), txt, font=f, fill=col + (A,)); yy += f.size + 16
-    a3 = ease((lt - 3.0) / 0.6); pw, ph, y0 = 560, 96, 1560
+    a3 = ease((lt - BTN_T) / 0.6); pw, ph, y0 = 560, 96, 1560
     d2.rounded_rectangle((W / 2 - pw / 2, y0, W / 2 + pw / 2, y0 + ph), radius=48, fill=ROSE + (int(255 * a3),))
     d2.text((W / 2, y0 + ph / 2), "Salve e compartilhe", font=font(SANSSB, 40), fill=BG2 + (int(255 * a3),), anchor="mm")
     im.alpha_composite(L2)
@@ -413,7 +431,7 @@ def frame(t):
 
 if "--preview" in sys.argv:
     out = sys.argv[sys.argv.index("--preview") + 1]
-    times = [1.8, INTRO + 1.5] + [T_STEPS + i * SD + 2.9 for i in range(N)] + [DUR - 0.3]
+    times = [1.8, INTRO + 1.5] + [T_STEPS + STARTS[i] + DURS[i] - 1.0 for i in range(N)] + [DUR - 0.3]
     for k, tt in enumerate(times): frame(tt).save(f"{out}/etiqueta_{k:02d}.png")
 else:
     o = sys.stdout.buffer
