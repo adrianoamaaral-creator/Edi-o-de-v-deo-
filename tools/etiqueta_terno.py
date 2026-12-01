@@ -280,12 +280,12 @@ N = len(STEPS)
 NARR = "--narrado" in sys.argv  # tempos sincronizados com a narração gravada (assets/flor_de_lotus/narracao_etiqueta.m4a)
 if NARR:
     # inícios das cenas no vídeo (s), medidos na narração (+0,3 s de atraso do áudio)
-    BOUNDS = [3.35, 6.6, 12.4, 17.3, 22.0, 25.7, 29.5, 35.4, 40.7, 55.6]
+    BOUNDS = [3.0, 6.25, 11.8, 16.15, 20.15, 23.3, 27.45, 32.25, 37.4, 52.2]
     INTRO, OVER = BOUNDS[0], BOUNDS[1] - BOUNDS[0]
     DURS = [BOUNDS[k + 2] - BOUNDS[k + 1] for k in range(N)]
     OUTRO = BOUNDS[-1] - BOUNDS[-2]
-    SIT_OPEN, SIT_CLOSE = 0.4, 3.1
-    ROW_T, BTN_T = [2.2, 3.6, 6.0, 8.2], 10.5
+    SIT_OPEN, SIT_CLOSE = 0.3, 2.7
+    ROW_T, BTN_T = [2.1, 2.9, 5.5, 8.0], 9.6
 else:
     INTRO, OVER, OUTRO = 2.8, 2.6, 7.0
     DURS = [4.0] * N
