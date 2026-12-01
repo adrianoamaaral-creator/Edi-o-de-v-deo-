@@ -31,4 +31,7 @@ Saída: output/flor_lotus/Flor_de_Lotus_Ajustes_Narrado.mp4 (60,4 s)
 
 ## Próximo vídeo: "Cuidado com cada peça" (narrado, igual ao de ajustes)
 Roteiro: gancho → [revisão, se confirmada] → higienização → passadoria → capinha → "cuidada como se fosse a primeira vez" → chamada final.
-Aguardando o áudio. Ferramentas prontas: tools/musica_suave.py, tools/mix_voz.py, base de animação em tools/anim_ajustes_voz.py.
+Ordem confirmada: medidas → costureira → conferência → higienização e passadoria → nova conferência → capa → dia marcado.
+Narração 45 s → 37 s sem pausas (silêncio detectado a -30 dB por causa do ruído de fundo). Todas as palavras conferidas.
+Saída: output/flor_lotus/Flor_de_Lotus_Cuidado_com_a_Peca.mp4 (38,7 s) — aguardando aprovação.
+Ferramentas: tools/musica_suave.py, tools/mix_voz.py, base de animação em tools/anim_ajustes_voz.py.

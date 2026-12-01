@@ -1,7 +1,7 @@
 """Mixa narração + efeitos + música leve e junta ao vídeo.
 
-Uso: python3 tools/mix_voz.py VIDEO.mp4 VOZ.wav MUSICA.wav SAIDA.mp4
-Os efeitos vêm de anim_ajustes_voz.SONS. Música ~17 dB abaixo da voz, abaixando quando há fala.
+Uso: python3 tools/mix_voz.py VIDEO.mp4 VOZ.wav MUSICA.wav SAIDA.mp4 [MODULO_DA_ANIMACAO]
+Os efeitos vêm de MODULO.SONS (padrão: anim_ajustes_voz). Música ~17 dB abaixo da voz, abaixando quando há fala.
 Volume final: loudnorm em duas passadas, alvo -14 LUFS.
 """
 import json
@@ -12,7 +12,9 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from anim_ajustes_voz import DUR, SONS  # noqa: E402
+import importlib  # noqa: E402
+_mod = importlib.import_module(sys.argv[5] if len(sys.argv) > 5 else "anim_ajustes_voz")
+DUR, SONS = _mod.DUR, _mod.SONS
 
 video, voz, musica, out = sys.argv[1:5]
 tmp = tempfile.mkdtemp()
@@ -50,9 +52,13 @@ sfx = os.path.join(tmp, "sfx.wav")
 ff(*ins, "-filter_complex", "".join(fc), "-map", "[a]", "-ar", "48000", sfx)
 
 nv = len(sons)
+# leva a voz a ~ -16 LUFS antes de mixar (mesmo equilíbrio voz/música em qualquer gravação)
+_r = subprocess.run(["ffmpeg", "-i", voz, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+_vi = float(re.findall(r"I:\s+(-?[0-9.]+) LUFS", _r)[-1])
+ganho = round(-16 - _vi, 1)
 mix = os.path.join(tmp, "mix.wav")
 graph = (
-    f"[0:a]highpass=f=80,volume=15dB,alimiter=limit=0.9,aformat=channel_layouts=stereo,apad,atrim=0:{DUR},asplit[v1][v2];"
+    f"[0:a]highpass=f=80,volume={ganho}dB,alimiter=limit=0.9,aformat=channel_layouts=stereo,apad,atrim=0:{DUR},asplit[v1][v2];"
     f"[1:a]volume=-10dB,apad,atrim=0:{DUR}[m];"
     f"[m][v2]sidechaincompress=threshold=0.03:ratio=3:attack=20:release=400[md];"
     f"[2:a]apad,atrim=0:{DUR}[fx];"
