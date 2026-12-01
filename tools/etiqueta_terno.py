@@ -15,13 +15,14 @@ def font(p, s):
     if (p, s) not in _F: _F[p, s] = ImageFont.truetype(p, s)
     return _F[p, s]
 
-BG1, BG2 = (24, 17, 20), (6, 5, 6)
-INK = (246, 230, 226)
-ROSE = (221, 141, 142)
-ROSE_D = (178, 92, 98)
-ROSE_DIM = (112, 70, 74)
-CARD = (252, 244, 242)
-CARD_INK = (70, 34, 46)
+# visual masculino: grafite + dourado envelhecido (os nomes ROSE* foram mantidos, agora são o dourado)
+BG1, BG2 = (30, 32, 37), (8, 9, 11)
+INK = (236, 232, 224)
+ROSE = (198, 166, 112)       # dourado (destaques)
+ROSE_D = (156, 118, 58)      # dourado escuro (anéis, etiquetas)
+ROSE_DIM = (78, 72, 62)
+CARD = (232, 229, 223)
+CARD_INK = (30, 32, 40)
 
 def ease(t): t = max(0.0, min(1.0, t)); return 1 - (1 - t) ** 3
 def ease_io(t): t = max(0.0, min(1.0, t)); return t * t * (3 - 2 * t)
@@ -37,8 +38,12 @@ def make_bg():
         k = y / (H - 1); g.putpixel((0, y), tuple(int(lerp(BG1[i], BG2[i], k)) for i in range(3)))
     im = g.resize((W, H)).convert("RGBA")
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
-    d.ellipse((-300, -200, 700, 700), fill=ROSE + (45,)); d.ellipse((600, 1300, 1500, 2200), fill=ROSE + (25,))
-    return Image.alpha_composite(im, ov.filter(ImageFilter.GaussianBlur(120)))
+    d.ellipse((-300, -200, 700, 700), fill=(90, 96, 110, 60)); d.ellipse((600, 1300, 1500, 2200), fill=ROSE + (18,))
+    im = Image.alpha_composite(im, ov.filter(ImageFilter.GaussianBlur(120)))
+    # risca de giz sutil, como tecido de terno
+    st = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ds = ImageDraw.Draw(st)
+    for x in range(18, W, 36): ds.line((x, 0, x, H), fill=(255, 255, 255, 9), width=2)
+    return Image.alpha_composite(im, st)
 BG = make_bg()
 
 def petal_poly(cx, cy, ang, h, w):
@@ -50,6 +55,7 @@ def petal_poly(cx, cy, ang, h, w):
     a = math.radians(ang); ca, sa = math.cos(a), math.sin(a)
     return [(cx + x * ca - y * sa, cy + x * sa + y * ca) for x, y in pts]
 def floating_petals(d, t):
+    return  # sem pétalas no visual masculino
     for i in range(9):
         ph = i * 1.37
         x = (120 + i * 117 + 60 * math.sin(t * 0.5 + ph)) % W
@@ -59,6 +65,7 @@ def floating_petals(d, t):
 
 # ---------------- logo oficial ----------------
 LOGO_SRC = Image.open(os.path.join(HERE, "..", "assets", "flor_de_lotus", "logo_alpha.png")).convert("RGBA")
+LOGO_SRC = Image.merge("RGBA", (*Image.new("RGB", LOGO_SRC.size, (214, 190, 146)).split(), LOGO_SRC.getchannel("A")))  # logo em dourado
 _LC = {}
 def logo(wd):
     if wd not in _LC:
@@ -83,7 +90,7 @@ HAIR = (58, 40, 34)
 SHIRT, SHIRT_D = (255, 255, 255), (200, 190, 196)
 JACKET, JACKET_D, LAPEL = (52, 54, 66), (30, 31, 40), (42, 44, 56)
 TROUSER, TROUSER_D = (48, 50, 62), (30, 31, 40)
-TIE, TIE_D = (150, 28, 72), (88, 14, 42)
+TIE, TIE_D = (118, 24, 36), (70, 12, 20)
 SHOE = (22, 18, 18)
 BELT, BUCKLE = (60, 40, 32), (205, 196, 186)
 
@@ -146,7 +153,7 @@ def draw_figure(ghost=False, open_=False):
     # bolsos + lenço rosé
     line(dj, [(370, 1160), (500, 1166)], JACKET_D, 4); line(dj, [(700, 1166), (830, 1160)], JACKET_D, 4)
     line(dj, [(700, 700), (810, 694)], JACKET_D, 4)
-    poly(dj, [(712, 699), (740, 660), (760, 690), (785, 655), (800, 696)], ROSE, ROSE_D, 2)
+    poly(dj, [(712, 699), (740, 660), (760, 690), (785, 655), (800, 696)], (238, 238, 240), (170, 170, 178), 2)
     # botões: de cima abotoado, de baixo aberto
     bx = -46 if open_ else 0
     ell(dj, (586 + bx, 1006, 614 + bx, 1034), (24, 24, 30), (90, 90, 100), 2)
@@ -351,9 +358,10 @@ def frame(t):
         put_logo(L, 940, W / 2, 780, ease(t / 0.5), ease((t - 0.1) / 1.3) * 1.15)
         a2 = ease((t - 0.9) / 0.6); dy = 40 * (1 - a2)
         spaced(d, 990 + dy, "GUIA DE ESTILO", font(SANSB, 30), ROSE + (int(255 * a2),), 8)
-        ctext(d, 1045 + dy, "Etiqueta\ndo terno", font(SERIF, 104), INK + (int(255 * a2),), 16)
+        spaced(d, 1050 + dy, "ETIQUETA", font(SANSB, 110), INK + (int(255 * a2),), 10)
+        spaced(d, 1180 + dy, "DO TERNO", font(SANSB, 110), INK + (int(255 * a2),), 10)
         a3 = ease((t - 1.4) / 0.6)
-        ctext(d, 1330, "Os detalhes que fazem\num terno impecável", font(SANS, 42), INK + (int(200 * a3),), 12)
+        ctext(d, 1390, "Os detalhes que fazem\num terno impecável", font(SANS, 42), INK + (int(200 * a3),), 12)
         im.alpha_composite(with_alpha(L, 1 - ease((t - INTRO + 0.35) / 0.35)))
         return im.convert("RGB")
     if t < DUR - OUTRO + 0.6:
@@ -377,7 +385,7 @@ def frame(t):
                 d.ellipse((W / 2 - r, 290 - r, W / 2 + r, 290 + r), fill=ROSE + (int(255 * fo),))
                 d.text((W / 2, 290), str(i + 1), font=font(SANSB, int(max(8, 50 * kb))), fill=BG2 + (int(255 * fo),), anchor="mm")
             at = ease((lt - 0.15) / 0.4) * fo; dy = 26 * (1 - ease((lt - 0.15) / 0.4))
-            ctext(d, 352 + dy, st["title"], font(SERIF, 62), ROSE + (int(255 * at),))
+            spaced(d, 362 + dy, st["title"].upper(), font(SANSB, 48), ROSE + (int(255 * at),), 3)
             at2 = ease((lt - 0.35) / 0.4) * fo
             ctext(d, 436 + dy, st["sub"], font(SANS, 38), INK + (int(235 * at2),), 10)
             for j in range(N):
