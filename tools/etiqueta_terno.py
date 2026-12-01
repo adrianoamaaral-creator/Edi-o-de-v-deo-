@@ -89,7 +89,7 @@ BELT, BUCKLE = (60, 40, 32), (205, 196, 186)
 
 def mirror(pts): return [(FW - x, y) for x, y in pts]
 
-def draw_figure(ghost=False):
+def draw_figure(ghost=False, open_=False):
     im = Image.new("RGBA", (FW * FS, FH * FS), (0, 0, 0, 0))
     jl = Image.new("RGBA", im.size, (0, 0, 0, 0))  # camada do paletó (pode ficar translúcida)
     d = ImageDraw.Draw(im); dj = ImageDraw.Draw(jl)
@@ -136,17 +136,21 @@ def draw_figure(ghost=False):
 
     # paletó: duas metades com o decote em V; abotoado no botão de cima, aberto embaixo
     left = [(532, 432), (600, 1010), (604, 1035), (566, 1380), (318, 1380), (300, 760), (302, 560), (345, 488), (470, 452)]
+    if open_:  # paletó aberto (sentado): as frentes se afastam
+        left = [(532, 432), (566, 1000), (556, 1100), (536, 1380), (318, 1380), (300, 760), (302, 560), (345, 488), (470, 452)]
     both(dj, left, JACKET, JACKET_D, 3)
     # lapelas
     lap = [(532, 432), (600, 1010), (560, 900), (452, 652), (412, 610), (440, 540), (488, 452)]
+    if open_: lap = [(532, 432), (566, 1000), (540, 900), (452, 652), (412, 610), (440, 540), (488, 452)]
     both(dj, lap, LAPEL, JACKET_D, 3)
     # bolsos + lenço rosé
     line(dj, [(370, 1160), (500, 1166)], JACKET_D, 4); line(dj, [(700, 1166), (830, 1160)], JACKET_D, 4)
     line(dj, [(700, 700), (810, 694)], JACKET_D, 4)
     poly(dj, [(712, 699), (740, 660), (760, 690), (785, 655), (800, 696)], ROSE, ROSE_D, 2)
     # botões: de cima abotoado, de baixo aberto
-    ell(dj, (586, 1006, 614, 1034), (24, 24, 30), (90, 90, 100), 2)
-    ell(dj, (570, 1126, 598, 1154), (24, 24, 30), (90, 90, 100), 2)
+    bx = -46 if open_ else 0
+    ell(dj, (586 + bx, 1006, 614 + bx, 1034), (24, 24, 30), (90, 90, 100), 2)
+    ell(dj, (570 + bx * 0.7, 1126, 598 + bx * 0.7, 1154), (24, 24, 30), (90, 90, 100), 2)
     if ghost:
         jl.putalpha(jl.getchannel("A").point(lambda v: int(v * 0.22)))
     im = Image.alpha_composite(im, jl)
@@ -168,6 +172,7 @@ def mips(im):
     return out
 FIG = mips(draw_figure(False))
 FIG_G = mips(draw_figure(True))
+FIG_O = mips(draw_figure(False, True))
 
 # ---------------- câmera / cartão ----------------
 VX0, VY0, VW, VH = 90, 580, 900, 1060  # área do cartão onde a ilustração aparece
@@ -195,6 +200,7 @@ STEPS = [
     dict(title="Comprimento certo", sub="A ponta da gravata toca\na fivela do cinto", cam=(600, 1010, 820), kind="length"),
     dict(title="Barra da calça", sub="Uma leve quebra, apenas\nencostando no sapato", cam=(600, 2700, 520), kind="hem"),
     dict(title="Botões do paletó", sub="Abotoe em pé — o último\nbotão fica sempre aberto", cam=(600, 1080, 560), kind="buttons"),
+    dict(title="Ao sentar e levantar", sub="Sentou? Abra o paletó.\nLevantou? Feche de novo.", cam=(600, 1000, 1250), kind="sit"),
 ]
 
 def dashed(d, a, b, col, w=6, dash=18, gap=12):
@@ -255,6 +261,13 @@ def annotate(d, kind, cam, p):
     elif kind == "hem":
         ring(d, V(520, 2740), 120, r1); ring(d, V(680, 2740), 120, r1)
         pill(d, V(600, 0)[0], V(0, 2540)[1], "leve quebra", a2)
+    elif kind == "sit":
+        lt = p * 1.6 + 1.0
+        a1 = ease((lt - 1.0) / 0.4) * (1 - ease((lt - 2.4) / 0.3))
+        a2 = ease((lt - 2.6) / 0.4)
+        y = V(0, 600)[1]
+        pill(d, W / 2, y, "Ao sentar: abra o paletó", a1)
+        pill(d, W / 2, y, "Ao levantar: feche o paletó", a2, col=(60, 140, 90))
     elif kind == "buttons":
         check(d, (V(640, 1020)[0] + 30, V(0, 1020)[1]), a2, True)
         check(d, (V(560, 1140)[0] - 30, V(0, 1140)[1]), ease((p - 0.55) / 0.35), True)
@@ -263,7 +276,7 @@ def annotate(d, kind, cam, p):
         pill(d, V(560, 0)[0] - 75, V(0, 1140)[1], "sempre aberto", ease((p - 0.55) / 0.35), "rm", (60, 140, 90))
 
 # ---------------- linha do tempo ----------------
-INTRO, OVER, SD, OUTRO = 2.8, 2.6, 3.8, 7.0
+INTRO, OVER, SD, OUTRO = 2.8, 2.6, 4.0, 7.0
 N = len(STEPS); T_STEPS = INTRO + OVER
 DUR = T_STEPS + N * SD + OUTRO
 if "--dur" in sys.argv: print(f"{DUR:.2f}"); sys.exit()
@@ -289,6 +302,7 @@ def camera_at(t):
     cam = tuple(lerp(prev[j], cur[j], k) for j in range(3))
     g = 0.0
     if STEPS[i]["kind"] == "length": g = ease_io((lt - 0.4) / 0.6) * (1 - ease_io((lt - SD + 0.5) / 0.5))
+    if STEPS[i]["kind"] == "sit": g = -(ease_io((lt - 1.0) / 0.5) * (1 - ease_io((lt - 2.5) / 0.5)))  # negativo = abrir paletó
     return cam, g
 
 def card_layer(t):
@@ -297,6 +311,7 @@ def card_layer(t):
     cd.rounded_rectangle((70, 560, W - 70, 1660), radius=60, fill=CARD + (255,), outline=ROSE + (255,), width=4)
     view = cam_view(cam, FIG)
     if g > 0: view = Image.blend(view, cam_view(cam, FIG_G), g)
+    if g < 0: view = Image.blend(view, cam_view(cam, FIG_O), -g)
     mask = Image.new("L", (VW, VH), 0); ImageDraw.Draw(mask).rounded_rectangle((0, 0, VW - 1, VH - 1), radius=44, fill=255)
     view.putalpha(ImageChops.multiply(view.getchannel("A"), mask))
     card.alpha_composite(view, (VX0, VY0))
@@ -335,7 +350,7 @@ def frame(t):
         ts = t - T_STEPS
         if ts < 0:
             a = ease((t - INTRO - 0.3) / 0.6)
-            ctext(d, 330, "Antes de sair,\nconfira estes 6 detalhes", font(SERIF, 58), INK + (int(255 * a),), 14)
+            ctext(d, 330, "Antes de sair,\nconfira estes 7 detalhes", font(SERIF, 58), INK + (int(255 * a),), 14)
         elif ts < N * SD:
             i = int(ts // SD); lt = ts - i * SD; st = STEPS[i]
             fo = 1 - ease((lt - SD + 0.3) / 0.3)
