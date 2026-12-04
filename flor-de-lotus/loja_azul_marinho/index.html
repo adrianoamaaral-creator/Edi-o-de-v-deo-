@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=540">
+<title>Flor de Lótus — arara on-line (fotos da loja)</title>
+<style>
+@font-face{font-family:"Corm";src:url(fonts/CormorantGaramond.ttf);font-weight:300 700}
+@font-face{font-family:"Corm";src:url(fonts/CormorantGaramond-Italic.ttf);font-style:italic;font-weight:300 700}
+@font-face{font-family:"In";src:url(fonts/Inter-Regular.otf);font-weight:400}
+@font-face{font-family:"In";src:url(fonts/Inter-SemiBold.otf);font-weight:600}
+@font-face{font-family:"In";src:url(fonts/Inter-Bold.otf);font-weight:700}
+:root{--rose:#c07c7c;--rose2:#e7a7a3;--ink:#2b2222;--wall1:#f6f3f0;--wall2:#e4ded8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px;height:960px;overflow:hidden;background:#111}
+#stage{position:relative;width:540px;height:960px;overflow:hidden;background:#f2ede8;font-family:In,sans-serif;color:var(--ink)}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.wall{position:absolute;inset:0;background:#f2ede8}
+.wall::after{display:none;content:"";position:absolute;left:0;right:0;bottom:0;height:34%;
+  background:linear-gradient(#0000,#d9d2cb55)}
+.brand{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
+.brand img{display:block;margin:0 auto}
+.brand small{display:block;font:500 15px/1.2 In;letter-spacing:.32em;color:#9b8b86;text-transform:uppercase;margin-top:6px}
+.rail{position:absolute;height:14px;border-radius:7px;
+  background:linear-gradient(#f2f2f2,#9c9c9c 45%,#6d6d6d 60%,#c9c9c9);
+  box-shadow:0 10px 14px -6px #0004}
+.rail .end{position:absolute;top:-16px;width:22px;height:46px;border-radius:5px;background:linear-gradient(90deg,#8d8d8d,#d6d6d6,#7a7a7a);box-shadow:0 8px 12px -6px #0005}
+.item{position:absolute;transform-origin:50% 0;transform-style:preserve-3d}
+.item svg{position:absolute;left:0;top:0;overflow:visible}
+.item .inner{position:absolute;left:0;top:0;transform-origin:0 0}
+.item .hg{filter:drop-shadow(3px 6px 4px rgba(60,40,30,.22))}
+.item .dress{position:absolute;filter:drop-shadow(16px 22px 18px rgba(70,45,35,.24))}
+.tag{position:absolute;width:58px;height:30px;background:#fffdf9;border-radius:3px;box-shadow:0 3px 6px #0002;
+  font:700 12px/30px In;text-align:center;color:#6d5552;letter-spacing:.02em}
+.tagline{position:absolute;left:0;right:0;text-align:center;font:italic 500 64px/1 Corm;color:#4a3a38}
+.tagline small{display:block;font:400 18px/1.4 In;font-style:normal;color:#8e7f7a;margin-top:10px;letter-spacing:.04em}
+.ticker{position:absolute;left:0;right:0;height:46px;background:var(--rose);overflow:hidden;white-space:nowrap;
+  font:700 15px/46px In;color:#fff;letter-spacing:.16em}
+#product{position:absolute;inset:0;opacity:0;background:var(--wall1)}
+#product .wall{position:absolute;inset:0}
+#pBack{position:absolute;top:186px;left:0;right:0;text-align:center;font:600 12px In;letter-spacing:.22em;color:#9a8a86}
+#pRail{position:absolute;left:120px;right:120px;top:232px}
+#pItem{position:absolute}
+#pInfo{position:absolute;left:0;right:0;top:790px;text-align:center}
+#pName{font:600 30px/1.05 Corm;letter-spacing:.05em;max-width:470px;margin:0 auto;text-transform:uppercase;color:#3a2c2b}
+#pSub{font:400 15px/1.4 In;color:#8a7975;margin-top:8px}
+#pSub b{color:#3a2c2b}
+#pSizes{display:flex;gap:8px;justify-content:center;margin-top:12px}
+#pSizes span{width:38px;height:38px;border-radius:50%;border:1px solid #cdbfba;font:600 13px/36px In;color:#6d5d59}
+#pSizes span.on{background:#3a2c2b;color:#fff;border-color:#3a2c2b}
+#pBtn{display:inline-block;margin-top:14px;padding:13px 30px;border-radius:999px;background:var(--rose);color:#fff;font:700 14px In;letter-spacing:.14em;box-shadow:0 8px 18px -8px #c07c7caa}
+#cap{position:absolute;left:50%;top:84px;transform:translateX(-50%);padding:13px 22px 14px;border-radius:16px;background:rgba(28,24,24,.93);
+  color:#fff;font:700 25px/1.18 In;text-align:center;white-space:nowrap;box-shadow:0 10px 26px -10px #0008}
+#cap.hero{background:rgba(255,253,250,.96);color:#3a2c2b;padding:14px 34px 16px;border-radius:20px;box-shadow:0 12px 30px -12px #0004}
+#cap.hero img{display:block;width:200px;margin:0 auto 6px}
+#cap.hero span{font:600 19px/1.2 In;letter-spacing:.02em}
+#hdr{position:absolute;left:0;right:0;top:0;height:64px;background:rgba(255,253,250,.97);box-shadow:0 1px 0 #e6dcd6,0 6px 18px -10px #0003;z-index:20}
+#hdr img{position:absolute;left:50%;top:10px;height:44px;transform:translateX(-50%)}
+#hdr .mn{position:absolute;left:22px;top:23px;width:24px;height:2px;background:#3a2c2b;box-shadow:0 7px 0 #3a2c2b,0 14px 0 #3a2c2b}
+#hdr .bg{position:absolute;right:22px;top:20px;width:22px;height:22px;border:2px solid #3a2c2b;border-radius:3px 3px 6px 6px}
+#hdr .bg::before{content:"";position:absolute;left:4px;top:-8px;width:10px;height:9px;border:2px solid #3a2c2b;border-bottom:0;border-radius:6px 6px 0 0}
+#cap em{font-style:normal;color:var(--rose2)}
+#finger{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;
+  background:radial-gradient(circle,#fffffff0 0 38%,#ffffff70 39% 60%,#fff0 61%);box-shadow:0 6px 18px #0003;opacity:0}
+#ring{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:3px solid #fff;opacity:0}
+#real{position:absolute;inset:0;opacity:0;background:#000}#real img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.badge{position:absolute;width:124px;height:124px;border-radius:50%;background:#1f2a4d;color:#fff;font:600 78px/124px Corm;text-align:center;box-shadow:0 14px 30px -12px #0006;opacity:0}
+#ask{position:absolute;left:22px;right:22px;bottom:40px;padding:22px 10px 24px;border-radius:22px;background:rgba(255,253,250,.96);box-shadow:0 14px 30px -12px #0005;text-align:center;opacity:0}
+#ask b{display:block;font:600 34px/1.1 Corm;color:#1f2a4d;letter-spacing:.02em}
+#ask span{display:block;font:600 17px/1.3 In;color:#7c6b67;margin-top:8px}
+#num{position:absolute;left:50%;top:92px;transform:translateX(-50%);width:64px;height:64px;border-radius:50%;background:#1f2a4d;color:#fff;font:600 40px/64px Corm;text-align:center;box-shadow:0 10px 22px -10px #0007;opacity:0}
+#iName{font-size:22px!important}
+#info{position:absolute;left:22px;right:22px;bottom:26px;height:112px;border-radius:22px;background:rgba(255,253,250,.94);box-shadow:0 14px 30px -12px #0005;text-align:center;opacity:0;padding-top:14px}
+#iName{font:600 27px/1.05 Corm;letter-spacing:.06em;text-transform:uppercase;color:#3a2c2b}
+#iSub{font:400 14px/1.4 In;color:#8a7975;margin-top:4px}
+#iDots{display:flex;gap:6px;justify-content:center;margin-top:10px}
+#iDots i{width:6px;height:6px;border-radius:3px;background:#d8cbc6;transition:none}
+#iDots i.on{width:18px;background:var(--rose)}
+#end{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 40%,#fbf8f6,#ece5df);text-align:center}
+#end img{width:330px;margin-top:330px}
+#end h2{font:italic 500 40px/1.15 Corm;color:#4a3a38;margin-top:26px}
+#end p{font:500 17px/1.7 In;color:#7c6b67;margin-top:22px}
+#end p b{color:var(--rose);font-weight:700}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="world"><div class="wall"></div></div>
+  <div id="product">
+    <div class="wall"></div>
+    <div id="pBack">← VOLTAR PRA ARARA</div>
+    <div class="rail" id="pRail"></div>
+    <div id="pItem"></div>
+    <div id="pInfo">
+      <div id="pName"></div>
+      <div id="pSub"></div>
+      <div id="pSizes"></div>
+      <div id="pBtn">QUERO ESSE · WHATSAPP</div>
+    </div>
+  </div>
+  <div id="end">
+    <img src="img/logo_full.png" alt="Flor de Lótus">
+    <h2>Encontre o vestido<br>dos seus sonhos</h2>
+    <p><b>@flordelotusvestidos</b><br>(61) 99255-1874<br>Rua Minas Gerais, 1188 – Centro<br>Cristalina – GO<br>Seg a sex · 13h30 às 17h30</p>
+  </div>
+  <div id="info"><div id="iName"></div><div id="iSub"></div><div id="iDots"></div></div>
+  <div id="ask"><b>Qual é o seu preferido? 💙</b><span>Comenta o número aqui embaixo 👇</span></div>
+  <div id="num"></div>
+  <div id="cap"></div>
+  <div id="hdr"><div class="mn"></div><img src="img/logo_full.png"><div class="bg"></div></div>
+  <div id="ring"></div>
+  <div id="finger"></div>
+</div>
+<script>
+const D=[], RAILY=330, DH=780;
+let META=null;
+const $=s=>document.querySelector(s);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ease=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const lerp=(a,b,t)=>a+(b-a)*t;
+function nameOf(ref){return 'Vestido '+ref.replace(/\s*\d+\w*$/,'')}
+
+const HY0=60;
+function armY(dx,W){const u=Math.min(1,Math.abs(dx)/(W/2));return HY0+0.19*W*(1-Math.pow(1-u,1.7))}
+function armT(dx,W){return 15-5*Math.min(1,Math.abs(dx)/(W/2))}
+let HID=0;
+function hangerSVG(W){
+  const id='h'+(HID++);const N=28;let top=[],bot=[];
+  for(let k=0;k<=N;k++){const dx=-W/2+W*k/N;top.push([dx,armY(dx,W)]);}
+  for(let k=N;k>=0;k--){const dx=-W/2+W*k/N;bot.push([dx,armY(dx,W)+armT(dx,W)]);}
+  const P=p=>p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' L');
+  const e=W/2, ye=armY(e,W), te=armT(e,W);
+  const d=`M${P(top)} Q${e+7},${ye+te/2} ${e},${ye+te} L${P(bot.slice(1))} Q${-e-7},${ye+te/2} ${-e},${ye} Z`;
+  const hl=top.slice(2,N-1).map(q=>[q[0],q[1]+2.2]);
+  const nx=W/2*0.8, ny=armY(nx,W);
+  const Hh=armY(e,W)+30;
+  return `<svg class="hg" width="${W+40}" height="${Hh+30}" viewBox="${-W/2-20} -24 ${W+40} ${Hh+30}" style="left:${-W/2-20}px;top:-24px">
+  <defs><linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3dcb9"/><stop offset=".45" stop-color="#dcb383"/><stop offset="1" stop-color="#b78653"/></linearGradient>
+  <linearGradient id="${id}m" x1="0" x2="1"><stop offset="0" stop-color="#7d7d7d"/><stop offset=".45" stop-color="#f4f4f4"/><stop offset="1" stop-color="#858585"/></linearGradient></defs>
+  <path d="M0,${HY0-6} L0,9 C0,-17 -21,-17 -21,-2" fill="none" stroke="#0003" stroke-width="5.5" stroke-linecap="round" transform="translate(1.5,2)"/>
+  <path d="M0,${HY0-6} L0,9 C0,-17 -21,-17 -21,-2" fill="none" stroke="url(#${id}m)" stroke-width="4.6" stroke-linecap="round"/>
+  <path d="${d}" fill="url(#${id}w)" stroke="#a5784a" stroke-width="1"/>
+  <path d="M${P(hl)}" fill="none" stroke="#fff3df" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M${-nx-4},${ny-0.5} l4,4.5 l4,-4.5 M${nx-4},${ny-0.5} l4,4.5 l4,-4.5" fill="none" stroke="#9c6f42" stroke-width="1.3"/>
+  <rect x="-6.5" y="${HY0-9}" width="13" height="11" rx="3" fill="url(#${id}m)" stroke="#777" stroke-width=".6"/>
+  </svg>`;
+}
+function clearStrap(x1,y1,x2,y2,col){
+  const mx=(x1+x2)/2, my=(y1+y2)/2;const d=`M${x1},${y1} Q${mx},${my} ${x2},${y2}`;
+  return `<path d="${d}" stroke="rgba(0,0,0,.35)" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="${d}" stroke="${col}" stroke-width="4.6" fill="none" stroke-linecap="round"/>
+  <path d="${d}" stroke="rgba(255,255,255,.22)" stroke-width="1.4" fill="none" stroke-linecap="round" transform="translate(-0.8,-0.4)"/>`;
+}
+function buildItem(m,scale){
+  const w=m.ar*DH, h=DH; const bx=m.bx*w;
+  const Lx=m.L[0]*w-bx, Rx=m.R[0]*w-bx, Ly=m.L[1]*h, Ry=m.R[1]*h;
+  let W, top, straps=[], ext=[];
+  if(m.mode==='strapless'){
+    W=clamp(m.bw*w*0.9,150,240);
+    top=armY(W/2,W)+armT(W/2,W)+34-Math.min(Ly,Ry);
+    const ax=W/2-14;
+    straps.push([-ax,armY(ax,W)+5,m.inL[0]*w-bx,top+m.inL[1]*h+16],[ax,armY(ax,W)+5,m.inR[0]*w-bx,top+m.inR[1]*h+16]);
+  }else{
+    W=clamp(Math.max(Math.abs(Lx),Math.abs(Rx))*2+30,150,250);
+    const lo=Math.min(Ly,Ry), ok=[[Lx,Ly],[Rx,Ry]].filter(p=>p[1]<=lo+0.02*h);
+    top=ok.reduce((s,p)=>s+armY(p[0],W)-4-p[1],0)/ok.length;
+    if(m.ext){top+=m.ext.drop;const sw=m.ext.sw;
+      m.ext.tips.forEach((tf,k)=>{const tx=tf*w-bx;
+        if(m.ext.halter){ext.push(`<path d="M${tx},${top+4} Q${tx*0.35},${HY0+18} ${(k?1:-1)*5},${HY0+4}" stroke="${m.col}" stroke-width="${sw}" fill="none" stroke-linecap="round"/>`)}
+        else{const ay=armY(tx,W);ext.push(`<path d="M${tx},${top+4} L${tx*1.02},${ay+1}" stroke="${m.col}" stroke-width="${sw}" fill="none" stroke-linecap="round"/>`)}});
+      if(m.ext.halter)ext.push(`<ellipse cx="0" cy="${HY0+5}" rx="9" ry="6.5" fill="${m.col}"/><path d="M-3,${HY0+9} q-5,12 -9,20 M3,${HY0+9} q5,12 8,21" stroke="${m.col}" stroke-width="5" fill="none" stroke-linecap="round"/>`);
+    }
+    [[Lx,Ly],[Rx,Ry]].forEach(p=>{if(p[1]>lo+0.02*h){const sg=Math.sign(p[0]);const ax=W/2-14;const q=sg<0?m.inL:m.inR;straps.push([sg*ax,armY(ax,W)+5,q[0]*w-bx,top+q[1]*h+16])}});
+  }
+  const el=document.createElement('div');el.className='item';
+  const inner=document.createElement('div');inner.className='inner';inner.style.transform=`scale(${scale})`;
+  inner.innerHTML=hangerSVG(W)+(ext.length?`<svg class="st" width="10" height="10" style="left:0;top:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))">${ext.join('')}</svg>`:'')+(straps.length?`<svg class="st" width="10" height="10" style="left:0;top:0">${straps.map(s=>clearStrap(...s,m.col)).join('')}</svg>`:'')+
+    `<img class="dress" src="img/${m.img}" style="width:${w}px;height:${h}px;left:${-bx}px;top:${top}px">`;
+  el.appendChild(inner);el._h=(top+h)*scale;el._w=w*scale;
+  return el;
+}
+async function init(){
+  META=await (await fetch('dresses.json')).json();
+  const world=$('#world');
+  let x=260;const xs=[];
+  META.forEach((m,i)=>{
+    const w=m.ar*DH;
+    if(i>0){const pw=D[i-1].w;x+=Math.max(235,(pw+w)/2*0.8)}
+    xs.push(x);D.push({m,w,x});
+  });
+  const WW=x+260, WH=1800;
+  world.style.width=WW+'px';world.style.height=WH+'px';
+  world.insertAdjacentHTML('beforeend',`<div class="rail" style="left:120px;width:${WW-240}px;top:${RAILY-7}px"><div class="end" style="left:-6px"></div><div class="end" style="right:-6px"></div></div>`);
+  D.forEach((d,i)=>{const el=buildItem(d.m,1);el.style.left=d.x+'px';el.style.top=RAILY+'px';world.appendChild(el);d.el=el;
+    world.insertAdjacentHTML('beforeend',`<div class="badge" style="left:${d.x-62}px;top:${RAILY+930}px">${i+1}</div>`)});
+  window.WW=WW;window.WH=WH;
+  await Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>i.onload=i.onerror=r)));
+  await document.fonts.ready;
+  window.READY=true;
+}
+let curP=-1;
+function showProduct(i){
+  if(curP===i)return;curP=i;const m=META[i];
+  const p=$('#pItem');p.innerHTML='';
+  const s=470/DH;const el=buildItem(m,s);p.appendChild(el);el.style.left='270px';el.style.top='239px';
+  $('#pName').textContent=m.name;
+  $('#pSub').innerHTML=`${m.desc}<br><b>Consulte tamanhos e valores</b>`;
+  $('#pSizes').innerHTML='';
+  window._pEl=el;
+}
+// ---------- timeline ----------
+const CAPS=[[0,2.9,'HERO']];
+const DUR=18.5, NS=4, SW0=4.4, SWD=1.6, ZOUT=11.0, ENDT=15.9;
+const swipeT=k=>SW0+k*SWD;
+function swipeIdx(t){let f=0;for(let k=0;k<NS;k++){f+=ease(clamp((t-swipeT(k)-0.12)/0.55))}return f}
+function cam(cx,cy,s){$('#world').style.transform=`translate(${270-cx*s}px,${480-cy*s}px) scale(${s})`}
+const xAt=f=>{const i=Math.floor(f),u=f-i;if(i>=D.length-1)return D[D.length-1].x;return lerp(D[i].x,D[i+1].x,u)};
+let lastDots=-1;
+function setTime(t){
+  const c=CAPS.find(c=>t>=c[0]&&t<c[1]);const cap=$('#cap');
+  if(c){cap.className='hero';cap.innerHTML='<img src="img/logo_full.png"><span>Qual é o seu preferido? 💙</span><small style="display:block;font:600 13px In;color:#8a7975;margin-top:6px;letter-spacing:.18em">COLEÇÃO AZUL MARINHO</small>';const lt=t-c[0],rt=c[1]-t;const a=clamp(Math.min(lt/.3,rt/.25));cap.style.opacity=a;cap.style.transform=`translateX(-50%) scale(${.92+.08*ease(clamp(lt/.3))})`}else cap.style.opacity=0;
+  $('#product').style.opacity=0;
+  const SC=0.72, CY=RAILY+270/SC;
+  const OX=(D[0].x+D[D.length-1].x)/2, OS=Math.min(0.5,500/(D[D.length-1].x-D[0].x+430)), OY=RAILY+180/OS;
+  let cx,cy,s;
+  if(t<2.9){cx=OX;cy=OY-20*t/2.9;s=OS*(1+0.03*t/2.9)}
+  else if(t<3.9){const u=ease((t-2.9)/1.0);cx=lerp(OX,D[0].x,u);cy=lerp(OY-20,CY,u);s=Math.exp(lerp(Math.log(OS*1.03),Math.log(SC),u))}
+  else if(t<ZOUT){cx=xAt(swipeIdx(t));cy=CY;s=SC}
+  else{const u=ease((t-ZOUT)/1.1);cx=lerp(D[D.length-1].x,OX,u);cy=lerp(CY,OY,u);s=Math.exp(lerp(Math.log(SC),Math.log(OS),u))}
+  cam(cx,cy,s);
+  const f=$('#finger'),r=$('#ring');let fo=0,fx=0,fy=0;
+  for(let k=0;k<NS;k++){const t0=swipeT(k);if(t>=t0-0.1&&t<t0+0.75){const u=clamp((t-t0)/.55);fx=lerp(410,130,ease(u));fy=600;fo=clamp((t-t0+0.1)/.12)*clamp((t0+0.75-t)/.15)}}
+  f.style.opacity=fo;f.style.left=fx+'px';f.style.top=fy+'px';r.style.opacity=0;
+  let kick=0;for(let k=0;k<NS;k++){const dt=t-swipeT(k)-0.2;if(dt>0)kick+=-5.5*Math.exp(-dt*2.4)*Math.sin(dt*7.5)}
+  const dt2=t-ZOUT-0.3;if(dt2>0)kick+=3.5*Math.exp(-dt2*2)*Math.sin(dt2*6.5);
+  const fi=swipeIdx(t);const sw=(t>=3.9&&t<ZOUT);
+  D.forEach((d,i)=>{
+    const near=sw?clamp(1-Math.abs(i-fi)):0;
+    const a=kick*(0.6+0.4*Math.sin(i*1.7))+0.6*Math.sin(t*1.3+i);
+    d.el.style.zIndex=near>0.5?50:(i%2?2:1);
+    d.el.style.transform=`rotate(${a}deg) translateY(${-near*6}px)`;
+    d.el.querySelector('.dress').style.filter=`drop-shadow(${16+near*6}px ${22+near*10}px ${18+near*6}px rgba(40,40,60,${.22+near*.08})) brightness(${1-0.25*(sw?(1-near):0)})`;
+  });
+  // badges at overview end
+  document.querySelectorAll('.badge').forEach((b,i)=>{const a=ease(clamp((t-ZOUT-0.9-i*0.15)/.3));b.style.opacity=a;b.style.transform=`scale(${0.6+0.4*a})`});
+  const ao=Math.min(ease(clamp((t-ZOUT-1.4)/.4)),1-ease(clamp((t-ENDT+0.2)/.3)));$('#ask').style.opacity=ao;$('#ask').style.transform=`translateY(${(1-ease(clamp((t-ZOUT-1.4)/.4)))*30}px)`;
+  // info + number during swipe
+  const io=sw?Math.min(ease((t-3.9)/.4),1-ease((t-ZOUT+0.2)/.2)):0;$('#info').style.opacity=io;$('#num').style.opacity=io;
+  if(io>0){const ci=Math.round(fi);if(ci!==lastDots){lastDots=ci;const m=META[ci];$('#num').textContent=ci+1;$('#iName').textContent=m.desc;$('#iSub').innerHTML='Vestido azul marinho · <b style="color:#3a2c2b">'+(ci+1)+'/'+META.length+'</b>';
+    $('#iDots').innerHTML=META.map((_,k)=>`<i class="${k===ci?'on':''}"></i>`).join('')}}
+  $('#end').style.opacity=ease((t-ENDT)/.7);
+}
+window.setTime=setTime;window.DUR=DUR;
+init().then(()=>{
+  if(!location.search.includes('render')){const t0=performance.now();const loop=()=>{setTime(((performance.now()-t0)/1000)%DUR);requestAnimationFrame(loop)};loop()}
+  else setTime(0);
+});
+</script>
+</body>
+</html>

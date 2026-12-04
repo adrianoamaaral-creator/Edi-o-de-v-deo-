@@ -1,0 +1,155 @@
+[
+{
+"img": "n01.png",
+"key": "q7",
+"name": "Vestido Azul Marinho",
+"desc": "Cetim ombro a ombro com fenda",
+"ar": 0.5909,
+"bx": 0.5154,
+"bw": 0.2831,
+"L": [
+0.3362,
+0.0
+],
+"R": [
+0.6723,
+0.0
+],
+"mode": "strapless",
+"col": "#121929",
+"inL": [
+0.439,
+0.0155
+],
+"inR": [
+0.5918,
+0.0127
+]
+},
+{
+"img": "n02.png",
+"key": "N-paete",
+"name": "Vestido Azul Marinho",
+"desc": "Paetê sereia",
+"ar": 0.2409,
+"bx": 0.5302,
+"bw": 0.6,
+"L": [
+0.2981,
+0.0
+],
+"R": [
+0.7358,
+0.0
+],
+"mode": "shoulders",
+"col": "#1f274d",
+"inL": [
+0.3682,
+0.0155
+],
+"inR": [
+0.6922,
+0.0073
+],
+"ext": {
+"tips": [
+0.3019,
+0.7358
+],
+"sw": 13,
+"drop": 34,
+"halter": 1
+}
+},
+{
+"img": "n03.png",
+"key": "N-ombro",
+"name": "Vestido Azul Marinho",
+"desc": "Ombro caído com manga",
+"ar": 0.3218,
+"bx": 0.4703,
+"bw": 0.9124,
+"L": [
+0.2105,
+0.0
+],
+"R": [
+0.7119,
+0.0
+],
+"mode": "shoulders",
+"col": "#152245",
+"inL": [
+0.224,
+0.0
+],
+"inR": [
+0.7166,
+0.0
+]
+},
+{
+"img": "n04.png",
+"key": "N-brilho",
+"name": "Vestido Azul Marinho",
+"desc": "Brilho com decote transpassado",
+"ar": 0.2745,
+"bx": 0.4156,
+"bw": 0.7649,
+"L": [
+0.2185,
+0.0
+],
+"R": [
+0.7897,
+0.0
+],
+"mode": "shoulders",
+"col": "#18264a",
+"inL": [
+0.2091,
+0.0
+],
+"inR": [
+0.6221,
+0.0364
+],
+"ext": {
+"tips": [
+0.2252,
+0.7848
+],
+"sw": 11,
+"drop": 20,
+"halter": 0
+}
+},
+{
+"img": "n05.png",
+"key": "N-camadas",
+"name": "Vestido Azul Marinho",
+"desc": "Manga longa em camadas",
+"ar": 0.2927,
+"bx": 0.5078,
+"bw": 0.9472,
+"L": [
+0.2065,
+0.0
+],
+"R": [
+0.8106,
+0.0
+],
+"mode": "shoulders",
+"col": "#182447",
+"inL": [
+0.2521,
+0.0
+],
+"inR": [
+0.7635,
+0.0
+]
+}
+]
