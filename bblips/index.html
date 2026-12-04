@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BBLips Estética</title>
+<meta name="description" content="BBLips Estética · Bruna Borges · Madrid, Badajoz, Mérida y Estepona. Hyaluron Pen sin agujas, Hidragloss y micropigmentación labial. Reserva tu cita.">
+<meta property="og:title" content="BBLips Estética · Bruna Borges">
+<meta property="og:description" content="Labios con volumen natural, sin agujas. Reserva tu cita.">
+<meta property="og:image" content="logo.png">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f7f0f5; --bg2:#d9bcd3; --card:#ffffff; --ink:#1f171d; --muted:#6f5f6b;
+  --lilac:#c9a3c1; --deep:#5e3a57; --line:#ead9e5; --wa:#1f9d55;
+  --shadow:0 6px 22px rgba(94,58,87,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Montserrat",system-ui,sans-serif;color:var(--ink);background:var(--bg);
+  background-image:radial-gradient(900px 420px at 50% -60px,var(--bg2),transparent 72%);
+  min-height:100vh;line-height:1.5}
+.wrap{max-width:460px;margin:0 auto;padding:36px 16px 48px}
+header{text-align:center;margin-bottom:26px}
+.logo{display:block;width:170px;height:auto;margin:0 auto 16px}
+.who{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px}
+.who img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:var(--shadow)}
+.who div{text-align:left}
+.who b{font-family:"Cormorant Garamond",serif;font-size:1.35rem;font-weight:600;color:var(--deep);display:block;line-height:1.1}
+.who span{font-size:.78rem;color:var(--muted)}
+.intro{color:var(--muted);font-size:.93rem;margin-top:16px}
+
+.btn{display:flex;align-items:center;gap:14px;width:100%;text-decoration:none;background:var(--card);
+  color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:15px 18px;margin-bottom:12px;
+  box-shadow:var(--shadow);font-weight:500;font-size:.97rem;transition:transform .15s,border-color .15s}
+.btn:hover{transform:translateY(-2px);border-color:var(--lilac)}
+.btn:active{transform:scale(.98)}
+.btn svg{width:24px;height:24px;flex:none;color:var(--deep)}
+.btn span{flex:1}
+.btn small{display:block;font-weight:400;color:var(--muted);font-size:.78rem}
+.btn .arrow{width:16px;height:16px;color:var(--muted)}
+.btn.main{background:var(--deep);color:#fff;border-color:transparent}
+.btn.main.wa{background:var(--wa)}
+.btn.main svg,.btn.main small,.btn.main .arrow{color:#fff}
+
+h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:1.65rem;color:var(--deep);text-align:center;margin:32px 0 4px}
+.sub{text-align:center;color:var(--muted);font-size:.85rem;margin-bottom:16px}
+.divider{display:flex;align-items:center;gap:12px;color:var(--lilac);margin:30px 0 0}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+
+.svc{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);
+  border-radius:18px;padding:16px 18px;margin-bottom:10px;box-shadow:var(--shadow);transition:border-color .15s}
+.svc:hover{border-color:var(--lilac)}
+.svc b{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;font-size:.98rem}
+.svc b i{font-style:normal;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--deep);
+  background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-weight:600;white-space:nowrap;flex:none}
+.svc p{color:var(--muted);font-size:.86rem;margin-top:4px}
+
+.ba{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:var(--shadow)}
+.ba .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ba figure{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1/1}
+.ba img{width:100%;height:100%;object-fit:cover;display:block}
+.ba figcaption{position:absolute;left:8px;bottom:8px;background:rgba(255,255,255,.92);color:var(--deep);
+  font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:4px 9px;border-radius:999px}
+.ba p{text-align:center;color:var(--muted);font-size:.8rem;margin-top:10px}
+
+.cta{background:var(--deep);color:#fff;border-radius:22px;padding:24px 18px;text-align:center;margin-top:26px}
+.cta h3{font-family:"Cormorant Garamond",serif;font-size:1.6rem;font-weight:600;margin-bottom:6px}
+.cta p{font-size:.9rem;opacity:.85;margin-bottom:16px}
+.cta .btn{margin:0;background:#fff;color:var(--deep)}
+.cta .btn svg,.cta .btn .arrow{color:var(--deep)}
+
+.video{position:relative;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);background:#000;
+  aspect-ratio:9/16;max-height:640px;margin:0 auto}
+.video video{width:100%;height:100%;object-fit:cover;display:block}
+.cta-photo{display:block;width:190px;height:250px;border-radius:18px;object-fit:cover;object-position:30% 45%;
+  margin:0 auto 14px;border:3px solid rgba(255,255,255,.85)}
+.appt{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:7px 14px;border-radius:999px;
+  background:var(--card);border:1px solid var(--line);color:var(--deep);font-size:.8rem;font-weight:600}
+.appt svg{width:15px;height:15px}
+.cities{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 16px;text-align:center;
+  box-shadow:var(--shadow);margin-top:2px}
+.cities h3{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--deep);font-weight:600;margin-bottom:12px}
+.cities .chips{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.cities .chips span{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:9px 8px;font-weight:500;font-size:.92rem}
+.cities p{color:var(--muted);font-size:.82rem;margin-top:12px}
+.pro{margin:0 0 14px;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+.pro img{display:block;width:100%;height:auto;aspect-ratio:1170/1424;object-fit:cover}
+.pro figcaption{padding:12px 16px;text-align:center;color:var(--muted);font-size:.84rem;font-style:italic}
+#music{position:fixed;z-index:20;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 13px;border:0;border-radius:999px;cursor:pointer;
+  background:var(--deep);color:#fff;font:600 .82rem "Montserrat",system-ui,sans-serif;box-shadow:0 8px 24px rgba(94,58,87,.35)}
+#music svg{width:18px;height:18px}
+#music .eq{display:none;align-items:flex-end;gap:2px;height:14px}
+#music .eq i{display:block;width:3px;background:#fff;border-radius:2px;height:5px}
+#music.on .note{display:none}
+#music.on .eq{display:flex}
+@media (prefers-reduced-motion:no-preference){#music.on .eq i{animation:eq 1s ease-in-out infinite}
+  #music.on .eq i:nth-child(2){animation-delay:-.35s}#music.on .eq i:nth-child(3){animation-delay:-.7s}}
+@keyframes eq{0%,100%{height:4px}50%{height:14px}}
+.wrap{padding-bottom:90px}
+footer{text-align:center;color:var(--muted);font-size:.78rem;margin-top:34px}
+footer .social{display:flex;justify-content:center;gap:12px;margin-bottom:8px}
+footer .social a{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--card);
+  border:1px solid var(--line);color:var(--deep)}
+footer .social svg{width:20px;height:20px}
+footer .ig{color:var(--deep);font-weight:500;margin-bottom:6px}
+</style>
+</head>
+<body>
+<audio id="bgm" src="musica.m4a" loop preload="auto"></audio>
+<button id="music" type="button" aria-pressed="false">
+  <svg class="note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+  <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span id="musicTxt">Toca para escuchar música</span>
+</button>
+<div class="wrap">
+
+  <header>
+    <img class="logo" src="logo.png" alt="BBLips Estética">
+    <div class="who">
+      <img src="bruna.jpg" alt="Bruna Borges">
+      <div><b>Bruna Borges</b><span>Estética avanzada · España</span></div>
+    </div>
+    <p class="intro">Labios con volumen, definición e hidratación de forma <strong>sutil y natural</strong>. Resultados que realzan tu belleza, sin agujas.</p>
+    <p class="appt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Atención exclusiva con cita previa</p>
+  </header>
+
+  <a class="btn main" id="reservar" data-msg="¡Hola Bruna! Vengo de Instagram y me gustaría reservar una cita." href="#" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+    <span>Reservar mi cita<small id="reservarSub">Te respondo personalmente</small></span>
+    <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+  </a>
+
+  <a class="btn" id="whats" data-msg="¡Hola Bruna! Tengo una duda sobre los tratamientos." href="#" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8zm0-21.6A11.8 11.8 0 0 0 1.9 17.9L.2 24l6.3-1.6A11.8 11.8 0 1 0 12 .2z"/></svg>
+    <span>WhatsApp<small>Dudas sobre los tratamientos</small></span>
+    <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+  </a>
+
+  <a class="btn" id="mapa" href="#" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+    <span>Cómo llegar · Mérida<small id="direccion">Ver ubicación en el mapa</small></span>
+    <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+  </a>
+
+  <a class="btn" id="igbtn" href="#" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+    <span>Instagram<small>Mira más resultados</small></span>
+    <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+  </a>
+
+  <div class="cities">
+    <h3><span aria-hidden="true">🇪🇸</span> Dónde atiendo</h3>
+    <div class="chips">
+      <span>Madrid</span><span>Badajoz</span><span>Mérida</span><span>Estepona</span>
+    </div>
+    <p>Consulta las próximas fechas en tu ciudad y reserva tu cita por WhatsApp.</p>
+  </div>
+
+  <div class="divider">✦</div>
+  <h2>Tratamientos</h2>
+  <p class="sub">Toca un tratamiento para pedir información</p>
+
+  <figure class="pro">
+    <img src="bruna_tratamiento.jpg" alt="Bruna Borges realizando un tratamiento de labios con Hyaluron Pen" loading="lazy">
+    <figcaption>Cada tratamiento lo realizo personalmente, con cuidado, higiene y atención a cada detalle.</figcaption>
+  </figure>
+
+  <a class="svc" data-msg="¡Hola Bruna! Me interesa el tratamiento con Hyaluron Pen." href="#">
+    <b>Hyaluron Pen <i>Sin agujas</i></b>
+    <p>Volumen y contorno de labios, y suavizado del surco nasogeniano, con un resultado sutil y natural.</p>
+  </a>
+  <a class="svc" data-msg="¡Hola Bruna! Me interesa el Hidragloss." href="#">
+    <b>Hidragloss <i>Hidratación</i></b>
+    <p>Hidratación profunda de los labios con efecto gloss: más suaves, luminosos y con un tono revitalizado.</p>
+  </a>
+  <a class="svc" data-msg="¡Hola Bruna! Me interesa la micropigmentación labial." href="#">
+    <b>Micropigmentación labial <i>Color</i></b>
+    <p>Color y definición para unos labios con aspecto saludable todos los días.</p>
+  </a>
+
+  <h2>Antes y después</h2>
+  <p class="sub">Resultados reales de clientas</p>
+  <div class="ba">
+    <div class="pair">
+      <figure><img src="antes.jpg" alt="Labios antes del tratamiento" loading="lazy"><figcaption>Antes</figcaption></figure>
+      <figure><img src="despues.jpg" alt="Labios después del tratamiento" loading="lazy"><figcaption>Después</figcaption></figure>
+    </div>
+    <p>Volumen de labios con Hyaluron Pen</p>
+  </div>
+
+  <h2>Conoce mi estudio en Mérida</h2>
+  <p class="sub">Abro las puertas para ti · Plaza de España, 3</p>
+  <div class="video">
+    <video id="vid" src="estudio.mp4" poster="estudio_poster.jpg" autoplay muted loop playsinline preload="metadata"></video>
+  </div>
+
+  <div class="cta">
+    <img class="cta-photo" src="bruna_estudio.jpg" alt="Bruna Borges en su estudio de Mérida" loading="lazy">
+    <h3>Reserva tu cita</h3>
+    <p>Te espero en Madrid, Badajoz, Mérida o Estepona. Atiendo con cita previa, para dedicarte todo el tiempo y la atención que mereces. Cuéntame qué te gustaría mejorar y te ayudo a elegir el tratamiento ideal para ti.</p>
+    <a class="btn" data-msg="¡Hola Bruna! Me gustaría reservar una cita." href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+      <span>¡Quiero mi cita!</span>
+      <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+
+  <footer>
+    <p class="ig" id="igtxt"></p>
+    <p id="horario"></p>
+    <p>Madrid · Badajoz · Mérida · Estepona</p>
+    <p>© <span id="ano"></span> BBLips Estética · Bruna Borges</p>
+  </footer>
+</div>
+
+<script>
+/* =====================================================================
+   DATOS — cambie aquí
+   ===================================================================== */
+const BB = {
+  instagram: "brunaborgesestetic",   // usuario de Instagram, sin @
+  whatsapp:  "",                     // solo números con código de país (permite mensaje automático por tratamiento)
+  whatsappLink: "https://wa.me/message/C6D3F7LPXEMHK1", // link corto de WhatsApp Business
+  mapa:      "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Plaza de España 3, Mérida, Badajoz, España"),
+  direccion: "Plaza de España, 3",
+  horario:   ""                      // ej.: "Lun a Vie 10h–19h" (opcional)
+};
+
+const $ = id => document.getElementById(id);
+const igURL = "https://instagram.com/" + BB.instagram;
+const dmURL = "https://ig.me/m/" + BB.instagram;
+const contact = msg => BB.whatsappLink ? BB.whatsappLink : BB.whatsapp
+  ? "https://wa.me/" + BB.whatsapp + "?text=" + encodeURIComponent(msg)
+  : dmURL;
+
+document.querySelectorAll("[data-msg]").forEach(a => {
+  a.href = contact(a.dataset.msg); a.target = "_blank"; a.rel = "noopener";
+});
+if (BB.whatsapp || BB.whatsappLink) { $("reservar").classList.add("wa"); $("reservarSub").textContent = "Por WhatsApp"; }
+else { $("whats").remove(); $("reservarSub").textContent = "Por mensaje directo de Instagram"; }
+if (BB.mapa) { $("mapa").href = BB.mapa; if (BB.direccion) $("direccion").textContent = BB.direccion; } else $("mapa").remove();
+$("igbtn").href = igURL;
+$("igtxt").textContent = "@" + BB.instagram;
+if (BB.horario) $("horario").textContent = BB.horario; else $("horario").remove();
+/* música de fondo: empieza en el primer toque (los móviles no permiten sonido antes) */
+const bgm = $("bgm"), mb = $("music");
+bgm.volume = 0.6;
+let userPaused = false;
+function setUI(){ const on = !bgm.paused; mb.classList.toggle("on", on); mb.setAttribute("aria-pressed", on);
+  $("musicTxt").textContent = on ? "Pausar música" : "Escuchar música"; }
+function start(){ if (userPaused) return; bgm.play().then(setUI).catch(()=>{}); }
+["pointerdown","touchend","click","keydown"].forEach(ev => document.addEventListener(ev, function first(e){
+  if (e.target.closest && e.target.closest("#music")) return;
+  start(); ["pointerdown","touchend","click","keydown"].forEach(x => document.removeEventListener(x, first, true));
+}, true));
+mb.addEventListener("click", () => {
+  if (bgm.paused) { userPaused = false; bgm.play().then(setUI).catch(()=>{}); }
+  else { userPaused = true; bgm.pause(); setUI(); }
+});
+bgm.addEventListener("pause", setUI); bgm.addEventListener("play", setUI);
+document.addEventListener("visibilitychange", () => { if (document.hidden && !bgm.paused) { bgm.pause(); bgm.dataset.resume = "1"; }
+  else if (!document.hidden && bgm.dataset.resume) { delete bgm.dataset.resume; if (!userPaused) bgm.play().catch(()=>{}); } });
+$("ano").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
