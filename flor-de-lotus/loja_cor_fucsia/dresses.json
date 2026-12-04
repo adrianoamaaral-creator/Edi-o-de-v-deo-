@@ -1,0 +1,146 @@
+[
+{
+"img": "n01.png",
+"key": "q1",
+"name": "Vestido Fúcsia",
+"desc": "Tule plissado com laço",
+"ar": 0.5182,
+"bx": 0.4211,
+"bw": 0.3579,
+"L": [
+0.3114,
+0.0
+],
+"R": [
+0.6035,
+0.0
+],
+"mode": "shoulders",
+"col": "#9e024a",
+"inL": [
+0.3244,
+0.0045
+],
+"inR": [
+0.5177,
+0.0273
+],
+"ext": {
+"tips": [
+0.314,
+0.6035
+],
+"sw": 7,
+"drop": 26,
+"halter": 0
+}
+},
+{
+"img": "n02.png",
+"key": "M-corset",
+"name": "Vestido Marsala",
+"desc": "Corset com paetê",
+"ar": 0.3118,
+"bx": 0.5875,
+"bw": 0.516,
+"L": [
+0.3848,
+0.0
+],
+"R": [
+0.7595,
+0.0
+],
+"mode": "strapless",
+"col": "#670d22",
+"inL": [
+0.4481,
+0.0055
+],
+"inR": [
+0.7268,
+0.0036
+]
+},
+{
+"img": "n03.png",
+"key": "M-laco",
+"name": "Vestido Marsala",
+"desc": "Ombro único com laço",
+"ar": 0.2636,
+"bx": 0.5121,
+"bw": 0.8862,
+"L": [
+0.3655,
+0.0
+],
+"R": [
+0.5483,
+0.0718
+],
+"mode": "shoulders",
+"col": "#811133",
+"inL": [
+0.2728,
+0.0045
+],
+"inR": [
+0.7513,
+0.0891
+]
+},
+{
+"img": "n04.png",
+"key": "M-manga",
+"name": "Vestido Marsala",
+"desc": "Manga única em paetê",
+"ar": 0.3291,
+"bx": 0.3826,
+"bw": 0.6713,
+"L": [
+0.2086,
+0.0
+],
+"R": [
+0.768,
+0.0
+],
+"mode": "shoulders",
+"col": "#7d0b2e",
+"inL": [
+0.2014,
+0.0
+],
+"inR": [
+0.5638,
+0.0736
+]
+},
+{
+"img": "n05.png",
+"key": "M-babados",
+"name": "Vestido Marsala",
+"desc": "Decote em V com babados",
+"ar": 0.26,
+"bx": 0.5559,
+"bw": 0.6294,
+"L": [
+0.25,
+0.0
+],
+"R": [
+0.8846,
+0.0
+],
+"mode": "shoulders",
+"col": "#7c0d2f",
+"inL": [
+0.386,
+0.0173
+],
+"inR": [
+0.7259,
+0.0418
+]
+}
+]
