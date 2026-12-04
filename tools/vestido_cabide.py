@@ -54,7 +54,7 @@ def dress_cut(ref):
   ys,xs=np.nonzero(m);y0,y1,x0,x1=ys.min(),ys.max(),xs.min(),xs.max()
   pad=4;y0=max(0,y0-pad);x0=max(0,x0-pad);y1=min(h,y1+pad+1);x1=min(w,x1+pad+1)
   crop=im[y0:y1,x0:x1];mc=m[y0:y1,x0:x1]
-  from upscale import up
+  from vestido_upscale import up
   U=np.asarray(up(Image.fromarray(crop))).astype(np.float32)
   L=cv2.resize(crop,(U.shape[1],U.shape[0]),interpolation=cv2.INTER_CUBIC).astype(np.float32)
   sg=6;U=U+(cv2.GaussianBlur(L,(0,0),sg)-cv2.GaussianBlur(U,(0,0),sg))
