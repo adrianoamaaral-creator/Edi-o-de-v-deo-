@@ -1,0 +1,218 @@
+[
+{
+"img": "n01.png",
+"key": "M-corset",
+"name": "Vestido Marsala",
+"desc": "Corset com paetê",
+"ar": 0.3118,
+"sl": 0.251,
+"sr": 0.898
+},
+{
+"img": "n02.png",
+"key": "E-capa",
+"name": "Vestido Verde Esmeralda",
+"desc": "Chiffon com manga capa",
+"ar": 0.34,
+"sl": 0.099,
+"sr": 0.877
+},
+{
+"img": "n03.png",
+"key": "q9",
+"name": "Vestido Azul Turquesa",
+"desc": "Brilho tomara que caia",
+"ar": 0.29,
+"sl": 0.078,
+"sr": 0.912
+},
+{
+"img": "n04.png",
+"key": "A-chiffon",
+"name": "Vestido Amarelo",
+"desc": "Chiffon com decote em V",
+"ar": 0.3336,
+"sl": 0.142,
+"sr": 0.932
+},
+{
+"img": "n05.png",
+"key": "P-cetim",
+"name": "Vestido Verde Pistache",
+"desc": "Cetim frente única",
+"ar": 0.3236,
+"sl": 0.222,
+"sr": 0.806
+},
+{
+"img": "n06.png",
+"key": "q7",
+"name": "Vestido Azul Marinho",
+"desc": "Cetim ombro a ombro com fenda",
+"ar": 0.5909,
+"sl": 0.232,
+"sr": 0.797
+},
+{
+"img": "n07.png",
+"key": "q1",
+"name": "Vestido Fúcsia",
+"desc": "Tule plissado com laço",
+"ar": 0.5182,
+"sl": 0.277,
+"sr": 0.637
+},
+{
+"img": "n08.png",
+"key": "VB",
+"name": "Vestido Verde Bandeira",
+"desc": "Brilho drapeado com fenda",
+"ar": 0.3164,
+"sl": 0.149,
+"sr": 0.782
+},
+{
+"img": "n09.png",
+"key": "N-paete",
+"name": "Vestido Azul Marinho",
+"desc": "Paetê sereia",
+"ar": 0.2409,
+"sl": 0.147,
+"sr": 0.879
+},
+{
+"img": "n10.png",
+"key": "q2",
+"name": "Vestido Verde Oliva",
+"desc": "Ombro único com laço",
+"ar": 0.4418,
+"sl": 0.284,
+"sr": 0.767
+},
+{
+"img": "n11.png",
+"key": "q4",
+"name": "Vestido Terracota",
+"desc": "Corset em cetim com capa",
+"ar": 0.3173,
+"sl": 0.003,
+"sr": 0.963
+},
+{
+"img": "n12.png",
+"key": "A-laco",
+"name": "Vestido Amarelo Claro",
+"desc": "Cetim com laço nos ombros",
+"ar": 0.4582,
+"sl": 0.119,
+"sr": 0.867
+},
+{
+"img": "n13.png",
+"key": "E-tule",
+"name": "Vestido Verde Esmeralda",
+"desc": "Tule com manga longa e fenda",
+"ar": 0.3355,
+"sl": 0.087,
+"sr": 0.892
+},
+{
+"img": "n14.png",
+"key": "q6",
+"name": "Vestido Pêssego",
+"desc": "Ombro único com manga e recorte",
+"ar": 0.4082,
+"sl": 0.269,
+"sr": 0.829
+},
+{
+"img": "n15.png",
+"key": "q3",
+"name": "Vestido Preto",
+"desc": "Tule com brilho em camadas",
+"ar": 0.4364,
+"sl": 0.271,
+"sr": 0.735
+},
+{
+"img": "n16.png",
+"key": "P-babados",
+"name": "Vestido Verde Pistache",
+"desc": "Tule com babados",
+"ar": 0.3055,
+"sl": 0.06,
+"sr": 0.887
+},
+{
+"img": "n17.png",
+"key": "M-laco",
+"name": "Vestido Marsala",
+"desc": "Ombro único com laço",
+"ar": 0.2636,
+"sl": 0.114,
+"sr": 0.503
+},
+{
+"img": "n18.png",
+"key": "q10",
+"name": "Vestido Verde Sálvia",
+"desc": "Cetim com corset drapeado",
+"ar": 0.28,
+"sl": 0.159,
+"sr": 0.994
+},
+{
+"img": "n19.png",
+"key": "q5",
+"name": "Vestido Grafite",
+"desc": "Cetim com decote transpassado",
+"ar": 0.3327,
+"sl": 0.019,
+"sr": 0.956
+},
+{
+"img": "n20.png",
+"key": "N-camadas",
+"name": "Vestido Azul Marinho",
+"desc": "Manga longa em camadas",
+"ar": 0.2927,
+"sl": 0.093,
+"sr": 0.938
+},
+{
+"img": "n21.png",
+"key": "VM",
+"name": "Vestido Verde Musgo",
+"desc": "Veludo bordado",
+"ar": 0.3291,
+"sl": 0.174,
+"sr": 0.798
+},
+{
+"img": "n22.png",
+"key": "q8",
+"name": "Vestido Preto",
+"desc": "Cetim com corset e fenda",
+"ar": 0.3336,
+"sl": 0.218,
+"sr": 0.744
+},
+{
+"img": "n23.png",
+"key": "M-manga",
+"name": "Vestido Marsala",
+"desc": "Manga única em paetê",
+"ar": 0.3291,
+"sl": 0.075,
+"sr": 0.818
+},
+{
+"img": "n24.png",
+"key": "E-corset",
+"name": "Vestido Verde Esmeralda",
+"desc": "Corset com tule e brilho",
+"ar": 0.3636,
+"sl": 0.18,
+"sr": 0.765
+}
+]

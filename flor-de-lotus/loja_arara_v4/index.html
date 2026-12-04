@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=540">
+<title>Flor de Lótus — arara on-line (fotos da loja)</title>
+<style>
+@font-face{font-family:"Corm";src:url(fonts/CormorantGaramond.ttf);font-weight:300 700}
+@font-face{font-family:"Corm";src:url(fonts/CormorantGaramond-Italic.ttf);font-style:italic;font-weight:300 700}
+@font-face{font-family:"In";src:url(fonts/Inter-Regular.otf);font-weight:400}
+@font-face{font-family:"In";src:url(fonts/Inter-SemiBold.otf);font-weight:600}
+@font-face{font-family:"In";src:url(fonts/Inter-Bold.otf);font-weight:700}
+:root{--rose:#c07c7c;--rose2:#e7a7a3;--ink:#2b2222;--wall1:#f6f3f0;--wall2:#e4ded8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px;height:960px;overflow:hidden;background:#111}
+#stage{position:relative;width:540px;height:960px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#2c2524,#121010);font-family:In,sans-serif;color:var(--ink)}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;border-radius:28px;overflow:hidden;box-shadow:0 40px 120px #000a}
+.wall{position:absolute;inset:0;background:
+  radial-gradient(ellipse 60% 55% at 50% 42%,#fbf9f7 0%,var(--wall1) 45%,var(--wall2) 100%)}
+.wall::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;
+  background:linear-gradient(#0000,#d9d2cb55)}
+.brand{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
+.brand img{display:block;margin:0 auto}
+.brand small{display:block;font:500 15px/1.2 In;letter-spacing:.32em;color:#9b8b86;text-transform:uppercase;margin-top:6px}
+.rail{position:absolute;height:14px;border-radius:7px;
+  background:linear-gradient(#f2f2f2,#9c9c9c 45%,#6d6d6d 60%,#c9c9c9);
+  box-shadow:0 10px 14px -6px #0004}
+.rail .end{position:absolute;top:-16px;width:22px;height:46px;border-radius:5px;background:linear-gradient(90deg,#8d8d8d,#d6d6d6,#7a7a7a);box-shadow:0 8px 12px -6px #0005}
+.item{position:absolute;transform-origin:50% 0;transform-style:preserve-3d}
+.item svg{position:absolute;left:0;top:0;overflow:visible}
+.item .dress{position:absolute;filter:drop-shadow(16px 22px 18px rgba(70,45,35,.24))}
+.tag{position:absolute;width:58px;height:30px;background:#fffdf9;border-radius:3px;box-shadow:0 3px 6px #0002;
+  font:700 12px/30px In;text-align:center;color:#6d5552;letter-spacing:.02em}
+.tagline{position:absolute;left:0;right:0;text-align:center;font:italic 500 64px/1 Corm;color:#4a3a38}
+.tagline small{display:block;font:400 18px/1.4 In;font-style:normal;color:#8e7f7a;margin-top:10px;letter-spacing:.04em}
+.ticker{position:absolute;left:0;right:0;height:46px;background:var(--rose);overflow:hidden;white-space:nowrap;
+  font:700 15px/46px In;color:#fff;letter-spacing:.16em}
+#product{position:absolute;inset:0;opacity:0;background:var(--wall1)}
+#product .wall{position:absolute;inset:0}
+#pBack{position:absolute;top:186px;left:0;right:0;text-align:center;font:600 12px In;letter-spacing:.22em;color:#9a8a86}
+#pRail{position:absolute;left:120px;right:120px;top:232px}
+#pItem{position:absolute}
+#pInfo{position:absolute;left:0;right:0;top:790px;text-align:center}
+#pName{font:600 30px/1.05 Corm;letter-spacing:.05em;max-width:470px;margin:0 auto;text-transform:uppercase;color:#3a2c2b}
+#pSub{font:400 15px/1.4 In;color:#8a7975;margin-top:8px}
+#pSub b{color:#3a2c2b}
+#pSizes{display:flex;gap:8px;justify-content:center;margin-top:12px}
+#pSizes span{width:38px;height:38px;border-radius:50%;border:1px solid #cdbfba;font:600 13px/36px In;color:#6d5d59}
+#pSizes span.on{background:#3a2c2b;color:#fff;border-color:#3a2c2b}
+#pBtn{display:inline-block;margin-top:14px;padding:13px 30px;border-radius:999px;background:var(--rose);color:#fff;font:700 14px In;letter-spacing:.14em;box-shadow:0 8px 18px -8px #c07c7caa}
+#cap{position:absolute;left:50%;top:92px;transform:translateX(-50%);padding:13px 22px 14px;border-radius:16px;background:rgba(28,24,24,.93);
+  color:#fff;font:700 25px/1.18 In;text-align:center;white-space:nowrap;box-shadow:0 10px 26px -10px #0008}
+#cap em{font-style:normal;color:var(--rose2)}
+#finger{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;
+  background:radial-gradient(circle,#fffffff0 0 38%,#ffffff70 39% 60%,#fff0 61%);box-shadow:0 6px 18px #0003;opacity:0}
+#ring{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:3px solid #fff;opacity:0}
+#real{position:absolute;inset:0;opacity:0;background:#000}#real img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+#end{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 40%,#fbf8f6,#ece5df);text-align:center}
+#end img{width:330px;margin-top:330px}
+#end h2{font:italic 500 40px/1.15 Corm;color:#4a3a38;margin-top:26px}
+#end p{font:500 17px/1.7 In;color:#7c6b67;margin-top:22px}
+#end p b{color:var(--rose);font-weight:700}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="world"><div class="wall"></div></div>
+  <div id="product">
+    <div class="wall"></div>
+    <div id="pBack">← VOLTAR PRA ARARA</div>
+    <div class="rail" id="pRail"></div>
+    <div id="pItem"></div>
+    <div id="pInfo">
+      <div id="pName"></div>
+      <div id="pSub"></div>
+      <div id="pSizes"></div>
+      <div id="pBtn">QUERO ESSE · WHATSAPP</div>
+    </div>
+  </div>
+  <div id="end">
+    <img src="img/logo_full.png" alt="Flor de Lótus">
+    <h2>Encontre o vestido<br>dos seus sonhos</h2>
+    <p><b>@flordelotusvestidos</b><br>(61) 99255-1874<br>Rua Minas Gerais, 1188 – Centro<br>Cristalina – GO</p>
+  </div>
+  <div id="cap"></div>
+  <div id="ring"></div>
+  <div id="finger"></div>
+</div>
+<script>
+const D=[], RAILY=330, DH=780;
+let META=null;
+const $=s=>document.querySelector(s);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ease=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const lerp=(a,b,t)=>a+(b-a)*t;
+function nameOf(ref){return 'Vestido '+ref.replace(/\s*\d+\w*$/,'')}
+
+function hangerSVG(W){
+  const h=W*0.27, y0=56;
+  return `<svg width="${W}" height="${y0+h+30}" viewBox="${-W/2} -14 ${W} ${y0+h+44}" style="left:${-W/2}px;top:-14px">
+  <defs><linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d6b0"/><stop offset=".55" stop-color="#d4aa76"/><stop offset="1" stop-color="#b98a57"/></linearGradient>
+  <linearGradient id="mt" x1="0" x2="1"><stop offset="0" stop-color="#8f8f8f"/><stop offset=".5" stop-color="#eeeeee"/><stop offset="1" stop-color="#8a8a8a"/></linearGradient></defs>
+  <path d="M0,${y0-6} L0,16 C0,-4 -18,-6 -19,8" fill="none" stroke="url(#mt)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M${-W/2+6},${y0+h-4} Q${-W*0.18},${y0+h*0.28} 0,${y0-4} Q${W*0.18},${y0+h*0.28} ${W/2-6},${y0+h-4}
+           L${W/2-2},${y0+h+10} Q${W*0.16},${y0+h*0.48} 0,${y0+13} Q${-W*0.16},${y0+h*0.48} ${-W/2+2},${y0+h+10} Z"
+        fill="url(#wd)" stroke="#a87b4c" stroke-width="1.2"/>
+  <ellipse cx="0" cy="${y0+3}" rx="7" ry="5" fill="#bfbfbf"/>
+  </svg>`;
+}
+function buildItem(m,scale){
+  const w=m.ar*DH*scale, h=DH*scale, W=clamp((m.sr-m.sl)*w*1.08,110,240)*Math.min(1,scale*1.1);
+  const shoulderY=56+W*0.27*0.62;
+  const cx=((m.sl+m.sr)/2)*w;
+  const el=document.createElement('div');el.className='item';
+  el.innerHTML=hangerSVG(W)+`<img class="dress" src="img/${m.img}" style="width:${w}px;height:${h}px;left:${-cx}px;top:${shoulderY}px">`
+;
+  el._h=shoulderY+h;el._w=w;
+  return el;
+}
+async function init(){
+  META=await (await fetch('dresses.json')).json();
+  const world=$('#world');
+  let x=330;const xs=[];
+  META.forEach((m,i)=>{
+    const w=m.ar*DH;
+    if(i>0){const pw=D[i-1].w;x+=Math.max(165,(pw+w)/2*0.64)}
+    xs.push(x);D.push({m,w,x});
+  });
+  const WW=x+330, WH=1800;
+  world.style.width=WW+'px';world.style.height=WH+'px';
+  world.insertAdjacentHTML('beforeend',`
+    <div class="brand" style="top:120px"><img src="img/logo_full.png" style="width:430px"><small>arara on-line · coleção festa</small></div>
+    <div class="rail" style="left:190px;width:${WW-380}px;top:${RAILY-7}px"><div class="end" style="left:-6px"></div><div class="end" style="right:-6px"></div></div>
+    <div class="tagline" style="top:1265px">Encontre o vestido dos seus sonhos.<small>Toque num vestido para ver de perto · Cristalina – GO</small></div>
+    <div class="ticker" style="top:1430px" id="tick"></div>`);
+  $('#tick').textContent=('ATENDIMENTO PELO WHATSAPP  •  CRISTALINA – GO  •  @FLORDELOTUSVESTIDOS  •  VESTIDOS DE FESTA  •  ').repeat(8);
+  D.forEach(d=>{const el=buildItem(d.m,1);el.style.left=d.x+'px';el.style.top=RAILY+'px';world.appendChild(el);d.el=el});
+  window.WW=WW;window.WH=WH;
+  await Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>i.onload=i.onerror=r)));
+  await document.fonts.ready;
+  window.READY=true;
+}
+let curP=-1;
+function showProduct(i){
+  if(curP===i)return;curP=i;const m=META[i];
+  const p=$('#pItem');p.innerHTML='';
+  const s=470/DH;const el=buildItem(m,s);p.appendChild(el);el.style.left='270px';el.style.top='236px';
+  $('#pName').textContent=m.name;
+  $('#pSub').innerHTML=`${m.desc}<br><b>Consulte tamanhos e valores</b>`;
+  $('#pSizes').innerHTML='';
+  window._pEl=el;
+}
+// ---------- timeline ----------
+const CAPS=[[0,3.4,'Loja de vestidos on-line em <em>2026</em>'],[3.4,7.3,'Montei a arara da <em>Flor de Lótus</em>'],
+  [7.3,12.0,'Passa o dedo: o vestido <em>vira</em>'],[12.0,13.9,'Toca e ele <em>abre</em>'],[13.9,17.6,'Mais um toque e ele <em>gira</em>']];
+const DUR=21.5;
+function cam(cx,cy,s){$('#world').style.transform=`translate(${270-cx*s}px,${480-cy*s}px) scale(${s})`}
+function setTime(t){
+  // captions
+  const c=CAPS.find(c=>t>=c[0]&&t<c[1]);const cap=$('#cap');
+  if(c){cap.innerHTML=c[2];const lt=t-c[0],rt=c[1]-t;const a=clamp(Math.min(lt/.25,rt/.2));cap.style.opacity=a;cap.style.transform=`translateX(-50%) scale(${.92+.08*ease(clamp(lt/.25))})`}else cap.style.opacity=0;
+  const LAV=10, AMA=6;
+  // product view: intro (amarelo) 0-3.6 ; lavanda 13.0-19.4
+  const prod=$('#product');let po=0;
+  if(t<3.9){showProduct(AMA);po=1-ease((t-3.2)/.7)}
+  else if(t>=12.6&&t<18.2){showProduct(LAV);po=Math.min(ease((t-12.6)/.6),1-ease((t-17.7)/.5))}
+  prod.style.opacity=po;
+  if(po>0){
+    let ang=0, sw=0;
+    if(t<3.9){ang=7*Math.sin(t*1.6);prod.style.transform=`scale(${1.06-0.02*t})`}
+    else{prod.style.transform=`scale(${1.12-0.12*ease((t-12.6)/.7)})`;
+      if(t>14.4){const k=t-14.4;ang=Math.sin(k*2.1)*40*Math.exp(-Math.max(0,k-2.6)*0.9)}else ang=5*Math.sin(t*1.7)}
+    const e=window._pEl;e.style.transform=`perspective(1300px) rotateY(${ang}deg)`;
+    e.querySelector('.dress').style.filter=`drop-shadow(${16-ang*.2}px 22px 18px rgba(70,45,35,.24)) brightness(${1-0.22*Math.abs(Math.sin(ang*Math.PI/180))})`;
+  }
+  // camera on rack
+  const fit=540/WW;
+  let K=[ // t, cx, cy, s
+    [3.2, D[2].x, 800, 0.30],[7.3, D[16].x, 800, 0.30],
+    [7.9, D[3].x-30, 800, 0.56],[11.6, D[9].x, 800, 0.56],
+    [12.9, D[LAV].x, 690, 0.95],
+    [18.3, D[LAV].x, 690, 0.95],[19.4, WW/2, 820, 0.3]];
+  // lavanda segment: at 11.6 camera at D[6]; lavanda is index 4 -> tap moment pans back slightly
+  let ci=K.findIndex(k=>k[0]>t);let cx,cy,s;
+  if(ci<=0){const k=K[ci<0?K.length-1:0];[cx,cy,s]=[k[1],k[2],k[3]]}
+  else{const a=K[ci-1],b=K[ci],u=ease((t-a[0])/(b[0]-a[0]));cx=lerp(a[1],b[1],u);cy=lerp(a[2],b[2],u);s=Math.exp(lerp(Math.log(a[3]),Math.log(b[3]),u))}
+  cam(cx,cy,s);
+  // finger
+  const f=$('#finger'),r=$('#ring');let fo=0,fx=0,fy=0;
+  const toScreen=(wx,wy)=>[270+(wx-cx)*s,480+(wy-cy)*s];
+  if(t>=7.6&&t<12.6){
+    const u=clamp((t-7.9)/3.6);const wx=lerp(D[3].x-60,D[9].x,u)+Math.sin(t*3)*20;const wy=760+Math.sin(t*2.3)*40;
+    [fx,fy]=toScreen(wx,wy);
+    if(t>11.6){const v=ease((t-11.6)/.7);const [tx,ty]=toScreen(D[LAV].x,700);fx=lerp(fx,tx,v);fy=lerp(fy,ty,v)}
+    fo=clamp((t-7.6)/.3)*clamp((12.6-t)/.25);
+  }
+  if(t>=14.0&&t<14.9){fx=300;fy=520;fo=clamp((t-14)/.2)*clamp((14.9-t)/.2)}
+  f.style.opacity=fo;f.style.left=fx+'px';f.style.top=fy+'px';
+  // tap rings
+  const taps=[[12.3],[14.4]];let ro=0,rs=1;
+  for(const [tt] of taps){if(t>=tt&&t<tt+.5){const k=(t-tt)/.5;ro=1-k;rs=1+k*1.6}}
+  r.style.opacity=ro;r.style.left=fx+'px';r.style.top=fy+'px';r.style.transform=`scale(${rs})`;
+  if(t>=12.3&&t<12.8)f.style.transform=`scale(${1-0.15*Math.sin((t-12.3)/.5*Math.PI)})`;else f.style.transform='';
+  // hover pop / turn on rack
+  D.forEach((d,i)=>{
+    let a=0;
+    if(t>=7.6&&t<12.6){const [sx]=toScreen(d.x,0);a=clamp(1-Math.abs(sx-fx)/90)}
+    if(i===LAV&&t>=11.9&&t<12.9)a=Math.max(a,1);
+    const sway=a*24*Math.sin((t-7.6)*5+i);
+    d.el.style.zIndex=a>0.05?50:i%2?2:1;
+    d.el.style.transform=`perspective(1600px) translateY(${-a*14}px) scale(${1+a*.07}) rotateY(${sway}deg)`;
+    d.el.querySelector('.dress').style.filter=`drop-shadow(${16+a*10}px ${22+a*16}px ${18+a*10}px rgba(70,45,35,${.24+a*.08})) brightness(${1-0.18*Math.abs(Math.sin(sway*Math.PI/180))})`;
+  });
+  // ticker
+  const tk=document.getElementById('tick');if(tk)tk.style.textIndent=(-t*60)+'px';
+  // end card
+  $('#end').style.opacity=ease((t-19.6)/.7);
+  // real photos montage 17.7-22.6
+  const R=[];const T0=17.7,SEG=0.7;
+  
+  R.forEach((im,k)=>{const a=T0+k*SEG;const o=clamp((t-a)/.18)*(k===R.length-1?1:clamp((a+SEG+.18-t)/.18));im.style.opacity=o;im.style.transform=`scale(${1.04+0.05*clamp((t-a)/(SEG+.4))})`});
+}
+window.setTime=setTime;window.DUR=DUR;
+init().then(()=>{
+  if(!location.search.includes('render')){const t0=performance.now();const loop=()=>{setTime(((performance.now()-t0)/1000)%DUR);requestAnimationFrame(loop)};loop()}
+  else setTime(0);
+});
+</script>
+</body>
+</html>
