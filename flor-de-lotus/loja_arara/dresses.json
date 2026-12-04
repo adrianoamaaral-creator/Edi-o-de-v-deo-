@@ -1,0 +1,102 @@
+[
+{
+"img": "d01.png",
+"ref": "Azul Royal 179",
+"cor": "Azul royal",
+"tam": "M",
+"valor": 350,
+"ar": 0.45454545454545453,
+"sl": 0.262,
+"sr": 0.836
+},
+{
+"img": "d02.png",
+"ref": "Fúcsia 142",
+"cor": "Fúcsia",
+"tam": "M",
+"valor": 350,
+"ar": 0.7972727272727272,
+"sl": 0.351,
+"sr": 0.645
+},
+{
+"img": "d03.png",
+"ref": "Dourado 203",
+"cor": "Dourado",
+"tam": "M",
+"valor": 300,
+"ar": 0.28363636363636363,
+"sl": 0.061,
+"sr": 0.821
+},
+{
+"img": "d04.png",
+"ref": "Verde Oliva 155",
+"cor": "Verde oliva",
+"tam": "G",
+"valor": 350,
+"ar": 0.5527272727272727,
+"sl": 0.355,
+"sr": 0.834
+},
+{
+"img": "d05.png",
+"ref": "Lavanda 218",
+"cor": "Lavanda",
+"tam": "G",
+"valor": 300,
+"ar": 0.6454545454545455,
+"sl": 0.393,
+"sr": 0.683
+},
+{
+"img": "d06.png",
+"ref": "Vermelho 080",
+"cor": "Vermelho",
+"tam": "M",
+"valor": 250,
+"ar": 0.42,
+"sl": 0.223,
+"sr": 0.807
+},
+{
+"img": "d07.png",
+"ref": "Preto 280",
+"cor": "Preto",
+"tam": "G",
+"valor": 250,
+"ar": 0.5209090909090909,
+"sl": 0.091,
+"sr": 0.909
+},
+{
+"img": "d08.png",
+"ref": "Terracota 196",
+"cor": "Terracota",
+"tam": "M",
+"valor": 350,
+"ar": 0.31545454545454543,
+"sl": 0.28,
+"sr": 0.807
+},
+{
+"img": "d09.png",
+"ref": "Amarelo Manteiga 178",
+"cor": "Amarelo manteiga",
+"tam": "G",
+"valor": 380,
+"ar": 0.6545454545454545,
+"sl": 0.236,
+"sr": 0.807
+},
+{
+"img": "d10.png",
+"ref": "Rose 173",
+"cor": "Rose",
+"tam": "GG",
+"valor": 350,
+"ar": 0.34363636363636363,
+"sl": 0.18,
+"sr": 0.915
+}
+]
