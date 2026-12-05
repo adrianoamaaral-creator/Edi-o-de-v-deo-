@@ -1,0 +1,164 @@
+[
+{
+"img": "n01.png",
+"key": "P-cetim",
+"name": "Vestido Verde Pistache",
+"desc": "Cetim frente única",
+"ar": 0.3236,
+"bx": 0.5309,
+"bw": 0.5955,
+"L": [
+0.3441,
+0.0
+],
+"R": [
+0.6896,
+0.0
+],
+"mode": "shoulders",
+"col": "#6d8916",
+"inL": [
+0.3701,
+0.0
+],
+"inR": [
+0.6917,
+0.0
+]
+},
+{
+"img": "n02.png",
+"key": "q2",
+"name": "Vestido Verde Oliva",
+"desc": "Ombro único com laço",
+"ar": 0.4418,
+"bx": 0.4918,
+"bw": 0.3457,
+"L": [
+0.3951,
+0.03
+],
+"R": [
+0.6409,
+0.0
+],
+"mode": "shoulders",
+"col": "#677355",
+"inL": [
+0.3984,
+0.03
+],
+"inR": [
+0.5851,
+0.0
+]
+},
+{
+"img": "n03.png",
+"key": "P-recortes",
+"name": "Vestido Verde Pistache",
+"desc": "Brilho com recortes na cintura",
+"ar": 0.2945,
+"bx": 0.5231,
+"bw": 0.5093,
+"L": [
+0.2654,
+0.0
+],
+"R": [
+0.7994,
+0.0
+],
+"mode": "shoulders",
+"col": "#738930",
+"inL": [
+0.3856,
+0.0309
+],
+"inR": [
+0.6606,
+0.0264
+]
+},
+{
+"img": "n04.png",
+"key": "q10",
+"name": "Vestido Verde Sálvia",
+"desc": "Cetim com corset drapeado",
+"ar": 0.28,
+"bx": 0.5714,
+"bw": 0.6429,
+"L": [
+0.4058,
+0.0009
+],
+"R": [
+0.7597,
+0.0
+],
+"mode": "strapless",
+"col": "#889c68",
+"inL": [
+0.3979,
+0.0027
+],
+"inR": [
+0.745,
+0.0
+]
+},
+{
+"img": "n05.png",
+"key": "P-babados",
+"name": "Vestido Verde Pistache",
+"desc": "Tule com babados",
+"ar": 0.3055,
+"bx": 0.4643,
+"bw": 0.5655,
+"L": [
+0.1905,
+0.0
+],
+"R": [
+0.7426,
+0.0
+],
+"mode": "shoulders",
+"col": "#698a17",
+"inL": [
+0.3116,
+0.0145
+],
+"inR": [
+0.617,
+0.0209
+]
+},
+{
+"img": "n06.png",
+"key": "P-bufante",
+"name": "Vestido Verde Pistache",
+"desc": "Ombro a ombro com manga bufante",
+"ar": 0.3518,
+"bx": 0.4793,
+"bw": 0.8811,
+"L": [
+0.1512,
+0.0
+],
+"R": [
+0.7222,
+0.0227
+],
+"mode": "strapless",
+"col": "#6c792a",
+"inL": [
+0.2414,
+0.0
+],
+"inR": [
+0.7172,
+0.0236
+]
+}
+]
