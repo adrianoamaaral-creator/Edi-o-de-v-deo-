@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<!-- "Terno x Costume" — animação controlada por setT(t); renderizada quadro a quadro por render.js -->
+<style>
+  html,body{margin:0;padding:0;background:#F3EDE3;}
+  #stage{position:relative;width:1080px;height:1920px;overflow:hidden;
+    background:radial-gradient(ellipse 900px 1100px at 50% 52%,#F8F3EA 0%,#F1EADF 55%,#E9E0D2 100%);
+    font-family:'Inter Display','Inter',sans-serif;color:#1B2233;}
+  .abs{position:absolute;left:0;top:0;will-change:transform,opacity;}
+  .center{transform-origin:50% 50%;}
+  .kicker{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:28px;letter-spacing:8px;color:#8A7A66;
+    display:flex;align-items:center;gap:16px;white-space:nowrap}
+  .kicker::before{content:"";width:14px;height:14px;border-radius:50%;background:#B88A4A;}
+  .serif{font-family:'Liberation Serif',serif;font-style:italic;font-weight:400;}
+  .gold{color:#B07D3C}
+  .title{font-weight:800;font-size:150px;line-height:.95;letter-spacing:-4px;white-space:nowrap}
+  .chip{display:flex;align-items:center;gap:14px;background:#1F2B45;color:#F6F0E6;border-radius:60px;
+    padding:16px 34px 16px 18px;font-weight:700;font-size:44px;white-space:nowrap}
+  .chip .n{width:64px;height:64px;border-radius:50%;background:#B88A4A;color:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:40px;font-weight:800;overflow:hidden;position:relative}
+  .lab{display:flex;align-items:center;gap:14px;font-weight:700;font-size:46px;white-space:nowrap;color:#1B2233}
+  .lab .n{width:58px;height:58px;border-radius:50%;border:3px solid #B88A4A;color:#B07D3C;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800}
+  .lab .line{height:3px;background:#B88A4A;border-radius:2px}
+  .cap{width:940px;text-align:center;font-size:52px;font-weight:600;line-height:1.2;color:#1B2233}
+  .cap b{font-weight:800}
+  .card{background:#FFFDF9;border:2px solid #E3D8C8;border-radius:40px;box-shadow:0 20px 50px rgba(80,60,30,.12);}
+</style></head>
+<body><div id="stage">
+  <!-- textura sutil de pontos -->
+  <svg class="abs" width="1080" height="1920" style="opacity:.35"><defs><pattern id="dots" width="36" height="36" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#CDBEA8"/></pattern></defs><rect width="1080" height="1920" fill="url(#dots)"/></svg>
+
+  <div id="figs"></div>
+
+  <!-- HOOK -->
+  <div id="hk" class="abs kicker">MODA MASCULINA</div>
+  <div id="h1" class="abs title" style="font-size:168px">Terno</div>
+  <div id="h2" class="abs title serif gold" style="font-size:150px;letter-spacing:-1px;font-weight:400">ou costume?</div>
+  <div id="h3" class="abs" style="font-size:56px;font-weight:600;color:#4A4F5E;white-space:nowrap">Não é a mesma coisa.</div>
+  <div id="hq" class="abs" style="font-size:520px;font-weight:800;color:#B88A4A;opacity:.12;line-height:1">?</div>
+
+  <!-- TÍTULOS DE CENA -->
+  <div id="k2" class="abs kicker">PEÇA POR PEÇA</div>
+  <div id="t2" class="abs title">Costume</div>
+  <div id="t3" class="abs title">Terno</div>
+  <div id="chip" class="abs chip"><span class="n"><span id="cn2" style="position:absolute">2</span><span id="cn3" style="position:absolute">3</span></span><span>peças</span></div>
+
+  <!-- RÓTULOS DAS PEÇAS -->
+  <div id="l1" class="abs lab"><span class="n">1</span>Paletó</div>
+  <div id="l2" class="abs lab"><span class="n">2</span>Calça</div>
+  <div id="l3" class="abs lab" style="flex-direction:column;gap:8px"><span class="n">3</span>Colete</div>
+
+  <!-- LEGENDAS -->
+  <div id="c2" class="abs cap">Paletó + calça,<br><b>do mesmo tecido.</b></div>
+  <div id="c3" class="abs cap">“Terno” vem do latim <span class="serif gold" style="font-size:60px">ternus</span>:<br><b>um conjunto de três.</b></div>
+
+  <!-- COMPARAÇÃO -->
+  <div id="k4" class="abs kicker">RESUMINDO</div>
+  <div id="t4" class="abs title" style="font-size:112px;letter-spacing:-3px">A diferença?</div>
+  <div id="t4b" class="abs title serif gold" style="font-size:120px;letter-spacing:0;font-weight:400">O colete.</div>
+  <div id="ca" class="abs" style="text-align:center;width:420px"><div style="font-weight:800;font-size:56px;letter-spacing:4px">COSTUME</div><div style="font-size:40px;font-weight:600;color:#6A6258;margin-top:6px">2 peças</div></div>
+  <div id="cb" class="abs" style="text-align:center;width:420px"><div style="font-weight:800;font-size:56px;letter-spacing:4px">TERNO</div><div style="font-size:40px;font-weight:600;color:#6A6258;margin-top:6px">3 peças</div></div>
+  <div id="ring" class="abs" style="width:300px;height:340px"><svg width="300" height="340" viewBox="-150 -170 300 340" style="overflow:visible">
+    <circle id="ringc" r="118" fill="none" stroke="#B88A4A" stroke-width="7" stroke-dasharray="800" stroke-dashoffset="800" stroke-linecap="round" transform="rotate(-90) scale(1.12,1)"/>
+  </svg></div>
+
+  <!-- ENCERRAMENTO -->
+  <div id="end" class="abs card" style="width:900px;padding:70px 0 64px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:34px">
+      <div class="kicker" style="font-size:26px">FICA A DICA</div>
+      <div style="display:flex;gap:30px">
+        <div id="e1" style="text-align:center;width:360px;padding:30px 0;border-radius:30px;background:#F3EDE3">
+          <div style="font-size:120px;font-weight:800;line-height:1;color:#1F2B45">2</div>
+          <div style="font-size:44px;font-weight:800;letter-spacing:3px;margin-top:8px">COSTUME</div>
+          <div style="font-size:32px;color:#6A6258;font-weight:600;margin-top:6px">paletó + calça</div></div>
+        <div id="e2" style="text-align:center;width:360px;padding:30px 0;border-radius:30px;background:#1F2B45;color:#F6F0E6">
+          <div style="font-size:120px;font-weight:800;line-height:1;color:#D9AE6C">3</div>
+          <div style="font-size:44px;font-weight:800;letter-spacing:3px;margin-top:8px">TERNO</div>
+          <div style="font-size:32px;color:#C9C3B8;font-weight:600;margin-top:6px">+ colete</div></div>
+      </div>
+      <div id="e3" style="width:760px;text-align:center;font-size:42px;line-height:1.3;font-weight:500;color:#3C4152">No dia a dia, muita gente chama tudo de terno. <b style="color:#1B2233">Agora você sabe a diferença.</b></div>
+    </div>
+  </div>
+  <div id="e4" class="abs" style="font-size:38px;font-weight:700;color:#8A7A66;letter-spacing:2px;white-space:nowrap">Salve e mande pra quem vai casar ✦</div>
+</div>
+
+<script>
+const NAVY='#24324F', NAVY_D='#17213A', NAVY_L='#2F4066', SHIRT='#FBFAF6', TIE='#8C2F39', GOLD='#B88A4A';
+// ---------- figura (origem 0,0 = gola; tudo em unidades locais) ----------
+function figureSVG(p){
+  const tw = `<pattern id="${p}tw" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="9" stroke="#ffffff" stroke-opacity=".05" stroke-width="3"/></pattern>`;
+  const fab = (d,fill=NAVY)=>`<path d="${d}" fill="${fill}" stroke="${NAVY_D}" stroke-width="3" stroke-linejoin="round"/><path d="${d}" fill="url(#${p}tw)"/>`;
+  const btn = (x,y,r=7,c='#0F1628')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x-2}" cy="${y-2}" r="${r*.35}" fill="#fff" fill-opacity=".25"/>`;
+  return `<svg viewBox="-260 -120 520 980" width="520" height="980" style="overflow:visible">
+  <defs>${tw}<filter id="${p}sh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#3A2A10" flood-opacity=".18"/></filter></defs>
+  <g filter="url(#${p}sh)">
+  <!-- manequim -->
+  <g id="${p}base">
+    <ellipse cx="0" cy="905" rx="150" ry="16" fill="#3A2A10" opacity=".10"/>
+    <path d="M-26,-70 Q0,-84 26,-70 L30,-4 L-30,-4 Z" fill="#D8C2A2" stroke="#BFA27A" stroke-width="3"/>
+    <ellipse cx="0" cy="-72" rx="26" ry="8" fill="#C9AF8A"/>
+    <path d="M-44,-8 L44,-8 L62,22 L0,300 L-62,22 Z" fill="${SHIRT}" stroke="#D9D3C8" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M-42,-10 L-2,8 L-24,44 Z" fill="#fff" stroke="#D9D3C8" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M42,-10 L2,8 L24,44 Z" fill="#fff" stroke="#D9D3C8" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M-11,8 L11,8 L8,32 L-8,32 Z" fill="${TIE}"/>
+    <path d="M-8,32 L8,32 L17,232 L0,252 L-17,232 Z" fill="${TIE}"/>
+    <path d="M-6,60 L6,48 M-9,100 L9,82 M-11,140 L11,118 M-13,180 L13,156 M-15,220 L15,194" stroke="#fff" stroke-opacity=".18" stroke-width="5"/>
+  </g>
+  <!-- calça -->
+  <g id="${p}calca">
+    ${fab('M-120,328 L120,328 L131,862 L30,862 L0,440 L-30,862 L-131,862 Z')}
+    <path d="M-120,328 L120,328 L121,356 L-121,356 Z" fill="${NAVY_D}" opacity=".55"/>
+    <path d="M-78,370 L-80,858 M78,370 L80,858" stroke="${NAVY_D}" stroke-width="2.5" opacity=".7"/>
+    <path d="M0,356 L0,420" stroke="${NAVY_D}" stroke-width="3"/>
+  </g>
+  <!-- colete -->
+  <g id="${p}colete">
+    ${fab('M-40,4 L0,146 L40,4 L112,38 L119,330 L24,354 L0,338 L-24,354 L-119,330 L-112,38 Z')}
+    <path d="M-40,4 L0,146 L40,4" fill="none" stroke="${NAVY_D}" stroke-width="4"/>
+    ${btn(0,176,7)}${btn(0,218,7)}${btn(0,260,7)}${btn(0,302,7)}
+    <path d="M-92,262 L-48,258 M48,258 L92,262" stroke="${NAVY_D}" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g id="${p}gola"><path d="M-50,-14 L50,-14 L62,14 L-62,14 Z" fill="${NAVY_D}"/></g>
+  <!-- paletó: metade esquerda -->
+  <g id="${p}jl">
+    ${fab('M-150,40 L-108,76 L-128,372 L-182,364 L-176,126 Z')}
+    <path d="M-131,350 L-180,343" stroke="${NAVY_D}" stroke-width="3"/>
+    ${btn(-142,340,4.5)}${btn(-158,338,4.5)}
+    ${fab('M-46,-6 L-150,38 L-138,232 L-144,404 L-30,412 L2,382 L2,262 Z')}
+    ${fab('M-46,-6 L-74,28 L-84,64 L-72,73 L-106,86 L-4,252 Z',NAVY_L)}
+    <path d="M-118,122 L-72,116" stroke="${NAVY_D}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M-114,120 L-104,104 L-96,112 L-88,100 L-78,117 Z" fill="#fff"/>
+    <rect x="-130" y="300" width="68" height="16" rx="3" fill="${NAVY}" stroke="${NAVY_D}" stroke-width="3"/>
+  </g>
+  <!-- paletó: metade direita -->
+  <g id="${p}jr">
+    ${fab('M150,40 L108,76 L128,372 L182,364 L176,126 Z')}
+    <path d="M131,350 L180,343" stroke="${NAVY_D}" stroke-width="3"/>
+    ${btn(142,340,4.5)}${btn(158,338,4.5)}
+    ${fab('M46,-6 L150,38 L138,232 L144,404 L30,412 L-2,382 L-2,262 Z')}
+    ${fab('M46,-6 L74,28 L84,64 L72,73 L106,86 L4,252 Z',NAVY_L)}
+    <rect x="62" y="300" width="68" height="16" rx="3" fill="${NAVY}" stroke="${NAVY_D}" stroke-width="3"/>
+  </g>
+  <g id="${p}btns">${btn(0,282,9)}${btn(0,344,9)}</g>
+  </g></svg>`;
+}
+const figs=document.getElementById('figs');
+for(const p of ['A','B']){const d=document.createElement('div');d.id='fig'+p;d.className='abs';d.style.width='520px';d.style.height='980px';d.innerHTML=figureSVG(p);figs.appendChild(d);}
+const $=id=>document.getElementById(id);
+
+// ---------- utilidades de animação ----------
+const cl=x=>Math.min(1,Math.max(0,x));
+const k=(t,a,d)=>cl((t-a)/d);
+const eo=x=>1-Math.pow(1-cl(x),3);
+const eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const bk=x=>{x=cl(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const win=(t,a,b,fi=.45,fo=.45)=>Math.min(k(t,a,fi),1-k(t,b-fo,fo));
+const lerp=(a,b,x)=>a+(b-a)*x;
+// posiciona elemento pelo centro (cx,cy) com escala s e opacidade o
+const sizes={};
+function place(id,cx,cy,o=1,s=1,rot=0){const e=$(id);if(!sizes[id])sizes[id]=[e.offsetWidth,e.offsetHeight];const[w,h]=sizes[id];
+  e.style.opacity=o;e.style.display=o<=0.001?'none':'';e.style.transform=`translate(${cx-w/2}px,${cy-h/2}px) scale(${s}) rotate(${rot}deg)`;e.style.transformOrigin='50% 50%';}
+// figura: (cx,cy) = gola em coordenadas do palco
+function placeFig(p,cx,cy,o,s){const e=$('fig'+p);e.style.opacity=o;e.style.display=o<=0.001?'none':'';
+  e.style.transformOrigin='260px 120px';e.style.transform=`translate(${cx-260}px,${cy-120}px) scale(${s})`;}
+function part(id,o,dx=0,dy=0,s=1){const g=$(id);g.setAttribute('opacity',o);g.setAttribute('transform',`translate(${dx},${dy}) scale(${s})`);g.style.display=o<=0.001?'none':'';}
+
+const DUR=27.5;
+// eventos de som (t, tipo) para neon_audio.py
+const SFX=[[0.15,'whoosh'],[0.55,'pop'],[1.2,'pop2'],[3.55,'whoosh'],[5.0,'whoosh'],[5.35,'pop'],[6.6,'whoosh'],[6.95,'pop'],[8.1,'pop2'],
+  [10.75,'whoosh'],[11.5,'pop'],[13.0,'whoosh'],[13.6,'whoosh'],[14.75,'pop2'],[15.3,'pop'],[17.8,'whoosh'],[19.2,'pop'],[20.2,'pop2'],[23.2,'whoosh'],[23.9,'pop'],[24.3,'pop'],[25.4,'pop2']];
+
+function setT(t){
+  // ===== HOOK 0 – 3.6 =====
+  const hOut=k(t,3.2,.5);
+  place('hk',540,560,win(t,0.15,3.7)*(1),1);
+  place('h1',540-lerp(260,0,eo(k(t,.15,.6))),760-hOut*80,k(t,.15,.4)*(1-hOut),1);
+  place('h2',540+lerp(260,0,eo(k(t,.5,.6))),930-hOut*80,k(t,.5,.4)*(1-hOut),1);
+  place('h3',540,1110-hOut*60+lerp(30,0,eo(k(t,1.2,.5))),k(t,1.2,.4)*(1-hOut),1);
+  place('hq',540,1500,win(t,.3,3.7,.8,.5)*.85,lerp(.8,1,eo(k(t,.3,1.2))),Math.sin(t*1.6)*6);
+
+  // ===== CENA FIGURA (costume -> terno) 3.6 – 17.8 =====
+  const FX=540, FY=640, FS=1.12;
+  // na comparação (17.8+) a figura A vai para a direita
+  const toCmp=eio(k(t,17.8,.9));
+  const toEnd=k(t,23.0,.5);
+  const figO=k(t,3.7,.5)*(1-toEnd);
+  placeFig('A',lerp(FX,770,toCmp),lerp(FY,700,toCmp),figO,lerp(FS,.78,toCmp));
+  // manequim/camisa
+  part('Abase',lerp(.35,1,k(t,5.0,.4))*1);
+  // paletó entra (5.0)
+  const jin=eo(k(t,5.0,.7));
+  // abertura do paletó para o colete (13.0 abre, 14.5 fecha)
+  const cmpOpen=.42*eio(k(t,19.6,.6))*(1-k(t,23.0,.3));
+  const open=eio(k(t,13.0,.6))*(1-eio(k(t,14.4,.55)))+cmpOpen;
+  part('Ajl',k(t,5.0,.3),-open*150-(1-jin)*0,-(1-jin)*120);
+  part('Ajr',k(t,5.0,.3),open*150,-(1-jin)*120);
+  part('Abtns',k(t,5.4,.3)*(1-k(t,12.9,.15))+k(t,14.8,.2)*(t>14.8?1:0)*(1-k(t,19.5,.15)));
+  part('Bbtns',1-k(t,19.5,.15));
+  // calça entra (6.6)
+  const cin=eo(k(t,6.6,.7));
+  part('Agola',k(t,5.0,.3));
+  part('Acalca',k(t,6.6,.3),0,(1-cin)*140);
+  // colete: aparece ao lado (11.4), desliza para o centro (13.5–14.4)
+  const vPop=bk(k(t,11.4,.6)), vMove=eio(k(t,13.5,.9));
+  part('Acolete',k(t,11.4,.25),lerp(330/FS*1.0,0,vMove)*(1),lerp(-10,0,vMove),lerp(.78*vPop,1,vMove));
+
+  // título costume / terno
+  const s2=win(t,4.1,10.9), s3=win(t,10.8,17.9);
+  place('k2',540,175,win(t,3.9,17.9),1);
+  place('t2',540+(1-eo(k(t,4.1,.6)))*120-eo(k(t,10.5,.5))*-0,300,s2,1);
+  place('t3',540+(1-eo(k(t,10.8,.6)))*120,300,s3,1);
+  // chip 2 -> 3
+  const chipO=win(t,8.0,17.9);
+  place('chip',540,455,chipO,bk(k(t,8.0,.5)));
+  const sw=eio(k(t,14.75,.4));
+  $('cn2').style.transform=`translateY(${-sw*70}px)`;$('cn3').style.transform=`translateY(${(1-sw)*70}px)`;
+  // rótulos
+  const jw=FX-200*FS; // borda esquerda do paletó
+  place('l1',lerp(190,215,eo(k(t,5.3,.5))),FY+140,win(t,5.3,10.9),1);
+  place('l2',lerp(900,870,eo(k(t,6.9,.5))),FY+620,win(t,6.9,10.9),1);
+  place('l3',890,FY+400,win(t,11.6,13.6,.35,.35),bk(k(t,11.6,.5)));
+  // legendas
+  place('c2',540,1700+(1-eo(k(t,8.1,.5)))*40,win(t,8.1,10.9),1);
+  place('c3',540,1700+(1-eo(k(t,15.2,.5)))*40,win(t,15.2,17.9),1);
+
+  // ===== COMPARAÇÃO 17.8 – 23.2 =====
+  const cIn=eio(k(t,17.9,.9));
+  placeFig('B',lerp(-200,310,cIn),700,k(t,17.9,.4)*(1-toEnd),.78);
+  part('Bcolete',0);part('Bbase',1);part('Bjl',1,-cmpOpen*150);part('Bjr',1,cmpOpen*150);part('Bcalca',1);
+  place('k4',540,175,win(t,18.2,23.3),1);
+  place('t4',540,300,win(t,18.3,23.3),1);
+  place('t4b',540,430+(1-eo(k(t,20.1,.5)))*30,win(t,20.1,23.3),1);
+  place('ca',310,1470,win(t,18.9,23.3),1);
+  place('cb',770,1470,win(t,19.1,23.3),1);
+  // anel dourado no colete (região do V)
+  place('ring',770,700+0.78*190,win(t,20.1,23.2,.2,.4),1);
+  $('ringc').setAttribute('stroke-dashoffset',800*(1-eo(k(t,20.1,.8))));
+
+  // ===== ENCERRAMENTO 23.2 – 27.5 =====
+  const eIn=bk(k(t,23.4,.6));
+  place('end',540,880,k(t,23.4,.3)*(1-k(t,DUR-.5,.5)),lerp(.85,1,eIn));
+  $('e1').style.transform=`scale(${bk(k(t,23.9,.5))})`;$('e2').style.transform=`scale(${bk(k(t,24.3,.5))})`;
+  $('e3').style.opacity=k(t,24.9,.5);
+  place('e4',540,1560+(1-eo(k(t,25.4,.5)))*30,k(t,25.4,.4)*(1-k(t,DUR-.5,.5)),1);
+}
+window.DUR=DUR;window.SFX=SFX;setT(0);
+</script></body></html>
