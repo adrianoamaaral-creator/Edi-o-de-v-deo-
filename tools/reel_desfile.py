@@ -11,21 +11,17 @@ W, H, FPS = 1080, 1920, 30
 XF = 0.25  # duração das transições
 
 # (arquivo, início, duração) — melhores momentos de cada take
-CLIPS = [
-    ("t4936.mov", 0.7, 2.2),   # sai da cortina — terracota
+CLIPS = [  # cores intercaladas
+    ("t4936.mov", 0.7, 2.2),   # terracota — sai da cortina (abertura)
     ("t5710.mov", 2.9, 2.0),   # verde com laço
-    ("t5710.mov", 5.2, 1.7),   # verde, costas
-    ("t5706.mov", 8.4, 1.7),   # lilás, sorriso
-    ("t5706.mov", 15.3, 2.0),  # lilás, corpo inteiro
-    ("t5720.mov", 2.9, 2.0),   # pink, costas abertas
     ("t5724.mov", 1.3, 1.7),   # pink, fenda
-    ("t5724.mov", 7.5, 1.6),   # pink, amarração nas costas
+    ("t5706.mov", 15.3, 2.0),  # lilás, corpo inteiro
+    ("t4936.mov", 10.0, 2.3),  # marrom, cortina
     ("t5726.mov", 6.4, 1.9),   # fúcsia corset, giro
+    ("t5710.mov", 5.2, 1.7),   # verde, costas
     ("t5718.mov", 5.7, 2.0),   # rosé, giro
     ("t4936.mov", 5.8, 2.1),   # cobre acetinado
-    ("t4936.mov", 10.0, 2.3),  # marrom, cortina
-    ("t7561.mp4", 4.0, 2.0),   # pink no jardim
-    ("t7561.mp4", 9.9, 2.0),   # jardim, sorriso final
+    ("t5724.mov", 7.5, 1.6),   # pink, amarração nas costas
 ]
 OUTRO = 6.0
 
