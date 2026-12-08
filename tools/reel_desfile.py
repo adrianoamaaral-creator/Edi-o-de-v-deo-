@@ -60,7 +60,7 @@ def overlay_png():
     lg = logo(380); im.alpha_composite(lg, (W // 2 - lg.width // 2, 70))
     return im
 def intro_png():
-    """abertura chique: 'Qual seria o seu favorito?' em Cormorant itálico"""
+    """abertura chique: 'Qual é o seu favorito?' em Cormorant itálico"""
     fd = os.path.join(HERE, "..", "assets", "fonts")
     def cg(sz, w=500, it=False):
         f = ImageFont.truetype(os.path.join(fd, "CormorantGaramond-Italic[wght].ttf" if it else "CormorantGaramond[wght].ttf"), sz)
@@ -71,7 +71,7 @@ def intro_png():
         if a: d.line((0, y, W, y), fill=(22, 10, 16, a))
     ic = Image.open(os.path.join(HERE, "..", "assets", "flor_de_lotus", "icone_alpha.png")).convert("RGBA")
     ic = ic.resize((110, round(ic.height * 110 / ic.width)), Image.LANCZOS)
-    d.text((W / 2, 1320), "Qual seria", font=cg(118, 500, True), fill=(248, 236, 232, 255), anchor="ma")
+    d.text((W / 2, 1320), "Qual é", font=cg(118, 500, True), fill=(248, 236, 232, 255), anchor="ma")
     d.text((W / 2, 1445), "o seu favorito?", font=cg(118, 600, True), fill=(240, 184, 182, 255), anchor="ma")
     rose = (221, 141, 142, 230)
     d.line((W / 2 - 330, 1640, W / 2 - 200, 1640), fill=rose, width=2); d.line((W / 2 + 200, 1640, W / 2 + 330, 1640), fill=rose, width=2)
