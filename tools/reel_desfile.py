@@ -60,14 +60,24 @@ def overlay_png():
     lg = logo(380); im.alpha_composite(lg, (W // 2 - lg.width // 2, 70))
     return im
 def intro_png():
+    """abertura chique: 'Qual seria o seu favorito?' em Cormorant itálico"""
+    fd = os.path.join(HERE, "..", "assets", "fonts")
+    def cg(sz, w=500, it=False):
+        f = ImageFont.truetype(os.path.join(fd, "CormorantGaramond-Italic[wght].ttf" if it else "CormorantGaramond[wght].ttf"), sz)
+        f.set_variation_by_axes([w]); return f
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     for y in range(H):
-        a = int(150 * max(0, 1 - abs(y - 1500) / 420) ** 1.2)
-        if a: d.line((0, y, W, y), fill=(0, 0, 0, a))
-    lg = logo(820); im.alpha_composite(lg, (W // 2 - lg.width // 2, 1330))
-    f = font(SANSB, 38); t = "VESTIDOS DE FESTA"; sp = 9
+        a = int(185 * max(0, 1 - abs(y - 1480) / 520) ** 1.1)
+        if a: d.line((0, y, W, y), fill=(22, 10, 16, a))
+    ic = Image.open(os.path.join(HERE, "..", "assets", "flor_de_lotus", "icone_alpha.png")).convert("RGBA")
+    ic = ic.resize((110, round(ic.height * 110 / ic.width)), Image.LANCZOS)
+    d.text((W / 2, 1320), "Qual seria", font=cg(118, 500, True), fill=(248, 236, 232, 255), anchor="ma")
+    d.text((W / 2, 1445), "o seu favorito?", font=cg(118, 600, True), fill=(240, 184, 182, 255), anchor="ma")
+    rose = (221, 141, 142, 230)
+    d.line((W / 2 - 330, 1640, W / 2 - 200, 1640), fill=rose, width=2); d.line((W / 2 + 200, 1640, W / 2 + 330, 1640), fill=rose, width=2)
+    f = font(SANSSB, 28); t = "FLOR DE LÓTUS"; sp = 12
     tw = sum(d.textlength(c, font=f) + sp for c in t) - sp; x = W / 2 - tw / 2
-    for c in t: d.text((x, 1560), c, font=f, fill=INK + (255,)); x += d.textlength(c, font=f) + sp
+    for c in t: d.text((x, 1625), c, font=f, fill=rose); x += d.textlength(c, font=f) + sp
     return im
 overlay_png().save(os.path.join(TMP, "wm.png")); intro_png().save(os.path.join(TMP, "intro.png"))
 
@@ -168,8 +178,8 @@ for k in range(1, n):
 total = cur
 clips_end = total - OUTRO - XF
 ni = n
-fc.append(f"[{ni}:v]format=rgba[wm];[{ni + 1}:v]format=rgba,fade=t=out:st=2.0:d=0.5:alpha=1[it]")
-fc.append(f"{prev}[wm]overlay=0:0:enable='between(t,2.2,{clips_end:.2f})'[y1];[y1][it]overlay=0:0:enable='lt(t,2.6)',format=yuv420p[v]")
+fc.append(f"[{ni}:v]format=rgba[wm];[{ni + 1}:v]format=rgba,fade=t=in:st=0:d=0.5:alpha=1,fade=t=out:st=2.3:d=0.5:alpha=1[it]")
+fc.append(f"{prev}[wm]overlay=0:0:enable='between(t,2.6,{clips_end:.2f})'[y1];[y1][it]overlay=0:0:enable='lt(t,2.85)',format=yuv420p[v]")
 cmd = ["ffmpeg", "-v", "error", "-y", *inputs, "-loop", "1", "-i", os.path.join(TMP, "wm.png"), "-loop", "1", "-t", "3", "-i", os.path.join(TMP, "intro.png"),
        "-filter_complex", ";".join(fc), "-map", "[v]", "-t", f"{total - XF:.2f}", "-r", str(FPS),
        "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", OUT]
