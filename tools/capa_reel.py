@@ -1,79 +1,73 @@
-"""Capa do reel desfile (1080x1920). Tudo o que importa fica dentro do recorte 4:5 do feed (y 285–1635)
-e do recorte 3:4 da grade do perfil (y 240–1680).
-Uso: capa_reel.py FRAME_VERDE FRAME_COBRE FRAME_PINK SAIDA.png"""
+"""Capa tipográfica e chique para o reel (1080x1920).
+Tudo fica dentro do recorte 4:5 do feed (y 285–1635) e do recorte 3:4 da grade (y 240–1680).
+Uso: capa_reel.py SAIDA.jpg"""
 import sys, os, math
-from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__)); A = os.path.join(HERE, "..", "assets")
 W, H = 1080, 1920
-ROSE, ROSE_L, INK = (221, 141, 142), (240, 184, 182), (248, 236, 232)
+ROSE, ROSE_L, INK = (221, 141, 142), (240, 184, 182), (250, 240, 236)
 def corm(sz, w=500, it=False):
     f = ImageFont.truetype(os.path.join(A, "fonts", "CormorantGaramond-Italic[wght].ttf" if it else "CormorantGaramond[wght].ttf"), sz)
     f.set_variation_by_axes([w]); return f
-INTER = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
+INTER = "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
 
-# fundo: loja desfocada + vinho escuro
-bg = Image.open(os.path.join(A, "flor_de_lotus", "loja_araras.jpg")).convert("RGB")
-s = max(W / bg.width, H / bg.height); bg = bg.resize((int(bg.width * s) + 1, int(bg.height * s) + 1), Image.LANCZOS)
-bg = bg.crop(((bg.width - W) // 2, (bg.height - H) // 2, (bg.width - W) // 2 + W, (bg.height - H) // 2 + H)).filter(ImageFilter.GaussianBlur(14))
-im = bg.convert("RGBA")
-sh = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(sh)
-for y in range(H): d.line((0, y, W, y), fill=(26, 10, 18, int(205 + 35 * abs(y - H / 2) / (H / 2))))
-im.alpha_composite(sh)
-gl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); g = ImageDraw.Draw(gl)
-g.ellipse((140, 560, 940, 1560), fill=ROSE + (40,)); im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(140)))
-
-def petal(cx, cy, ang, h, w):
-    pts = [(w * math.sin(math.pi * i / 20) ** 0.75, -i / 20 * h) for i in range(21)]
-    pts += [(-w * math.sin(math.pi * i / 20) ** 0.75, -i / 20 * h) for i in range(20, -1, -1)]
-    a = math.radians(ang); ca, sa = math.cos(a), math.sin(a)
-    return [(cx + x * ca - y * sa, cy + x * sa + y * ca) for x, y in pts]
-pl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); pd = ImageDraw.Draw(pl)
-for (x, y, a, h) in [(90, 160, 30, 70), (980, 240, -40, 60), (60, 1760, 60, 64), (1010, 1700, -20, 72), (520, 90, 80, 48), (840, 1840, 15, 50)]:
-    pd.polygon(petal(x, y, a, h, h * 0.32), fill=ROSE + (110,))
-im.alpha_composite(pl.filter(ImageFilter.GaussianBlur(1)))
-
-# arcos com os vestidos
-AW, AH, GAP, Y0 = 312, 820, 22, 688
-X0 = (W - 3 * AW - 2 * GAP) // 2
-srcs = [(sys.argv[1], 519), (sys.argv[2], 345), (sys.argv[3], 454)]  # (frame, centro x da modelo)
-lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
-for k, (path, cx) in enumerate(srcs):
-    fr = Image.open(path).convert("RGB")
-    sc = AH / 1640  # corpo inteiro cabe no arco
-    sw, shh = AW / sc, AH / sc; top = 1920 - shh - 10
-    crop = fr.crop((int(cx - sw / 2), int(top), int(cx + sw / 2), int(top + shh))).resize((AW, AH), Image.LANCZOS)
-    m = Image.new("L", (AW, AH), 0); md = ImageDraw.Draw(m)
-    md.ellipse((0, 0, AW, AW), fill=255); md.rectangle((0, AW // 2, AW, AH), fill=255)
-    x = X0 + k * (AW + GAP)
-    # sombra suave
-    sd = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sd).rounded_rectangle((x + 6, Y0 + 20, x + AW + 6, Y0 + AH + 16), radius=AW // 2, fill=(0, 0, 0, 120))
-    im.alpha_composite(sd.filter(ImageFilter.GaussianBlur(18)))
-    piece = crop.convert("RGBA"); piece.putalpha(m)
-    im.alpha_composite(piece, (x, Y0))
-    # contorno rosé fino, um pouco afastado
-    o = 9
-    ld.arc((x - o, Y0 - o, x + AW + o, Y0 + AW + o), 180, 360, fill=ROSE + (235,), width=3)
-    ld.line((x - o, Y0 + AW // 2, x - o, Y0 + AH + o), fill=ROSE + (235,), width=3)
-    ld.line((x + AW + o, Y0 + AW // 2, x + AW + o, Y0 + AH + o), fill=ROSE + (235,), width=3)
-    ld.line((x - o, Y0 + AH + o, x + AW + o, Y0 + AH + o), fill=ROSE + (235,), width=3)
-    # número para votar
-    cxn, cyn, r = x + AW // 2, Y0 + AH + o, 38
-    ld.ellipse((cxn - r, cyn - r, cxn + r, cyn + r), fill=(32, 14, 22, 255), outline=ROSE + (255,), width=3)
-    ld.text((cxn, cyn + 2), str(k + 1), font=corm(54, 600, True), fill=ROSE_L + (255,), anchor="mm")
-im.alpha_composite(lay)
-
-# logo + título
+# fundo: vinho profundo com brilho de cetim
+im = Image.new("RGBA", (W, H))
 d = ImageDraw.Draw(im)
+for y in range(H):
+    k = abs(y - H * 0.47) / (H * 0.55)
+    c = tuple(int(a + (b - a) * min(1, k)) for a, b in zip((58, 20, 36), (12, 5, 9)))
+    d.line((0, y, W, y), fill=c + (255,))
+sat = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sd = ImageDraw.Draw(sat)
+sd.ellipse((-500, 300, 900, 900), fill=ROSE + (34,))
+sd.ellipse((300, 1100, 1600, 1700), fill=ROSE + (26,))
+sd.ellipse((200, 650, 900, 1250), fill=(255, 220, 220, 18))
+im.alpha_composite(sat.rotate(-18, resample=Image.BICUBIC).filter(ImageFilter.GaussianBlur(110)))
+# grão sutil (aspecto de papel/tecido)
+import random
+random.seed(7); gr = Image.new("L", (W // 2, H // 2))
+gr.putdata([random.randint(0, 255) for _ in range(gr.width * gr.height)])
+gr = gr.resize((W, H)).filter(ImageFilter.GaussianBlur(0.6))
+noise = Image.new("RGBA", (W, H), (255, 255, 255, 0)); noise.putalpha(gr.point(lambda v: int(v * 0.035)))
+im.alpha_composite(noise)
+
+# lótus grande e translúcida ao fundo
+icon = Image.open(os.path.join(A, "flor_de_lotus", "icone_alpha.png")).convert("RGBA")
+def ic(wd, alpha):
+    x = icon.resize((wd, round(icon.height * wd / icon.width)), Image.LANCZOS)
+    x.putalpha(x.getchannel("A").point(lambda v: int(v * alpha))); return x
+big = ic(900, 0.07); im.alpha_composite(big, (W // 2 - big.width // 2, 980 - big.height // 2))
+
+d = ImageDraw.Draw(im)
+# moldura dupla fina dentro da área segura
+for (x0, y0, x1, y1, a, wd) in ((96, 330, W - 96, 1590, 210, 2), (112, 346, W - 112, 1574, 110, 1)):
+    gap = 70 if wd == 2 else 86
+    c = ROSE + (a,)
+    d.line((x0, y0, W / 2 - gap, y0), fill=c, width=wd); d.line((W / 2 + gap, y0, x1, y0), fill=c, width=wd)
+    d.line((x1, y0, x1, y1), fill=c, width=wd); d.line((x0, y1, x1, y1), fill=c, width=wd); d.line((x0, y0, x0, y1), fill=c, width=wd)
+im.alpha_composite(ic(110, 1.0), (W // 2 - 55, 330 - 38))
+for (x, y) in ((96, 330), (W - 96, 330), (96, 1590), (W - 96, 1590)):  # losangos nos cantos
+    d.polygon([(x, y - 9), (x + 9, y), (x, y + 9), (x - 9, y)], fill=ROSE + (255,))
+
+def spaced(y, t, f, col, sp):
+    tw = sum(d.textlength(ch, font=f) + sp for ch in t) - sp; x = W / 2 - tw / 2
+    for ch in t: d.text((x, y), ch, font=f, fill=col); x += d.textlength(ch, font=f) + sp
+    return tw
+
+tw = spaced(470, "VESTIDOS DE FESTA", ImageFont.truetype(INTER, 28), ROSE + (255,), 12)
+# título
+d.text((W / 2, 610), "Qual é", font=corm(150, 500, True), fill=INK + (255,), anchor="ma")
+d.text((W / 2, 770), "o seu", font=corm(150, 500, True), fill=INK + (255,), anchor="ma")
+d.text((W / 2, 930), "favorito?", font=corm(176, 600, True), fill=ROSE_L + (255,), anchor="ma")
+# divisor com losango
+yd = 1190
+d.line((W / 2 - 190, yd, W / 2 - 22, yd), fill=ROSE + (220,), width=2)
+d.line((W / 2 + 22, yd, W / 2 + 190, yd), fill=ROSE + (220,), width=2)
+d.polygon([(W / 2, yd - 10), (W / 2 + 10, yd), (W / 2, yd + 10), (W / 2 - 10, yd)], fill=ROSE + (255,))
+d.text((W / 2, 1232), "escolha o seu e venha provar", font=corm(50, 500, True), fill=INK + (225,), anchor="ma")
+# logo
 lg = Image.open(os.path.join(A, "flor_de_lotus", "logo_alpha.png")).convert("RGBA")
-lg = lg.resize((440, round(lg.height * 440 / lg.width)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2, 60, 2))
-im.alpha_composite(lg, (W // 2 - lg.width // 2, 292))
-d.text((W / 2, 418), "Qual é", font=corm(112, 500, True), fill=INK + (255,), anchor="ma")
-d.text((W / 2, 526), "o seu favorito?", font=corm(112, 600, True), fill=ROSE_L + (255,), anchor="ma")
-# rodapé
-f = ImageFont.truetype(INTER, 26); t = "VESTIDOS DE FESTA"; sp = 11
-tw = sum(d.textlength(c, font=f) + sp for c in t) - sp; x = W / 2 - tw / 2
-for c in t: d.text((x, 1582), c, font=f, fill=ROSE + (255,)); x += d.textlength(c, font=f) + sp
-d.line((W / 2 - tw / 2 - 150, 1596, W / 2 - tw / 2 - 30, 1596), fill=ROSE + (220,), width=2)
-d.line((W / 2 + tw / 2 + 30, 1596, W / 2 + tw / 2 + 150, 1596), fill=ROSE + (220,), width=2)
-im.convert("RGB").save(sys.argv[4], quality=95)
+lg = lg.resize((560, round(lg.height * 560 / lg.width)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2, 60, 2))
+im.alpha_composite(lg, (W // 2 - lg.width // 2, 1400))
+im.convert("RGB").save(sys.argv[1], quality=95)
