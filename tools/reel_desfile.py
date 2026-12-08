@@ -25,7 +25,8 @@ CLIPS = [  # cores intercaladas
 ]
 OUTRO = 6.0
 
-ROSE, ROSE_D, INK, BG = (221, 141, 142), (178, 92, 98), (246, 230, 226), (8, 6, 7)
+ROSE, ROSE_D, INK, BG = (221, 141, 142), (178, 92, 98), (248, 236, 232), (8, 6, 7)
+ROSE_L = (240, 184, 182)
 SANS = "/usr/share/fonts/opentype/inter/Inter-Regular.otf"
 SANSB = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 SANSSB = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
@@ -71,43 +72,77 @@ def intro_png():
 overlay_png().save(os.path.join(TMP, "wm.png")); intro_png().save(os.path.join(TMP, "intro.png"))
 
 # 3) encerramento com contatos (quadros)
+# ---- encerramento no estilo da marca: loja ao fundo, moldura fina rosé, tipografia elegante ----
+FONTS = os.path.join(HERE, "..", "assets", "fonts")
+def corm(size, w=500, italic=False):
+    f = ImageFont.truetype(os.path.join(FONTS, "CormorantGaramond-Italic[wght].ttf" if italic else "CormorantGaramond[wght].ttf"), size)
+    try: f.set_variation_by_axes([w])
+    except Exception: pass
+    return f
+ICON = Image.open(os.path.join(HERE, "..", "assets", "flor_de_lotus", "icone_alpha.png")).convert("RGBA")
+_bg = Image.open(os.path.join(HERE, "..", "assets", "flor_de_lotus", "loja_araras.jpg")).convert("RGB")
+_sc = max(W * 1.1 / _bg.width, H * 1.1 / _bg.height)
+_bg = _bg.resize((int(_bg.width * _sc), int(_bg.height * _sc)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(7))
+_sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+for y in range(H):
+    k = abs(y - H * 0.5) / (H * 0.5)
+    ImageDraw.Draw(_sh).line((0, y, W, y), fill=(22, 10, 16, int(175 + 60 * k)))
+def petal(cx, cy, ang, h, w):
+    pts = [(w * math.sin(math.pi * i / 20) ** 0.75, -i / 20 * h) for i in range(21)]
+    pts += [(-w * math.sin(math.pi * i / 20) ** 0.75, -i / 20 * h) for i in range(20, -1, -1)]
+    a = math.radians(ang); ca, sa = math.cos(a), math.sin(a)
+    return [(cx + x * ca - y * sa, cy + x * sa + y * ca) for x, y in pts]
+def icon(wd, a=1.0):
+    ic = ICON.resize((wd, round(ICON.height * wd / ICON.width)), Image.LANCZOS)
+    if a < 1: ic.putalpha(ic.getchannel("A").point(lambda v: int(v * a)))
+    return ic
 def outro_frame(lt):
-    im = Image.new("RGBA", (W, H), BG + (255,))
-    gl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); g = ImageDraw.Draw(gl)
-    g.ellipse((-300, -200, 700, 700), fill=ROSE + (45,)); g.ellipse((600, 1300, 1500, 2200), fill=ROSE + (25,))
-    im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(120)))
-    d = ImageDraw.Draw(im)
-    lg = logo(int(800 + 40 * ease(lt / 3))); a = ease(lt / 0.6)
-    if a < 1: lg.putalpha(lg.getchannel("A").point(lambda v: int(v * a)))
-    im.alpha_composite(lg, (W // 2 - lg.width // 2, 470 - lg.height // 2))
-    a2 = ease((lt - 0.4) / 0.6); dy = 30 * (1 - a2)
-    d.multiline_text((W / 2, 640 + dy), "Venha provar\no seu favorito!", font=font(SERIF, 62), fill=INK + (int(255 * a2),), anchor="ma", align="center", spacing=14)
-    a = ease((lt - 0.8) / 0.6); d.line((W / 2 - 160 * a, 840, W / 2 + 160 * a, 840), fill=ROSE + (int(200 * a),), width=3)
-    rows = [("ig", 935, [("@flordelotusvestidos", font(SANSB, 46), ROSE)]),
-            ("pin", 1060, [("Rua Minas Gerais, nº 1188 – Centro", font(SANS, 38), INK), ("Cristalina – Goiás", font(SANS, 38), INK)]),
-            ("phone", 1215, [("(61) 99255-1874", font(SANSSB, 42), INK)]),
-            ("clock", 1335, [("Segunda a sexta-feira", font(SANS, 38), INK), ("das 13h30 às 17h30", font(SANS, 38), INK)])]
-    for k, (ic, y, lines) in enumerate(rows):
-        ak = ease((lt - 1.0 - k * 0.3) / 0.5)
-        if ak <= 0: continue
-        A = int(255 * ak); dx = 30 * (1 - ak); c = ROSE + (A,); cx, cy = 170 + dx, y + 26
-        if ic == "ig":
-            d.rounded_rectangle((cx - 24, cy - 24, cx + 24, cy + 24), radius=13, outline=c, width=5)
-            d.ellipse((cx - 11, cy - 11, cx + 11, cy + 11), outline=c, width=5); d.ellipse((cx + 11, cy - 17, cx + 17, cy - 11), fill=c)
-        elif ic == "pin":
-            d.polygon([(cx - 20, cy - 4), (cx + 20, cy - 4), (cx, cy + 30)], fill=c)
-            d.ellipse((cx - 21, cy - 34, cx + 21, cy + 8), fill=c); d.ellipse((cx - 8, cy - 21, cx + 8, cy - 5), fill=BG + (A,))
-        elif ic == "phone":
-            d.rounded_rectangle((cx - 17, cy - 28, cx + 17, cy + 28), radius=8, outline=c, width=5)
-            d.line((cx - 6, cy + 18, cx + 6, cy + 18), fill=c, width=4)
-        else:
-            d.ellipse((cx - 25, cy - 25, cx + 25, cy + 25), outline=c, width=5)
-            d.line((cx, cy, cx, cy - 15), fill=c, width=5); d.line((cx, cy, cx + 12, cy + 6), fill=c, width=5)
-        yy = y
-        for txt, f, col in lines: d.text((230 + dx, yy), txt, font=f, fill=col + (A,)); yy += f.size + 16
-    a3 = ease((lt - 2.4) / 0.6); pw, ph, y0 = 560, 96, 1560
-    d.rounded_rectangle((W / 2 - pw / 2, y0, W / 2 + pw / 2, y0 + ph), radius=48, fill=ROSE + (int(255 * a3),))
-    d.text((W / 2, y0 + ph / 2), "Salve e compartilhe", font=font(SANSSB, 40), fill=BG + (int(255 * a3),), anchor="mm")
+    z = 1 + 0.06 * min(1, lt / OUTRO)  # zoom lento no fundo
+    cw, ch = int(W * 1.1 / z), int(H * 1.1 / z)
+    cx, cy = _bg.width // 2, _bg.height // 2
+    im = _bg.crop((cx - cw // 2, cy - ch // 2, cx + cw // 2, cy + ch // 2)).resize((W, H), Image.BICUBIC).convert("RGBA")
+    im.alpha_composite(_sh)
+    L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    for i in range(8):  # pétalas rosé caindo devagar
+        x = (90 + i * 131 + 50 * math.sin(lt * 0.6 + i)) % W; y = (-100 + (lt * (60 + i * 9) + i * 260) % (H + 200))
+        d.polygon(petal(x, y, 25 * math.sin(lt * 0.9 + i) + i * 40, 46 + (i % 3) * 14, 15 + (i % 3) * 4), fill=ROSE + (70,))
+    # moldura dupla fina
+    fa = ease(lt / 0.8)
+    for r, al, wd in ((46, 220, 2), (60, 110, 1)):  # moldura dupla com abertura para a lótus no topo
+        c = ROSE + (int(al * fa),)
+        d.line((r, r, W / 2 - 70, r), fill=c, width=wd); d.line((W / 2 + 70, r, W - r, r), fill=c, width=wd)
+        d.line((W - r, r, W - r, H - r), fill=c, width=wd); d.line((W - r, H - r, r, H - r), fill=c, width=wd); d.line((r, H - r, r, r), fill=c, width=wd)
+    L.alpha_composite(icon(90, fa), (W // 2 - 45, 22))
+    # logo
+    lg = logo(860); a = ease((lt - 0.2) / 0.8)
+    m = Image.new("L", lg.size, 0); ImageDraw.Draw(m).rectangle((0, 0, int(lg.width * ease((lt - 0.2) / 1.2) * 1.15), lg.height), fill=255)
+    al = lg.getchannel("A").point(lambda v: int(v * a))
+    from PIL import ImageChops
+    lg.putalpha(ImageChops.multiply(al, m.filter(ImageFilter.GaussianBlur(16))))
+    L.alpha_composite(lg, (W // 2 - lg.width // 2, 520 - lg.height // 2))
+    def line(y, t, f, col, at, sp=0):
+        if at <= 0: return
+        dy = 24 * (1 - at); A = int(255 * at)
+        if sp:
+            tw = sum(d.textlength(c, font=f) + sp for c in t) - sp; x = W / 2 - tw / 2
+            for c in t: d.text((x, y + dy), c, font=f, fill=col + (A,)); x += d.textlength(c, font=f) + sp
+        else: d.text((W / 2, y + dy), t, font=f, fill=col + (A,), anchor="ma")
+    line(680, "Vestidos de festa", corm(70, 500, True), ROSE_L, ease((lt - 0.7) / 0.6))
+    # divisor com lótus
+    da = ease((lt - 1.0) / 0.6)
+    if da > 0:
+        d.line((W / 2 - 60 - 200 * da, 822, W / 2 - 60, 822), fill=ROSE + (int(200 * da),), width=2)
+        d.line((W / 2 + 60, 822, W / 2 + 60 + 200 * da, 822), fill=ROSE + (int(200 * da),), width=2)
+        L.alpha_composite(icon(80, da), (W // 2 - 40, 796))
+    line(880, "Venha provar o seu favorito", corm(60, 500), INK, ease((lt - 1.2) / 0.6))
+    rows = [(1130, "@flordelotusvestidos", corm(62, 600), ROSE_L),
+            (1240, "Rua Minas Gerais, 1188 · Centro", corm(48, 500), INK),
+            (1302, "Cristalina – Goiás", corm(48, 500), INK),
+            (1400, "(61) 99255-1874", corm(54, 600), INK),
+            (1500, "Segunda a sexta · 13h30 às 17h30", corm(46, 500, True), INK)]
+    for k, (y, t, f, col) in enumerate(rows): line(y, t, f, col, ease((lt - 1.7 - k * 0.25) / 0.6))
+    line(1700, "FLOR DE LÓTUS", font(SANSSB, 26), ROSE, ease((lt - 3.0) / 0.6), 12)
+    im.alpha_composite(L)
     return im.convert("RGB")
 
 if "--preview" in sys.argv:
