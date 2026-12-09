@@ -24,7 +24,6 @@ SEGS = [
     ("t4936.mov", 6.0, 2.4, 0.8, (0.50, 0.62, 1.50, 1.70), "O cetim", "um brilho que reflete a luz"),
     ("t5724.mov", 7.7, 2.4, 0.5, (0.47, 0.36, 1.90, 2.10), "A amarração", "delicadeza nas costas"),
     ("t5718.mov", 0.3, 2.4, 0.8, (0.50, 0.34, 1.80, 2.00), "Ombro a ombro", "um drapeado romântico"),
-    ("t5720.mov", 3.0, 2.4, 0.6, (0.46, 0.33, 2.00, 2.20), "As costas", "elegante de todos os ângulos"),
 ]
 
 def corm(sz, w=400, it=False):
