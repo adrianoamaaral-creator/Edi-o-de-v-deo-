@@ -1,4 +1,4 @@
-"""Reel 'Detalhes que fazem a diferença' — closes com zoom lento nos detalhes dos vestidos (takes em 4K),
+"""Reel 'Detalhes em alta' — closes com zoom lento nos detalhes dos vestidos (takes em 4K),
 legendas no estilo do perfil (manuscrita dourada + serifa fina) e encerramento padrão Flor de Lótus.
 Uso: reel_detalhes.py PASTA_TAKES SAIDA.mp4 --tmp DIR [--preview]"""
 import sys, os, subprocess
@@ -17,13 +17,13 @@ GOLD, WHITE, ROSE = (238, 214, 168), (252, 248, 244), (221, 141, 142)
 # (take, início, duração no vídeo, velocidade, (cx, cy, zoom inicial, zoom final), título, subtítulo)
 SEGS = [
     ("t5706.mov", 0.3, 2.8, 1.0, (0.50, 0.50, 1.00, 1.08), None, None),  # abertura
-    ("t5710.mov", 2.8, 2.4, 0.8, (0.50, 0.53, 1.55, 1.75), "O laço", "volume e cetim que marcam presença"),
+    ("t5710.mov", 2.8, 2.4, 0.8, (0.50, 0.53, 1.55, 1.75), "O laço", "volume que marca presença"),
     ("t5724.mov", 0.9, 2.4, 0.7, (0.55, 0.74, 1.70, 1.90), "A fenda", "movimento a cada passo"),
-    ("t5706.mov", 4.2, 2.4, 0.8, (0.50, 0.66, 1.40, 1.55), "O decote em V", "a leveza do chiffon"),
-    ("t5726.mov", 3.6, 2.4, 0.8, (0.50, 0.45, 2.10, 2.30), "A renda", "corset com transparência na medida"),
-    ("t4936.mov", 6.0, 2.4, 0.8, (0.50, 0.62, 1.50, 1.70), "O cetim", "um brilho que reflete a luz"),
-    ("t5724.mov", 7.7, 2.4, 0.5, (0.47, 0.36, 1.90, 2.10), "A amarração", "delicadeza nas costas"),
-    ("t5718.mov", 0.3, 2.4, 0.8, (0.50, 0.34, 1.80, 2.00), "Ombro a ombro", "um drapeado romântico"),
+    ("t5706.mov", 4.2, 2.4, 0.8, (0.50, 0.66, 1.40, 1.55), "O decote em V", "alonga e valoriza a silhueta"),
+    ("t5726.mov", 3.6, 2.4, 0.8, (0.50, 0.45, 2.10, 2.30), "A renda", "transparência na medida certa"),
+    ("t4936.mov", 6.0, 2.4, 0.8, (0.50, 0.62, 1.50, 1.70), "O cetim", "o brilho que reflete a luz"),
+    ("t5724.mov", 7.7, 2.4, 0.5, (0.47, 0.36, 1.90, 2.10), "A amarração", "costas com delicadeza"),
+    ("t5718.mov", 0.3, 2.4, 0.8, (0.50, 0.34, 1.80, 2.00), "Ombro a ombro", "romântico e atemporal"),
 ]
 
 def corm(sz, w=400, it=False):
@@ -58,8 +58,9 @@ def intro(lt):
     L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
     a1, a2, a3 = ease((lt - 0.2) / 0.7), ease((lt - 0.6) / 0.7), ease((lt - 1.0) / 0.7)
     d.text((W / 2 - 20, 1330 + 30 * (1 - a1)), "Detalhes", font=SCRIPT(220), fill=GOLD + (int(255 * a1),), anchor="ms")
-    d.text((W / 2, 1450 + 30 * (1 - a2)), "que fazem a diferença", font=corm(84, 400), fill=WHITE + (int(255 * a2),), anchor="ms")
-    spaced(d, 1515 + 20 * (1 - a3), "FLOR DE LÓTUS · VESTIDOS DE FESTA", INTER, ROSE + (int(255 * a3),), 8)
+    d.text((W / 2, 1440 + 30 * (1 - a2)), "em alta", font=corm(96, 400), fill=WHITE + (int(255 * a2),), anchor="ms")
+    d.text((W / 2, 1515 + 20 * (1 - a3)), "presentes em vários modelos da loja", font=corm(50, 500, True), fill=WHITE + (int(235 * a3),), anchor="ms")
+    spaced(d, 1560 + 20 * (1 - a3), "FLOR DE LÓTUS · VESTIDOS DE FESTA", INTER, ROSE + (int(255 * a3),), 8)
     return with_shadow(L)
 
 def frames(take, ss, n_src):
