@@ -1,5 +1,5 @@
 """Reel de inauguração da academia em estilo criador de conteúdo (128 BPM).
-Abre na fachada (nome da academia) e no letreiro com o título "INAUGURAÇÃO DA" + logomarca (só uma vez), drop com
+Abre na fachada e no letreiro com o título "INAUGURAÇÃO" + logo + "CORPO E SAÚDE ACADEMIA" (estilo do letreiro), drop com
 cortes na batida e transições de impacto (zoom com desfoque radial, chicote lateral, giro, glitch RGB, flash),
 @ do personal nos trechos em que ele aparece e final com a foto dele ao lado da logo.
 Entrada: clipes já convertidos para SDR 1080x1920@30 (ver tools/academia_render.sh).
@@ -21,16 +21,13 @@ TAG = "@vitorhugo_personaltrainer"
 # (clipe, início na fonte, duração na saída, velocidade, movimento, transição PARA o próximo, marcação (x0, x1, y) ou None)
 # transições: zoom | drop (zoom + flash + tremida) | whipL | whipR | spinL | spinR | glitch | flash
 SEGS = [("IMG_8259", 0.00, 2 * BAR, 1.20, "push", "zoom", None),            # fachada à noite: nome -> logo
-        ("IMG_8531", 0.00, BAR, 1.067, "push", "drop", None),               # letreiro + "INAUGURAÇÃO DA" + logo
+        ("IMG_8531", 0.00, BAR, 1.067, "push", "drop", None),               # letreiro + INAUGURAÇÃO / logo / CORPO E SAÚDE ACADEMIA
         ("IMG_8252", 2.00, BAR, 1.50, "push", "whipL", None),               # DROP: salão cheio na inauguração
         ("IMG_8250", 0.00, BAR, 1.40, "push", "glitch", (0.5, 0.5, 540)),   # personal andando (camisa MUSCULAÇÃO)
         ("IMG_8250", 4.20, 2 * B, 1.40, "still", "whipR", (0.4, 0.4, 540)), # (jump cut)
         ("IMG_8257", 0.30, BAR, 1.65, "push", "spinL", (0.45, 0.48, 400)),  # personal colocando anilha
         ("IMG_8524", 0.00, BAR, 1.35, "push", "zoom", None),                # grafite -> logo na parede
-        ("IMG_8526", 0.20, 2 * B, 1.60, "push", "glitch", None),            # sala de bike, janela
-        ("IMG_8526", 3.00, BAR, 1.60, "pull", "spinR", None),               # chevrons em neon
-        ("IMG_8529", 0.00, BAR, 1.70, "push", "whipL", None),               # logo neon girando
-        ("IMG_8528", 0.00, BAR, 1.40, "push", "flash", None),               # logo neon
+        ("IMG_8526", 0.20, BAR, 1.55, "push", "flash", None),               # sala de bike
         ("PHOTO", 0.00, 2 * BAR, 1.00, "photo", None, (0.66, 0.66, 600))]   # final: foto do personal ao lado da logo
 CUTS = []; t = 0
 for s in SEGS[:-1]: t += s[2]; CUTS.append(round(t, 4))
@@ -48,7 +45,7 @@ def put(fr, im, cx, cy, sc, k):
     cx = min(max(cx, w2 / 2 + 10), W - w2 / 2 - 10)
     fr.alpha_composite(m, (int(cx - w2 / 2), int(cy - h2 / 2)))
 
-# ---------- título "INAUGURAÇÃO DA" + logomarca (só no letreiro, antes do drop) ----------
+# ---------- título "INAUGURAÇÃO" + logo + nome (só no letreiro, antes do drop) ----------
 RED = (235, 28, 36)
 def text_layer(t, size, fill, track):
     f = ImageFont.truetype(FONT, size); d = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
@@ -64,7 +61,23 @@ def logo_layer(h):
     pad = 70; big = Image.new("L", (w + 2 * pad, h + 2 * pad), 0); big.paste(a, (pad, pad))
     glow = Image.new("RGBA", big.size, RED + (0,)); glow.putalpha(big.filter(ImageFilter.GaussianBlur(26)).point(lambda v: min(255, int(v * 1.6))))
     core = Image.new("RGBA", big.size, (255, 255, 255, 0)); core.putalpha(big); glow.alpha_composite(core); return glow
-T_INAUG = text_layer("INAUGURAÇÃO", 118, (255, 255, 255), 3); T_DA = text_layer("DA", 96, RED, 6); T_LOGO = logo_layer(560)
+def sign_name():
+    """'CORPO E SAÚDE / ACADEMIA' no estilo do letreiro da fachada: serifa larga em negrito, letras brancas iluminadas"""
+    SERIF = "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf"; lines = [("CORPO E SAÚDE", 100), ("ACADEMIA", 76)]
+    d = ImageDraw.Draw(Image.new("RGBA", (1, 1))); ims = []
+    for txt, sz in lines:
+        f = ImageFont.truetype(SERIF, sz); x0, y0, x1, y1 = d.textbbox((0, 0), txt, font=f)
+        im = Image.new("L", (x1 - x0 + 8, y1 - y0 + 8), 0); ImageDraw.Draw(im).text((4 - x0, 4 - y0), txt, font=f, fill=255)
+        ims.append(im.resize((int(im.width * 1.18), im.height), Image.LANCZOS))  # letras mais largas, como no letreiro
+    gap = 14; w = max(i.width for i in ims); h = sum(i.height for i in ims) + gap; pad = 50
+    m = Image.new("L", (w + 2 * pad, h + 2 * pad), 0); m.paste(ims[0], (pad, pad)); m.paste(ims[1], (pad + 6, pad + ims[0].height + gap))
+    out = Image.new("RGBA", m.size, (0, 0, 0, 0))
+    sh = Image.new("RGBA", m.size, (0, 0, 0, 0)); sh.putalpha(m.filter(ImageFilter.GaussianBlur(8)).point(lambda v: int(v * 0.8)))
+    out.alpha_composite(sh, (5, 8))
+    glow = Image.new("RGBA", m.size, RED + (0,)); glow.putalpha(m.filter(ImageFilter.GaussianBlur(14)).point(lambda v: min(255, int(v * 1.2)))); out.alpha_composite(glow)
+    edge = Image.new("RGBA", m.size, (255, 120, 140, 0)); edge.putalpha(m.filter(ImageFilter.MaxFilter(5))); out.alpha_composite(edge)
+    core = Image.new("RGBA", m.size, (246, 250, 255, 0)); core.putalpha(m); out.alpha_composite(core); return out
+T_INAUG = text_layer("INAUGURAÇÃO", 118, (255, 255, 255), 3); T_LOGO = logo_layer(330); T_NAME = sign_name()
 TS, ST = CUTS[0], B
 def title_k(t):
     if not (TS <= t < DROP): return 0
@@ -72,10 +85,10 @@ def title_k(t):
 def draw_title(fr, t):
     if not (TS <= t < DROP): return
     out = ease((DROP - t) / 0.08)
-    for j, (im, cy) in enumerate([(T_INAUG, 600), (T_DA, 742), (T_LOGO, 1140)]):
-        p = (t - TS - j * ST) / (0.18 if j < 2 else 0.28)
+    for j, (im, cy) in enumerate([(T_INAUG, 640), (T_LOGO, 930), (T_NAME, 1230)]):
+        p = (t - TS - j * ST) / (0.28 if j == 1 else 0.2)
         if p <= 0: continue
-        sc = (1.35 - 0.35 * ease(p)) if j < 2 else back(p)
+        sc = back(p) if j == 1 else (1.3 - 0.3 * ease(p))
         put(fr, im, W / 2, cy, sc, min(1, p * 2.5) * out)
 
 # ---------- marcação estilo Instagram ----------
@@ -187,7 +200,7 @@ def frames():
             if k > 0:
                 bl = fr.resize((270, 480), Image.BILINEAR).filter(ImageFilter.GaussianBlur(5)).resize((W, H), Image.BILINEAR)
                 fr = Image.blend(fr, Image.blend(bl, Image.new("RGBA", (W, H), (0, 0, 0, 255)), 0.5), k)
-                if 0 <= t - (TS + 2 * ST) < 0.12: fl = max(fl, 0.6 * (1 - (t - TS - 2 * ST) / 0.12))
+                if 0 <= t - (TS + ST) < 0.12: fl = max(fl, 0.6 * (1 - (t - TS - ST) / 0.12))  # flash quando a logo bate
             if fl > 0: fr = Image.blend(fr, Image.new("RGBA", (W, H), (255, 255, 255, 255)), min(fl, 1))
             draw_title(fr, t); draw_tag(fr, tag, lt, dur, si == len(SEGS) - 1)
             if t > DUR - 0.5: fr = Image.blend(fr, Image.new("RGBA", (W, H), (0, 0, 0, 255)), (t - (DUR - 0.5)) / 0.5)
