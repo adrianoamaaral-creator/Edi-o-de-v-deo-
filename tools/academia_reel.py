@@ -1,7 +1,7 @@
 """Reel de inauguração da academia em estilo criador de conteúdo (128 BPM).
 Abre na fachada e no letreiro com o título "INAUGURAÇÃO" + logo + "CORPO E SAÚDE ACADEMIA" (estilo do letreiro), drop com
 cortes na batida e transições de impacto (zoom com desfoque radial, chicote lateral, giro, glitch RGB, flash),
-@ do personal no 1º trecho em que ele aparece e final com a foto dele ao lado da logo.
+@ do personal no 1º trecho em que ele aparece foto dele ao lado da logo e final com a queima de fogos na fachada.
 Entrada: clipes já convertidos para SDR 1080x1920@30 (ver tools/academia_render.sh).
 Uso: academia_reel.py SDR_DIR - [PREVIEW_DIR]   (sem preview: frames RGB24 1080x1920@30 em stdout)
 Env: CUTS_OUT=arquivo.json (tempos dos cortes)   PREV_TS=0.5,2.1,...   DUR_ONLY=1 (imprime DURAÇÃO DROP OUTRO)
@@ -31,12 +31,14 @@ SEGS = [("IMG_8259", 0.00, 2 * BAR, 1.20, "push", "zoom", None),            # fa
         ("IMG_8530", 1.00, BAR, 1.60, "push", "glitch", None),              # equipe no mezanino
         ("IMG_8524", 0.00, BAR, 1.35, "push", "zoom", None),                # grafite -> logo na parede
         ("IMG_8526", 0.20, BAR, 1.55, "push", "flash", None),               # sala de bike
-        ("PHOTO", 0.00, 2 * BAR, 1.00, "photo", None, (0.66, 0.66, 600))]   # final: foto do personal ao lado da logo + @
+        ("PHOTO", 0.00, 2 * BAR, 1.00, "photo", "zoom", (0.66, 0.66, 600)), # foto do personal ao lado da logo + @
+        ("IMG_2379", 1.80, 4 * BAR, 1.00, "push", None, None)]              # final: queima de fogos na fachada (com o som real)
+FIREWORKS = SEGS[-1]
 CUTS = []; t = 0
 for s in SEGS[:-1]: t += s[2]; CUTS.append(round(t, 4))
-DROP = CUTS[1]; DUR = round(t + SEGS[-1][2], 4); OUTRO = CUTS[-1]
+DROP = CUTS[1]; DUR = round(t + SEGS[-1][2], 4); OUTRO = round(CUTS[-1] + 2 * BAR, 4)  # música: drop segue 2 compassos nos fogos, depois final
 if os.environ.get("CUTS_OUT"): json.dump(CUTS, open(os.environ["CUTS_OUT"], "w"))
-if os.environ.get("DUR_ONLY"): print(DUR, DROP, OUTRO); sys.exit()
+if os.environ.get("DUR_ONLY"): print(DUR, DROP, OUTRO, CUTS[-1], FIREWORKS[1]); sys.exit()
 
 def ease(x): x = min(max(x, 0), 1); return 1 - (1 - x) ** 3
 def back(x):
@@ -185,6 +187,7 @@ def frames():
         for i, im in enumerate(read_seg(name, s0, dur, sp)):
             t = t0 + i / FPS; lt = i / FPS; p = i / max(nf - 1, 1); rem = dur - lt - 1 / FPS
             z = {"push": 1.03 + 0.10 * p, "pull": 1.12 - 0.10 * p, "still": 1.04, "photo": 1.0 + 0.08 * ease(p)}[mov]
+            if si == len(SEGS) - 1: z = 1.0 + 0.06 * p
             dx = dy = 0; shake = 0
             if tr_in == "drop" and lt < 0.35: shake = 26 * (1 - lt / 0.35)
             if tr_in == "flash" and lt < 0.25: shake = 14 * (1 - lt / 0.25)
@@ -206,7 +209,7 @@ def frames():
                 if 0 <= t - (TS + ST) < 0.12: fl = max(fl, 0.6 * (1 - (t - TS - ST) / 0.12))  # flash quando a logo bate
             if fl > 0: fr = Image.blend(fr, Image.new("RGBA", (W, H), (255, 255, 255, 255)), min(fl, 1))
             draw_title(fr, t); draw_tag(fr, tag, lt, dur, si == len(SEGS) - 1)
-            if t > DUR - 0.5: fr = Image.blend(fr, Image.new("RGBA", (W, H), (0, 0, 0, 255)), (t - (DUR - 0.5)) / 0.5)
+            if t > DUR - 0.8: fr = Image.blend(fr, Image.new("RGBA", (W, H), (0, 0, 0, 255)), (t - (DUR - 0.8)) / 0.8)
             yield t, fr.convert("RGB")
         t0 += dur
 
