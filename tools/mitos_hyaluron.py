@@ -129,6 +129,11 @@ ITEMS = {
  5: ("“Es para siempre”", False, "El ácido hialurónico se reabsorbe\ncon el tiempo y se mantiene con retoques."),
 }
 Q_T, ST_T, EX_T = 0.25, 1.5, 2.3   # citação, carimbo, explicação (relativos à cena)
+TM = dict(q={i: Q_T for i in ITEMS}, st={i: ST_T for i in ITEMS}, ex={i: EX_T for i in ITEMS}, e_v=0.3, e_logo=1.6, e_p=2.2)
+if os.environ.get("TIMING"):
+    _t = json.load(open(os.environ["TIMING"])); DUR = _t["dur"]; SC = _t["scenes"] + [DUR]
+    for key in ("q", "st", "ex"): TM[key] = {int(k): v for k, v in _t[key].items()}
+    for key in ("e_v", "e_logo", "e_p"): TM[key] = _t.get(key, TM[key])
 
 def stamp(txt, col):
     tx = text_img(txt, PB(70), col, track=6); w, h = tx.width + 70, tx.height + 24
@@ -184,9 +189,9 @@ def photo_card(path, label, w=410):
     return im
 BA_A = photo_card(f"{AD}/labios2/antes_recorte.png", "Antes"); BA_D = photo_card(f"{AD}/labios2/despues_recorte.png", "Después")
 BA_N = text_img("Resultados reales · pueden variar", PM(26), GRAY)
-def v_ba(fr, t, cy):
-    put(fr, BA_A, W / 2 - 222, cy, ease((t - 0.2) / 0.5)); p = ease((t - 1.0) / 0.5); put(fr, BA_D, W / 2 + 222, cy + (1 - p) * 30, p)
-    put(fr, BA_N, W / 2, cy + 230, ease((t - 1.4) / 0.4))
+def v_ba(fr, lt, ta, td, cy):
+    put(fr, BA_A, W / 2 - 222, cy, ease((lt - ta) / 0.5)); p = ease((lt - td) / 0.5); put(fr, BA_D, W / 2 + 222, cy + (1 - p) * 30, p)
+    put(fr, BA_N, W / 2, cy + 230, ease((lt - td - 0.4) / 0.4))
 VISF = {1: v_pressure, 2: v_noneedle, 3: v_layers, 5: v_hourglass}
 
 # ---------- cenas ----------
@@ -203,12 +208,12 @@ def scene_intro(fr, t):
 def scene_item(fr, t, i):
     lt = t - SC[i]; q, verdad, _ = ITEMS[i]
     put(fr, K_IM[i], W / 2, 250, ease(lt / 0.4))
-    p = ease((lt - Q_T) / 0.45); put(fr, Q_IM[i], W / 2, 460 + (1 - p) * 24, p)
-    if i == 4: v_ba(fr, lt - EX_T + 0.4, 1020)
+    p = ease((lt - TM["q"][i]) / 0.45); put(fr, Q_IM[i], W / 2, 460 + (1 - p) * 24, p)
+    if i == 4: v_ba(fr, lt, TM["q"][i] + 0.6, TM["ex"][i], 1020)
     else: put(fr, VISF[i](lt - 0.6), W / 2, 1010)
-    sp = (lt - ST_T) / 0.3
-    if sp > 0: put(fr, ST_VERD if verdad else ST_MITO, W / 2 + 250, 460 + Q_IM[i].height / 2 - 6, min(1, sp * 2), 1.45 - 0.45 * ease(sp))
-    p = ease((lt - EX_T) / 0.45); put(fr, EX_IM[i], W / 2, 1560 + (1 - p) * 24, p)
+    sp = (lt - TM["st"][i]) / 0.3
+    if sp > 0: put(fr, ST_VERD if verdad else ST_MITO, W / 2 + 250, 460 + Q_IM[i].height / 2 + 28, min(1, sp * 2), 1.45 - 0.45 * ease(sp))
+    p = ease((lt - TM["ex"][i]) / 0.45); put(fr, EX_IM[i], W / 2, 1560 + (1 - p) * 24, p)
     dots(fr, i)
 E_K = kicker("Antes de cualquier tratamiento"); E_V = glow(gradient(text_img("valoración\npersonalizada", PB(92), (0, 0, 0), spacing=4)), (240, 190, 204), 26, 0.6)
 mm = Image.open(f"{AD}/logo_bblips_mask.png").getchannel("A"); lw = 440; mm = mm.resize((lw, int(mm.height * lw / mm.width)), Image.LANCZOS)
@@ -216,10 +221,10 @@ LOGO = Image.new("RGBA", mm.size, INK + (255,)); LOGO.putalpha(mm)
 E_P = pill("Reserva tu cita", INK, BG, font=PB(46)); E_S = text_img("Bruna Borges · especialista en labios", SER(44), INK)
 def scene_end(fr, t):
     lt = t - SC[6]
-    put(fr, E_K, W / 2, 330, ease(lt / 0.4)); p = (lt - 0.3) / 0.45; put(fr, E_V, W / 2, 500, ease(p), 1.1 - 0.1 * back(p))
-    put(fr, LOGO, W / 2, 930, ease((lt - 1.6) / 0.5))
-    p = (lt - 2.2) / 0.4; put(fr, E_P, W / 2, 1260, ease(p), (0.8 + 0.2 * back(p)) * (1 + 0.02 * math.sin(max(lt - 2.6, 0) * 4)))
-    put(fr, E_S, W / 2, 1380, ease((lt - 2.6) / 0.4))
+    put(fr, E_K, W / 2, 330, ease(lt / 0.4)); p = (lt - TM["e_v"]) / 0.45; put(fr, E_V, W / 2, 500, ease(p), 1.1 - 0.1 * back(p))
+    put(fr, LOGO, W / 2, 930, ease((lt - TM["e_logo"]) / 0.5))
+    p = (lt - TM["e_p"]) / 0.4; put(fr, E_P, W / 2, 1260, ease(p), (0.8 + 0.2 * back(p)) * (1 + 0.02 * math.sin(max(lt - TM["e_p"] - 0.4, 0) * 4)))
+    put(fr, E_S, W / 2, 1380, ease((lt - TM["e_p"] - 0.4) / 0.4))
 
 def render(t):
     fr = BGI.copy(); i = max(k for k in range(len(SC) - 1) if SC[k] <= t)
@@ -227,10 +232,11 @@ def render(t):
     elif i <= 5: scene_item(fr, t, i)
     else: scene_end(fr, t)
     return fr, i
+if os.environ.get("DUR_ONLY"): print(DUR); sys.exit(0)
 SFX = [[0.0, "pop"], [0.4, "whoosh"]]
 for i in range(1, 7): SFX.append([SC[i], "whoosh"])
-for i in range(1, 6): SFX += [[SC[i] + Q_T, "pop"], [SC[i] + ST_T, "pop2"], [SC[i] + EX_T, "pop"]]
-SFX += [[SC[6] + 0.3, "pop2"], [SC[6] + 2.2, "pop2"]]
+for i in range(1, 6): SFX += [[SC[i] + TM["q"][i], "pop"], [SC[i] + TM["st"][i], "pop2"], [SC[i] + TM["ex"][i], "pop"]]
+SFX += [[SC[6] + TM["e_v"], "pop2"], [SC[6] + TM["e_p"], "pop2"]]
 if os.environ.get("SFX_OUT"): json.dump(sorted(SFX), open(os.environ["SFX_OUT"], "w"))
 XF = 0.3; out = sys.stdout.buffer
 prev = [float(x) for x in os.environ.get("PREV_TS", "3.5,10,17,24,31,40,45").split(",")] if PREVIEW else None
