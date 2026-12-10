@@ -1,10 +1,11 @@
 """Faixa eletrônica original (128 BPM, Lá menor: Am-F-C-G) para o reel de inauguração.
 Build de 2 compassos (filtro abrindo, caixa acelerando, riser) -> drop com kick 4x4, sidechain "pumping",
 supersaw, baixo no contratempo, arpejo com delay, palmas com reverb. Whoosh leve em cada corte.
-Uso: edm_track.py DURACAO DROP cortes.json saida.wav"""
+Uso: edm_track.py DURACAO DROP cortes.json saida.wav [OUTRO]   (OUTRO: a partir daí, final com acorde longo e pancada)"""
 import sys, json, wave, numpy as np
 from scipy import signal
 DUR, DROP = float(sys.argv[1]), float(sys.argv[2]); CUTS = json.load(open(sys.argv[3])); OUT = sys.argv[4]
+OUTRO = float(sys.argv[5]) if len(sys.argv) > 5 else None
 SR = 44100; BPM = 128; B = 60 / BPM; N = int(DUR * SR) + SR; rng = np.random.default_rng(11)
 def z(): return np.zeros((N, 2))
 bus = {k: z() for k in ("kick", "drums", "music", "fx", "verb")}
@@ -96,8 +97,8 @@ for i in range(int(DROP / (B / 2))):
 add("fx", riser(DROP - B / 2), 0, 0.7)
 
 # ---------- DROP ----------
-t = DROP; i = 0
-while t < DUR - 1e-6:
+t = DROP; i = 0; END_DROP = OUTRO if OUTRO else DUR
+while t < END_DROP - 1e-6:
     k = int(round((t - DROP) / B)); add("kick", kick(), t)
     if k % 2 == 1: add("drums", clap(), t, 0.8, 0, 0.35)
     for s16 in range(4):
@@ -107,9 +108,16 @@ while t < DUR - 1e-6:
     for s8 in range(2):
         add("music", pluck(note(ch[ARP[(i * 2 + s8) % 8]] + 12)), t + s8 * B / 2, 0.45, 0.35 * (1 if s8 else -1), 0.45)
     if (t - DROP) % bar_len < 1e-6 or abs((t - DROP) % bar_len - bar_len) < 1e-6:
-        d = min(bar_len, DUR - t); add("music", lp(saw_stack([note(n) for n in ch] + [note(ch[0] - 12)], d), 7000), t, 0.75, 0, 0.35)
+        d = min(bar_len, END_DROP - t); add("music", lp(saw_stack([note(n) for n in ch] + [note(ch[0] - 12)], d), 7000), t, 0.75, 0, 0.35)
     t += B; i += 1
 add("fx", impact(), DROP, 0.9); add("fx", crash(), DROP, 0.8)
+if OUTRO:  # final: pancada + acorde longo abrindo, kick só no 1º tempo, palmas espaçadas
+    add("fx", riser(bar_len / 2), OUTRO - bar_len / 2, 0.5); add("fx", impact(), OUTRO, 1.0); add("fx", crash(), OUTRO, 0.9)
+    d = DUR - OUTRO; ch = PROG[0][0]; pad = saw_stack([note(n) for n in ch] + [note(ch[0] - 12)], d)
+    pad = lp(pad, 5000) * (np.exp(-tt(d) * 0.6))[:, None]; add("music", pad, OUTRO, 0.8, 0, 0.6)
+    add("music", bass_note(note(PROG[0][1]), min(d, 1.5)) * np.exp(-tt(min(d, 1.5)) * 1.5), OUTRO, 1.0)
+    add("kick", kick(), OUTRO); add("drums", clap(), OUTRO + 2 * B, 0.6, 0, 0.6); add("kick", kick(0.8), OUTRO + bar_len)
+    for j in range(int(d / (B / 2))): add("drums", hat(), OUTRO + j * B / 2 + B / 4, 0.25, 0.3)
 for c in CUTS:
     if c > DROP + 0.1: add("fx", whoosh(), c - 0.25, 0.35)
     if abs(((c - DROP) / bar_len) - round((c - DROP) / bar_len)) < 1e-3 and c > DROP + 0.1: add("fx", crash(), c, 0.45)
@@ -117,7 +125,7 @@ for c in CUTS:
 # ---------- mix ----------
 # sidechain: tudo menos o kick "respira" com o bumbo a partir do drop
 sc = np.ones(N); tb = DROP
-while tb < DUR:
+while tb < END_DROP:
     i0 = int(tb * SR); seg = np.arange(min(int(B * SR), N - i0)) / SR; sc[i0:i0 + len(seg)] = 1 - 0.72 * np.exp(-seg * 11); tb += B
 ir_t = np.arange(int(1.6 * SR)) / SR
 ir = np.stack([rng.standard_normal(len(ir_t)), rng.standard_normal(len(ir_t))], 1) * np.exp(-ir_t * 3.2)[:, None]; ir = lp(ir, 6000) * 0.035
