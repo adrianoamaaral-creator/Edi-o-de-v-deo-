@@ -1,6 +1,6 @@
 # Concept Hair – Roteiro do áudio (Roteiro 1, animado)
 
-Vídeo: 32 segundos, vertical (Reels / Stories / Status). Grave com energia e sorrindo.
+Vídeo: 35 segundos, vertical (Reels / Stories / Status). Grave com energia e sorrindo.
 
 > Dezembro chegou! E com ele, as festas de Natal e Ano Novo!
 >
@@ -12,7 +12,7 @@ Vídeo: 32 segundos, vertical (Reels / Stories / Status). Grave com energia e so
 >
 > Não deixe para a última hora: antecipe seu horário agora e garanta o seu lugar.
 >
-> Chama a gente no WhatsApp: [seu número].
+> Chama a gente no WhatsApp: (61) 99313-3284. Ou no Instagram: @brunovieirahair.
 >
 > Concept Hair, por Bruno Vieira: sua beleza é a nossa festa!
 
