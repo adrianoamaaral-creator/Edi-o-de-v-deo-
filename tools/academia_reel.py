@@ -1,7 +1,7 @@
 """Reel de inauguração da academia em estilo criador de conteúdo (128 BPM).
 Abre na fachada e no letreiro com o título "INAUGURAÇÃO" + logo + "CORPO E SAÚDE ACADEMIA" (estilo do letreiro), drop com
 cortes na batida e transições de impacto (zoom com desfoque radial, chicote lateral, giro, glitch RGB, flash),
-@ do personal nos trechos em que ele aparece e final com a foto dele ao lado da logo.
+@ do personal no 1º trecho em que ele aparece e final com a foto dele ao lado da logo.
 Entrada: clipes já convertidos para SDR 1080x1920@30 (ver tools/academia_render.sh).
 Uso: academia_reel.py SDR_DIR - [PREVIEW_DIR]   (sem preview: frames RGB24 1080x1920@30 em stdout)
 Env: CUTS_OUT=arquivo.json (tempos dos cortes)   PREV_TS=0.5,2.1,...   DUR_ONLY=1 (imprime DURAÇÃO DROP OUTRO)
@@ -22,13 +22,16 @@ TAG = "@vitorhugo_personaltrainer"
 # transições: zoom | drop (zoom + flash + tremida) | whipL | whipR | spinL | spinR | glitch | flash
 SEGS = [("IMG_8259", 0.00, 2 * BAR, 1.20, "push", "zoom", None),            # fachada à noite: nome -> logo
         ("IMG_8531", 0.00, BAR, 1.067, "push", "drop", None),               # letreiro + INAUGURAÇÃO / logo / CORPO E SAÚDE ACADEMIA
-        ("IMG_8252", 2.00, BAR, 1.50, "push", "whipL", None),               # DROP: salão cheio na inauguração
-        ("IMG_8250", 0.00, BAR, 1.40, "push", "glitch", (0.5, 0.5, 540)),   # personal andando (camisa MUSCULAÇÃO)
-        ("IMG_8250", 4.20, 2 * B, 1.40, "still", "whipR", (0.4, 0.4, 540)), # (jump cut)
-        ("IMG_8257", 0.30, BAR, 1.65, "push", "spinL", (0.45, 0.48, 400)),  # personal colocando anilha
+        ("IMG_8533", 2.00, 2 * BAR, 1.33, "push", "whipL", None),           # DROP: vista de cima, academia lotada
+        ("IMG_8252", 2.00, BAR, 1.50, "push", "spinR", None),               # salão cheio
+        ("IMG_8250", 0.00, BAR, 1.40, "push", "glitch", (0.5, 0.5, 540)),   # personal andando (camisa MUSCULAÇÃO) + @
+        ("IMG_8250", 4.20, 2 * B, 1.40, "still", "whipR", None),            # (jump cut)
+        ("IMG_8257", 0.30, BAR, 1.65, "push", "spinL", None),               # personal colocando anilha
+        ("IMG_8556", 0.00, BAR, 1.50, "push", "whipL", None),               # fileiras de aparelhos
+        ("IMG_8530", 1.00, BAR, 1.60, "push", "glitch", None),              # equipe no mezanino
         ("IMG_8524", 0.00, BAR, 1.35, "push", "zoom", None),                # grafite -> logo na parede
         ("IMG_8526", 0.20, BAR, 1.55, "push", "flash", None),               # sala de bike
-        ("PHOTO", 0.00, 2 * BAR, 1.00, "photo", None, (0.66, 0.66, 600))]   # final: foto do personal ao lado da logo
+        ("PHOTO", 0.00, 2 * BAR, 1.00, "photo", None, (0.66, 0.66, 600))]   # final: foto do personal ao lado da logo + @
 CUTS = []; t = 0
 for s in SEGS[:-1]: t += s[2]; CUTS.append(round(t, 4))
 DROP = CUTS[1]; DUR = round(t + SEGS[-1][2], 4); OUTRO = CUTS[-1]
