@@ -122,7 +122,7 @@ def dots(fr, cur):
 DUR = 46.5
 SC = [0.0, 4.6, 11.6, 18.6, 25.6, 34.0, 41.0, DUR]
 ITEMS = {
- 1: ("“Duele muchísimo”", False, "Aplicamos anestesia tópica:\nse siente solo una presión leve."),
+ 1: ("“Duele muchísimo”", False, "Lo que se siente es solo\nuna presión leve."),
  2: ("“Lleva agujas”", False, "El ácido hialurónico entra\npor presión, sin ninguna aguja."),
  3: ("“El resultado queda\nexagerado”", False, "Trabajamos por capas, para un\nvolumen sutil y natural."),
  4: ("“Sirve para labios y\nsurco nasogeniano”", True, "Mira el resultado real\nde esta clienta."),
