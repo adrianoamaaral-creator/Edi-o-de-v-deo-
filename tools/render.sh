@@ -142,3 +142,13 @@ ffmpeg -v error -y -i "$AW/nar.wav" -af "$VCH,loudnorm=I=-14:TP=-1.5:LRA=9:measu
 ffmpeg -v error -y -i "$AW/voice.wav" -i "$AW/bed.wav" -filter_complex "[1:a]volume=-9dB[m];[0:a]apad,asplit=2[v][sc];[m][sc]sidechaincompress=threshold=0.03:ratio=2.5:attack=40:release=700[md];[v][md]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89" -t "$DUR11" "$AW/mix.wav"
 python3 -I "$R/tools/curiosidades.py" "$FD" "$R/assets" - | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -i "$AW/mix.wav" -map 0:v -map 1:a -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart -t "$DUR11" "$R/output/BB_5_Curiosidades_Labios_HQ.mp4"
 rm -rf "$AW"
+
+# ---- "Mitos y verdades del Hyaluron Pen" (sem narração: textos + trilha + efeitos) ----
+AW="$(mktemp -d)"; DUR12=46.5
+SFX_OUT="$AW/sfx.json" PREV_TS=999 python3 -I "$R/tools/mitos_hyaluron.py" "$FD" "$R/assets" - "$AW" >/dev/null
+python3 -I "$R/tools/make_music.py" "$DUR12" "$AW/music.wav" >/dev/null
+python3 -I "$R/tools/neon_audio.py" "$AW/sfx.json" "$AW/music.wav" "$AW/mix.wav" "$DUR12"
+M12=$(ffmpeg -hide_banner -i "$AW/mix.wav" -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p')
+w12(){ echo "$M12" | python3 -c "import json,sys;print(json.load(sys.stdin)['$1'])"; }
+python3 -I "$R/tools/mitos_hyaluron.py" "$FD" "$R/assets" - | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -i "$AW/mix.wav" -map 0:v -map 1:a -af "afade=t=out:st=$(python3 -c "print($DUR12-1.5)"):d=1.5,loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=$(w12 input_i):measured_TP=$(w12 input_tp):measured_LRA=$(w12 input_lra):measured_thresh=$(w12 input_thresh):offset=$(w12 target_offset):linear=true" -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart -t "$DUR12" "$R/output/BB_Hyaluron_Pen_Mitos_Verdades_HQ.mp4"
+rm -rf "$AW"
