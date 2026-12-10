@@ -1,5 +1,5 @@
-"""Reel de academia em estilo criador de conteúdo: abre no letreiro/fachada, cortes no tempo da batida (120 BPM),
-punch-in e flash nos cortes, tremidinha no impacto e legenda palavra a palavra.
+"""Reel de inauguração da academia em estilo criador de conteúdo: abre no letreiro/fachada em câmera lenta (build),
+título "INAUGURAÇÃO DA" + logomarca, e cortes no tempo da batida (128 BPM) com punch-in, flash e tremida. Sem legendas.
 Entrada: clipes já convertidos para SDR 1080x1920@30 (ver tools/academia_render.sh).
 Uso: academia_reel.py SDR_DIR - [PREVIEW_DIR]   (sem preview: frames RGB24 1080x1920@30 em stdout)
 Env: CUTS_OUT=arquivo.json (salva os tempos dos cortes)   PREV_TS=0.5,2.1,...   DUR_ONLY=1"""
@@ -9,70 +9,71 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 SD = sys.argv[1]; PREVIEW = sys.argv[3] if len(sys.argv) > 3 else None
 W, H, FPS = 1080, 1920, 30
 FONT = "/usr/share/fonts/opentype/inter/InterDisplay-BlackItalic.otf"
-FONT2 = "/usr/share/fonts/opentype/inter/InterDisplay-ExtraBold.otf"
-YEL = (255, 214, 10); WHITE = (255, 255, 255); BLACK = (0, 0, 0)
 
+BPM = 128; B = 60 / BPM; BAR = 4 * B
 # (clipe, início na fonte, duração na saída, velocidade, movimento)
 # movimento: "push" zoom lento para dentro | "pull" zoom para fora | "pan" leve deslocamento | "still"
-SEGS = [("IMG_8531", 0.00, 2.00, 1.00, "push"),   # letreiro na fachada (gancho)
-        ("IMG_8249", 0.40, 1.50, 1.50, "pan"),    # porta de vidro com a logo
-        ("IMG_8250", 0.00, 1.50, 1.50, "push"),   # área de musculação
-        ("IMG_8250", 4.10, 1.00, 1.50, "still"),  # (jump cut)
-        ("IMG_8526", 0.20, 1.50, 1.60, "push"),   # sala de bike, janela
-        ("IMG_8526", 3.50, 1.50, 1.60, "pull"),   # chevrons em neon
-        ("IMG_8528", 0.00, 3.40, 0.85, "push")]   # logo em neon (final + CTA)
+SEGS = [("IMG_8531_60", 0.00, 2 * BAR, 0.533, "push"),  # letreiro na fachada em câmera lenta (build da música)
+        ("IMG_8249", 0.40, BAR, 1.50, "pan"),            # DROP: porta de vidro com a logo
+        ("IMG_8250", 0.00, BAR, 1.40, "push"),           # área de musculação
+        ("IMG_8250", 4.20, 2 * B, 1.40, "still"),        # (jump cut)
+        ("IMG_8526", 0.20, 2 * B, 1.60, "push"),         # sala de bike, janela
+        ("IMG_8526", 3.00, BAR, 1.60, "pull"),           # chevrons em neon
+        ("IMG_8528", 0.00, 1.5 * BAR, 1.00, "push")]     # logo em neon (final)
 CUTS = []; t = 0
-for s in SEGS[:-1]: t += s[2]; CUTS.append(round(t, 3))
-DUR = round(t + SEGS[-1][2], 3)
+for s in SEGS[:-1]: t += s[2]; CUTS.append(round(t, 4))
+DROP = CUTS[0]; DUR = round(t + SEGS[-1][2], 4); FINAL = CUTS[-1]
 if os.environ.get("CUTS_OUT"): json.dump(CUTS, open(os.environ["CUTS_OUT"], "w"))
-if os.environ.get("DUR_ONLY"): print(DUR); sys.exit()
-
-# legendas: (início, fim, [linhas]); palavra entre * vai em amarelo
-CAPS = [(0.15, 2.00, ["VEM CONHECER", "ESSA *ACADEMIA*"]),
-        (2.05, 3.50, ["JÁ NA *ENTRADA*", "OLHA ISSO"]),
-        (3.55, 6.00, ["ÁREA DE", "*MUSCULAÇÃO*"]),
-        (6.05, 9.00, ["E ESSA SALA", "DE *BIKE*?!"]),
-        (9.25, DUR, ["MARCA QUEM", "VAI *TREINAR*", "COM VOCÊ"])]
+if os.environ.get("DUR_ONLY"): print(DUR, DROP); sys.exit()
 
 def ease(x): x = min(max(x, 0), 1); return 1 - (1 - x) ** 3
 def back(x):
-    x = min(max(x, 0), 1); c = 2.2; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2
+    x = min(max(x, 0), 1); c = 2.0; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2
 
-def word_img(word, size):
-    hl = "*" in word; word = word.replace("*", ""); f = ImageFont.truetype(FONT, size)
-    d = ImageDraw.Draw(Image.new("RGBA", (1, 1))); x0, y0, x1, y1 = d.textbbox((0, 0), word, font=f, stroke_width=10)
-    pad = 30; im = Image.new("RGBA", (x1 - x0 + 2 * pad, y1 - y0 + 2 * pad), (0, 0, 0, 0)); dd = ImageDraw.Draw(im)
-    # sombra
-    sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).text((pad - x0 + 6, pad - y0 + 10), word, font=f, fill=(0, 0, 0, 150), stroke_width=10, stroke_fill=(0, 0, 0, 150))
-    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8)))
-    dd.text((pad - x0, pad - y0), word, font=f, fill=(YEL if hl else WHITE) + (255,), stroke_width=10, stroke_fill=BLACK + (255,))
-    return im
-# pré-renderiza cada palavra com sua posição final
-CAP_LAYOUT = []
-for (a, b, lines) in CAPS:
-    size = 112 if len(lines) <= 2 else 100; items = []; y = 1180 if len(lines) <= 2 else 1120; gap = -34
-    while max(sum(word_img(w, size).width + gap for w in ln.split()) - gap for ln in lines) > 900: size -= 4
-    k = 0
-    for ln in lines:
-        ims = [word_img(w, size) for w in ln.split()]
-        tw = sum(i.width for i in ims) + gap * (len(ims) - 1); x = (W - tw) // 2; lh = max(i.height for i in ims)
-        for im in ims:
-            items.append((im, x + im.width // 2, y + lh // 2, a + 0.09 * k)); x += im.width + gap; k += 1
-        y += lh - 52
-    CAP_LAYOUT.append((a, b, items))
-
-def draw_caps(fr, t):
-    for a, b, items in CAP_LAYOUT:
-        if not (a <= t < b): continue
-        out = ease((b - t) / 0.12) if b < DUR else 1.0
-        for im, cx, cy, t0 in items:
-            p = (t - t0) / 0.16
-            if p <= 0: continue
-            sc = back(p) * (0.75 + 0.25 * out); k = min(1, p * 2) * out
-            if k <= 0.01: continue
-            w2, h2 = max(1, int(im.width * sc)), max(1, int(im.height * sc)); m = im.resize((w2, h2), Image.BILINEAR)
-            if k < 0.999: m.putalpha(m.getchannel("A").point(lambda v: int(v * k)))
-            fr.alpha_composite(m, (int(cx - w2 / 2), int(cy - h2 / 2)))
+# ---------- título "INAUGURAÇÃO DA" + logomarca ----------
+RED = (235, 28, 36)
+def text_layer(t, size, fill, track):
+    f = ImageFont.truetype(FONT, size); d = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+    w = int(sum(d.textlength(c, font=f) + track for c in t) - track) + 80; asc, desc = f.getmetrics()
+    im = Image.new("RGBA", (w, asc + desc + 80), (0, 0, 0, 0)); x = 40
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); ds = ImageDraw.Draw(sh); dd = ImageDraw.Draw(im)
+    for c in t:
+        ds.text((x + 4, 48), c, font=f, fill=(0, 0, 0, 170)); dd.text((x, 40), c, font=f, fill=fill + (255,)); x += d.textlength(c, font=f) + track
+    sh = sh.filter(ImageFilter.GaussianBlur(10)); sh.alpha_composite(im); return sh
+def logo_layer(h):
+    m = Image.open(LOGO).getchannel("A"); w = int(m.width * h / m.height)
+    a = m.resize((w * 2, h * 2), Image.BICUBIC).filter(ImageFilter.GaussianBlur(1.5)).point(lambda v: 0 if v < 90 else min(255, (v - 90) * 4)).resize((w, h), Image.LANCZOS)
+    pad = 70; big = Image.new("L", (w + 2 * pad, h + 2 * pad), 0); big.paste(a, (pad, pad))
+    glow = Image.new("RGBA", big.size, RED + (0,)); glow.putalpha(big.filter(ImageFilter.GaussianBlur(26)).point(lambda v: min(255, int(v * 1.6))))
+    core = Image.new("RGBA", big.size, (255, 255, 255, 0)); core.putalpha(big); glow.alpha_composite(core); return glow
+LOGO = os.environ.get("LOGO", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "academia", "logo_mask.png"))
+T_INAUG = text_layer("INAUGURAÇÃO", 118, (255, 255, 255), 3); T_DA = text_layer("DA", 96, RED, 6); T_LOGO = logo_layer(560)
+def put(fr, im, cx, cy, sc, k):
+    if k <= 0.01: return
+    w2, h2 = max(1, int(im.width * sc)), max(1, int(im.height * sc)); m = im.resize((w2, h2), Image.BILINEAR)
+    if k < 0.999: m.putalpha(m.getchannel("A").point(lambda v: int(v * k)))
+    fr.alpha_composite(m, (int(cx - w2 / 2), int(cy - h2 / 2)))
+# (início do título, intervalo entre elementos) — no build (2º compasso) e no final sobre o neon
+TITLES = [(BAR, B), (FINAL + 2 * B, B / 2)]
+def title_state(t):
+    for ts, st in TITLES:
+        end = DROP if ts < DROP else DUR + 1
+        if ts <= t < end: return ts, st, end
+    return None
+def draw_title(fr, t):
+    s = title_state(t)
+    if not s: return
+    ts, st, end = s; out = 1.0 if end > DUR else ease((end - t) / 0.08)
+    for j, (im, cy) in enumerate([(T_INAUG, 600), (T_DA, 742), (T_LOGO, 1140)]):
+        p = (t - ts - j * st) / (0.18 if j < 2 else 0.28)
+        if p <= 0: continue
+        sc = (1.35 - 0.35 * ease(p)) if j < 2 else back(p) * 1.0
+        put(fr, im, W / 2, cy, sc, min(1, p * 2.5) * out)
+def title_bg(t):
+    """0..1: quanto o fundo fica desfocado/escurecido atrás do título."""
+    s = title_state(t)
+    if not s: return 0
+    ts, _, end = s; return ease((t - ts) / 0.3) * (1.0 if end > DUR else ease((end - t) / 0.06))
 
 def read_seg(name, s0, dur, sp):
     nf = int(round(dur * FPS)); src_len = dur * sp
@@ -102,7 +103,8 @@ def frames():
             if mov == "pan": dx = int(-40 + 80 * p)
             shake = 0
             if si > 0 and lt < 0.18: shake = 18 * (1 - lt / 0.18)
-            if abs(t - 2.0) < 0.25 or abs(t - 9.0) < 0.3: shake = max(shake, 22 * (1 - min(abs(t - 2.0), abs(t - 9.0)) / 0.3))
+            for hit in (DROP, FINAL) + tuple(ts + 2 * st for ts, st in TITLES):  # tremida no drop, no final e na batida da logo
+                if 0 <= t - hit < 0.3: shake = max(shake, 24 * (1 - (t - hit) / 0.3))
             if shake: dx += int(rnd.uniform(-shake, shake)); dy += int(rnd.uniform(-shake, shake))
             cw, ch = W / z, H / z
             cx = min(max(W / 2 - dx / z, cw / 2), W - cw / 2); cy = min(max(H / 2 - dy / z, ch / 2), H - ch / 2)
@@ -113,13 +115,19 @@ def frames():
             if si > 0 and lt < 0.1: fl = 0.55 * (1 - lt / 0.1)
             if si in (1, len(SEGS) - 1) and lt < 0.17: fl = 0.85 * (1 - lt / 0.17)
             if fl > 0: fr = Image.blend(fr, Image.new("RGBA", (W, H), (255, 255, 255, 255)), fl)
-            draw_caps(fr, t)
+            k = title_bg(t)
+            if k > 0:
+                bl = fr.resize((270, 480), Image.BILINEAR).filter(ImageFilter.GaussianBlur(5)).resize((W, H), Image.BILINEAR)
+                fr = Image.blend(fr, Image.blend(bl, Image.new("RGBA", (W, H), (0, 0, 0, 255)), 0.5), k)
+                for ts, st in TITLES:  # flash quando a logo bate
+                    if 0 <= t - (ts + 2 * st) < 0.12: fr = Image.blend(fr, Image.new("RGBA", (W, H), (255, 255, 255, 255)), 0.6 * (1 - (t - ts - 2 * st) / 0.12))
+            draw_title(fr, t)
             if t > DUR - 0.35: fr = Image.blend(fr, Image.new("RGBA", (W, H), (0, 0, 0, 255)), (t - (DUR - 0.35)) / 0.35)
             yield t, fr.convert("RGB")
         t0 += dur
 
 if PREVIEW:
-    ts = [float(x) for x in os.environ.get("PREV_TS", "0.6,1.9,2.4,4.0,5.3,6.6,8.0,10.5").split(",")]; os.makedirs(PREVIEW, exist_ok=True)
+    ts = [float(x) for x in os.environ.get("PREV_TS", "1.0,2.2,2.7,3.3,4.2,6.0,8.0,10.5,12.8,13.6").split(",")]; os.makedirs(PREVIEW, exist_ok=True)
     for t, fr in frames():
         for x in ts:
             if abs(t - x) < 0.5 / FPS: fr.save(f"{PREVIEW}/f_{x:05.2f}.jpg", quality=88)
