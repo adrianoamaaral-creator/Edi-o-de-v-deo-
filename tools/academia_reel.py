@@ -1,4 +1,4 @@
-"""Reel de inauguração da academia em estilo criador de conteúdo: abre no letreiro/fachada em câmera lenta (build),
+"""Reel de inauguração da academia em estilo criador de conteúdo: abre na fachada (nome da academia) e no letreiro (build),\n@ do personal no trecho da musculação,
 título "INAUGURAÇÃO DA" + logomarca, e cortes no tempo da batida (128 BPM) com punch-in, flash e tremida. Sem legendas.
 Entrada: clipes já convertidos para SDR 1080x1920@30 (ver tools/academia_render.sh).
 Uso: academia_reel.py SDR_DIR - [PREVIEW_DIR]   (sem preview: frames RGB24 1080x1920@30 em stdout)
@@ -13,16 +13,18 @@ FONT = "/usr/share/fonts/opentype/inter/InterDisplay-BlackItalic.otf"
 BPM = 128; B = 60 / BPM; BAR = 4 * B
 # (clipe, início na fonte, duração na saída, velocidade, movimento)
 # movimento: "push" zoom lento para dentro | "pull" zoom para fora | "pan" leve deslocamento | "still"
-SEGS = [("IMG_8531_60", 0.00, 2 * BAR, 0.533, "push"),  # letreiro na fachada em câmera lenta (build da música)
+SEGS = [("IMG_8259", 0.00, 2 * BAR, 1.20, "push"),     # fachada à noite: nome da academia -> logo (abertura)
+        ("IMG_8531", 0.00, BAR, 1.067, "push"),         # letreiro de perto + título "INAUGURAÇÃO DA" + logo
         ("IMG_8249", 0.40, BAR, 1.50, "pan"),            # DROP: porta de vidro com a logo
-        ("IMG_8250", 0.00, BAR, 1.40, "push"),           # área de musculação
+        ("IMG_8250", 0.00, BAR, 1.40, "push"),           # musculação (personal com a camisa) + @
         ("IMG_8250", 4.20, 2 * B, 1.40, "still"),        # (jump cut)
         ("IMG_8526", 0.20, 2 * B, 1.60, "push"),         # sala de bike, janela
         ("IMG_8526", 3.00, BAR, 1.60, "pull"),           # chevrons em neon
         ("IMG_8528", 0.00, 1.5 * BAR, 1.00, "push")]     # logo em neon (final)
+TAG = "@vitorhugo_personaltrainer"; TAG_SEGS = (3, 4)   # marcação no trecho do rapaz com "MUSCULAÇÃO" na camisa
 CUTS = []; t = 0
 for s in SEGS[:-1]: t += s[2]; CUTS.append(round(t, 4))
-DROP = CUTS[0]; DUR = round(t + SEGS[-1][2], 4); FINAL = CUTS[-1]
+DROP = CUTS[1]; DUR = round(t + SEGS[-1][2], 4); FINAL = CUTS[-1]
 if os.environ.get("CUTS_OUT"): json.dump(CUTS, open(os.environ["CUTS_OUT"], "w"))
 if os.environ.get("DUR_ONLY"): print(DUR, DROP); sys.exit()
 
@@ -54,7 +56,7 @@ def put(fr, im, cx, cy, sc, k):
     if k < 0.999: m.putalpha(m.getchannel("A").point(lambda v: int(v * k)))
     fr.alpha_composite(m, (int(cx - w2 / 2), int(cy - h2 / 2)))
 # (início do título, intervalo entre elementos) — no build (2º compasso) e no final sobre o neon
-TITLES = [(BAR, B), (FINAL + 2 * B, B / 2)]
+TITLES = [(CUTS[0], B), (FINAL + 2 * B, B / 2)]
 def title_state(t):
     for ts, st in TITLES:
         end = DROP if ts < DROP else DUR + 1
@@ -69,6 +71,22 @@ def draw_title(fr, t):
         if p <= 0: continue
         sc = (1.35 - 0.35 * ease(p)) if j < 2 else back(p) * 1.0
         put(fr, im, W / 2, cy, sc, min(1, p * 2.5) * out)
+def tag_layer():
+    f = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Bold.otf", 46); d = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+    tw = int(d.textlength(TAG, font=f)); w, h = tw + 64, 92; ar = 22; pad = 30
+    im = Image.new("RGBA", (w + 2 * pad, h + ar + 2 * pad), (0, 0, 0, 0)); sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle((pad, pad + 6, pad + w, pad + h + 6), 22, fill=(0, 0, 0, 120)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)))
+    dd = ImageDraw.Draw(im); dd.rounded_rectangle((pad, pad, pad + w, pad + h), 22, fill=(18, 18, 18, 225))
+    cx = pad + w // 2; dd.polygon([(cx - ar, pad + h - 1), (cx + ar, pad + h - 1), (cx, pad + h + ar)], fill=(18, 18, 18, 225))  # setinha para baixo
+    dd.text((cx, pad + h // 2), TAG, font=f, fill=(255, 255, 255, 255), anchor="mm"); return im
+T_TAG = tag_layer()
+def draw_tag(fr, si, lt, t):
+    if si not in TAG_SEGS: return
+    t0 = sum(SEGS[k][2] for k in range(TAG_SEGS[0])); t1 = t0 + sum(SEGS[k][2] for k in TAG_SEGS)
+    p = (t - t0 - 0.12) / 0.22; out = ease((t1 - t) / 0.1)
+    if p <= 0: return
+    put(fr, T_TAG, W / 2 if si == TAG_SEGS[0] else W * 0.4, 540, back(p) * (0.85 + 0.15 * out), min(1, p * 2) * out)
+
 def title_bg(t):
     """0..1: quanto o fundo fica desfocado/escurecido atrás do título."""
     s = title_state(t)
@@ -121,13 +139,13 @@ def frames():
                 fr = Image.blend(fr, Image.blend(bl, Image.new("RGBA", (W, H), (0, 0, 0, 255)), 0.5), k)
                 for ts, st in TITLES:  # flash quando a logo bate
                     if 0 <= t - (ts + 2 * st) < 0.12: fr = Image.blend(fr, Image.new("RGBA", (W, H), (255, 255, 255, 255)), 0.6 * (1 - (t - ts - 2 * st) / 0.12))
-            draw_title(fr, t)
+            draw_title(fr, t); draw_tag(fr, si, lt, t)
             if t > DUR - 0.35: fr = Image.blend(fr, Image.new("RGBA", (W, H), (0, 0, 0, 255)), (t - (DUR - 0.35)) / 0.35)
             yield t, fr.convert("RGB")
         t0 += dur
 
 if PREVIEW:
-    ts = [float(x) for x in os.environ.get("PREV_TS", "1.0,2.2,2.7,3.3,4.2,6.0,8.0,10.5,12.8,13.6").split(",")]; os.makedirs(PREVIEW, exist_ok=True)
+    ts = [float(x) for x in os.environ.get("PREV_TS", "0.5,1.8,3.3,4.5,5.2,6.5,8.0,9.0,12.0,15.0").split(",")]; os.makedirs(PREVIEW, exist_ok=True)
     for t, fr in frames():
         for x in ts:
             if abs(t - x) < 0.5 / FPS: fr.save(f"{PREVIEW}/f_{x:05.2f}.jpg", quality=88)
