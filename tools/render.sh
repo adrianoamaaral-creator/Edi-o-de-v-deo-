@@ -166,3 +166,13 @@ ffmpeg -v error -y -i "$AW/nar.wav" -af "$VCH,loudnorm=I=-14:TP=-1.5:LRA=9:measu
 ffmpeg -v error -y -i "$AW/voice.wav" -i "$AW/bed.wav" -filter_complex "[1:a]volume=-9dB[m];[0:a]apad,asplit=2[v][sc];[m][sc]sidechaincompress=threshold=0.03:ratio=2.5:attack=40:release=700[md];[v][md]amix=inputs=2:duration=longest:normalize=0,afade=t=out:st=$(python3 -c "print($DUR13-1.2)"):d=1.2,alimiter=limit=0.89" -t "$DUR13" "$AW/mix.wav"
 TIMING="$TM13" python3 -I "$R/tools/mitos_hyaluron.py" "$FD" "$R/assets" - | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -i "$AW/mix.wav" -map 0:v -map 1:a -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart -t "$DUR13" "$R/output/BB_Hyaluron_Pen_Mitos_Narracion_HQ.mp4"
 rm -rf "$AW"
+
+# ---- "Cuidados después del Hyaluron Pen" (sem narração) ----
+AW="$(mktemp -d)"; DUR14=40
+SFX_OUT="$AW/sfx.json" PREV_TS=999 python3 -I "$R/tools/cuidados_hyaluron.py" "$FD" "$R/assets" - "$AW" >/dev/null
+python3 -I "$R/tools/make_music.py" "$DUR14" "$AW/music.wav" >/dev/null
+python3 -I "$R/tools/neon_audio.py" "$AW/sfx.json" "$AW/music.wav" "$AW/mix.wav" "$DUR14"
+M14=$(ffmpeg -hide_banner -i "$AW/mix.wav" -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p')
+w14(){ echo "$M14" | python3 -c "import json,sys;print(json.load(sys.stdin)['$1'])"; }
+python3 -I "$R/tools/cuidados_hyaluron.py" "$FD" "$R/assets" - | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -i "$AW/mix.wav" -map 0:v -map 1:a -af "afade=t=out:st=38.5:d=1.5,loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=$(w14 input_i):measured_TP=$(w14 input_tp):measured_LRA=$(w14 input_lra):measured_thresh=$(w14 input_thresh):offset=$(w14 target_offset):linear=true" -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart -t "$DUR14" "$R/output/BB_Cuidados_Hyaluron_Pen_HQ.mp4"
+rm -rf "$AW"
