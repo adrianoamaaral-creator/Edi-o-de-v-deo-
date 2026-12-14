@@ -1,0 +1,143 @@
+"""Reels a partir de fotos (Ken Burns + legendas no estilo do perfil + encerramento padrão).
+Uso: reel_fotos.py {dia_noite|detalhes_terno|madrinhas} SAIDA.mp4 [--preview DIR]"""
+import sys, os, subprocess
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fl_outro
+
+NOME, OUT = sys.argv[1], sys.argv[2]
+HERE = os.path.dirname(os.path.abspath(__file__)); A = os.path.join(HERE, "..", "assets"); FD = os.path.join(A, "fonts")
+PH = os.path.join(A, "flor_de_lotus", "drive")
+W, H, FPS, XF = 1080, 1920, 30, 0.35
+WHITE = (252, 248, 244)
+
+def corm(sz, w=400, it=False):
+    f = ImageFont.truetype(os.path.join(FD, "CormorantGaramond-Italic[wght].ttf" if it else "CormorantGaramond[wght].ttf"), sz)
+    f.set_variation_by_axes([w]); return f
+def script(s): return ImageFont.truetype(os.path.join(FD, "GreatVibes-Regular.ttf"), s)
+def inter(s, b=False): return ImageFont.truetype(f"/usr/share/fonts/opentype/inter/Inter-{'SemiBold' if b else 'Medium'}.otf", s)
+def ease(t): t = max(0.0, min(1.0, t)); return 1 - (1 - t) ** 3
+def spaced(d, y, t, f, col, sp):
+    tw = sum(d.textlength(c, font=f) + sp for c in t) - sp; x = W / 2 - tw / 2
+    for c in t: d.text((x, y), c, font=f, fill=col); x += d.textlength(c, font=f) + sp
+
+# ---------- estilos de texto: cada um devolve uma lista de linhas (y, desenhar) ----------
+MASC = NOME != "madrinhas"
+ACC = (214, 184, 128) if MASC else (238, 214, 168)   # dourado
+KICK = (214, 184, 128) if MASC else (240, 184, 182)  # pequeno texto em caixa alta
+
+def layer(lines, y0):
+    """lines: [(tipo, texto)] -> camada RGBA com sombra, ancorada a partir de y0"""
+    L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L); y = y0
+    for kind, t in lines:
+        if kind == "kick": spaced(d, y, t, inter(25), KICK + (255,), 10); y += 70
+        elif kind == "script": y += 150; d.text((W / 2, y), t, font=script(170), fill=ACC + (255,), anchor="ms"); y += 30
+        elif kind == "script_big": y += 200; d.text((W / 2 - 15, y), t, font=script(220), fill=ACC + (255,), anchor="ms"); y += 30
+        elif kind == "title": y += 104; d.text((W / 2, y), t, font=corm(104, 500), fill=WHITE + (255,), anchor="ms"); y += 26
+        elif kind == "title_acc": y += 104; d.text((W / 2, y), t, font=corm(104, 600, True), fill=ACC + (255,), anchor="ms"); y += 26
+        elif kind == "sub": y += 56; d.text((W / 2, y), t, font=corm(54, 500, True), fill=WHITE + (245,), anchor="ms"); y += 22
+        elif kind == "gap": y += int(t)
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sh.putalpha(L.getchannel("A").filter(ImageFilter.GaussianBlur(10)).point(lambda v: int(v * 0.65)))
+    sh.alpha_composite(L); return sh, y
+
+# ---------- roteiros: (foto, duração, (cx, cy, h) início, (cx, cy, h) fim, linhas, y do texto) ----------
+# cx, cy em fração da foto; h = altura do recorte em fração da altura da foto (largura = h * 9/16)
+SPECS = {
+ "dia_noite": [
+  ("offwhite_corpo", 3.4, (.50, .50, 1.0), (.50, .40, .78), [("kick", "GUIA DO TRAJE"), ("title", "Casamento"), ("title_acc", "de dia ou de noite?"), ("sub", "qual terno escolher")], 1180),
+  ("terno_preto_andando", 3.0, (.50, .48, .95), (.50, .42, .80), [("kick", "À NOITE"), ("title", "Terno preto"), ("sub", "clássico e elegante para"), ("sub", "cerimônias à noite")], 1190),
+  ("terno_preto_olhar", 2.8, (.50, .55, .95), (.48, .45, .78), [("kick", "À NOITE"), ("title", "Três peças"), ("sub", "o colete deixa o visual"), ("sub", "ainda mais formal")], 1190),
+  ("terno_preto_sorriso", 2.8, (.50, .50, .90), (.50, .45, .75), [("kick", "DICA"), ("title", "Gravata vinho"), ("sub", "ou estampa discreta para"), ("sub", "completar o preto")], 1190),
+  ("offwhite_corpo", 3.0, (.50, .55, .95), (.50, .45, .80), [("kick", "DE DIA"), ("title", "Off-white"), ("sub", "leve e sofisticado para"), ("sub", "casamentos de dia")], 1190),
+  ("offwhite_forro", 2.8, (.55, .50, .95), (.62, .42, .72), [("kick", "DE DIA"), ("title", "Tons claros"), ("sub", "perfeitos para cerimônias"), ("sub", "ao ar livre")], 1190),
+  ("bege_loja", 2.8, (.50, .45, .80), (.50, .40, .66), [("kick", "AO ENTARDECER"), ("title", "Bege"), ("sub", "elegante do pôr do sol"), ("sub", "até a festa")], 1190),
+  ("offwhite_colete", 3.2, (.50, .45, .85), (.50, .38, .70), [("kick", "NA DÚVIDA?"), ("title", "A gente te ajuda"), ("sub", "a escolher o traje certo"), ("sub", "para o seu evento")], 1170),
+ ],
+ "detalhes_terno": [
+  ("terno_preto_forro", 3.2, (.50, .50, 1.0), (.45, .50, .85), [("kick", "FLOR DE LÓTUS · TRAJES"), ("title", "Os detalhes"), ("title_acc", "do terno"), ("sub", "que fazem a diferença")], 1150),
+  ("terno_preto_forro", 2.8, (.32, .60, .62), (.30, .66, .48), [("kick", "DETALHE 01"), ("title", "O forro"), ("sub", "estampado: charme por dentro")], 1270),
+  ("terno_preto_colete", 2.8, (.50, .55, .80), (.50, .62, .60), [("kick", "DETALHE 02"), ("title", "Os botões"), ("sub", "acabamento em tom madeira")], 1270),
+  ("terno_preto_olhar", 2.8, (.45, .62, .62), (.42, .68, .46), [("kick", "DETALHE 03"), ("title", "O punho"), ("sub", "a camisa sempre à mostra")], 1270),
+  ("terno_preto_sorriso", 2.8, (.60, .48, .62), (.64, .50, .46), [("kick", "DETALHE 04"), ("title", "O lenço"), ("sub", "o toque final no bolso")], 1270),
+  ("terno_preto_colete", 2.8, (.50, .35, .70), (.50, .30, .52), [("kick", "DETALHE 05"), ("title", "A gravata"), ("sub", "nó alinhado, estampa discreta")], 1270),
+  ("offwhite_colete", 2.8, (.50, .38, .70), (.50, .34, .55), [("kick", "DETALHE 06"), ("title", "O colete"), ("sub", "três peças, elegância completa")], 1270),
+  ("offwhite_forro", 3.0, (.62, .40, .70), (.66, .36, .55), [("kick", "DETALHE 07"), ("title", "Forro acetinado"), ("sub", "caimento e conforto")], 1270),
+ ],
+ "madrinhas": [
+  ("loja_cores", 3.4, (.50, .50, 1.0), (.50, .45, .82), [("script_big", "Madrinhas"), ("title", "a noiva escolhe a cor"), ("sub", "você escolhe o modelo")], 1060),
+  ("manequins_azul", 3.6, (.22, .50, 1.0), (.78, .50, 1.0), [("kick", "PALETA AZUL-MARINHO"), ("script", "Mesma cor,"), ("sub", "modelos diferentes")], 1200),
+  ("manequins_azul", 2.2, (.16, .45, .78), (.16, .43, .70), [("kick", "AZUL-MARINHO"), ("script", "Paetê"), ("sub", "brilho para a noite")], 1270),
+  ("manequins_azul", 2.2, (.32, .50, .82), (.32, .48, .74), [("kick", "AZUL-MARINHO"), ("script", "Manga em tule"), ("sub", "romântico e delicado")], 1270),
+  ("manequins_azul", 2.2, (.52, .48, .82), (.52, .46, .74), [("kick", "AZUL-MARINHO"), ("script", "Glitter"), ("sub", "cintilante na medida")], 1270),
+  ("manequins_azul", 2.2, (.76, .50, .85), (.76, .48, .77), [("kick", "AZUL-MARINHO"), ("script", "Ombro a ombro"), ("sub", "com fenda e manga em tule")], 1270),
+  ("manequins_verde", 3.6, (.30, .40, .70), (.70, .40, .70), [("kick", "PALETA VERDE"), ("script", "Mesma cor,"), ("sub", "estilos para cada madrinha")], 1200),
+  ("manequins_verde", 2.2, (.16, .45, .55), (.16, .44, .50), [("kick", "VERDE"), ("script", "Cetim"), ("sub", "frente única e caimento fluido")], 1270),
+  ("manequins_verde", 2.2, (.38, .45, .55), (.38, .44, .50), [("kick", "VERDE"), ("script", "Recorte"), ("sub", "cintura à mostra com brilho")], 1270),
+  ("manequins_verde", 2.2, (.59, .45, .55), (.59, .44, .50), [("kick", "VERDE"), ("script", "Babados"), ("sub", "decote V e movimento")], 1270),
+  ("manequins_verde", 2.2, (.83, .45, .55), (.83, .44, .50), [("kick", "VERDE"), ("script", "Manga em tule"), ("sub", "ombro a ombro com brilho")], 1270),
+  ("loja_cores", 3.4, (.30, .45, .85), (.60, .45, .85), [("kick", "NA FLOR DE LÓTUS"), ("script", "Todas as cores"), ("sub", "e modelos para cada madrinha")], 1200),
+ ],
+}
+SHOTS = SPECS[NOME]
+if MASC: fl_outro.usar_tema_masculino()
+
+_cache = {}
+def photo(name):
+    if name not in _cache:
+        im = Image.open(os.path.join(PH, name + ".jpg")).convert("RGB")
+        im = ImageEnhance.Color(im).enhance(1.05); _cache[name] = ImageEnhance.Contrast(im).enhance(1.04)
+    return _cache[name]
+GRAD = Image.new("RGBA", (W, H), (0, 0, 0, 0)); _g = ImageDraw.Draw(GRAD)
+for y in range(H):
+    k = max(0.0, min(1.0, (y - 950) / 600)); top = max(0.0, 1 - y / 260)
+    _g.line((0, y, W, y), fill=(8, 8, 10, int(185 * k ** 1.2 + 90 * top ** 1.6)))
+LAYERS = [layer(s[4], s[5])[0] for s in SHOTS]
+
+def shot_frame(i, lt):
+    name, dur, a, b, _, _ = SHOTS[i]; im = photo(name); pw, ph = im.size
+    u = lt / (dur + XF); u = u * u * (3 - 2 * u)  # suave
+    cx, cy, h = [a[j] + (b[j] - a[j]) * u for j in range(3)]
+    ch = h * ph; cw = ch * W / H
+    if cw > pw: cw = pw; ch = cw * H / W
+    x0 = min(max(cx * pw - cw / 2, 0), pw - cw); y0 = min(max(cy * ph - ch / 2, 0), ph - ch)
+    fr = im.resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + cw, y0 + ch)).convert("RGBA")
+    fr.alpha_composite(GRAD)
+    al = min(ease((lt - 0.25) / 0.6), 1 - ease((lt - (dur - 0.35)) / 0.35))
+    if al > 0:
+        Lr = LAYERS[i]; dy = int(28 * (1 - al))
+        La = Lr.copy(); La.putalpha(Lr.getchannel("A").point(lambda v: int(v * al)))
+        fr.alpha_composite(La, (0, dy) if dy else (0, 0))
+    return fr.convert("RGB")
+
+# linha do tempo com sobreposição XF entre cenas
+starts, t = [], 0.0
+for s in SHOTS: starts.append(t); t += s[1]
+OUT_START = t; TOTAL = t + fl_outro.OUTRO
+def frame(T):
+    for i in range(len(SHOTS)):
+        s0 = starts[i]; e0 = s0 + SHOTS[i][1]
+        if s0 <= T < e0:
+            return shot_frame(i, T - s0)
+    return fl_outro.outro_frame(T - OUT_START)
+def frame_x(T):
+    """com transição: os últimos XF s de cada cena se fundem com o início da próxima"""
+    base = frame(T)
+    for i in range(len(SHOTS)):
+        e0 = starts[i] + SHOTS[i][1]
+        if e0 <= T < e0 + XF:
+            prev = shot_frame(i, T - starts[i])
+            return Image.blend(prev, base, (T - e0) / XF)
+    return base
+
+if "--preview" in sys.argv:
+    pd = sys.argv[sys.argv.index("--preview") + 1]; os.makedirs(pd, exist_ok=True)
+    th = [shot_frame(i, SHOTS[i][1] * 0.6).resize((216, 384)) for i in range(len(SHOTS))] + [fl_outro.outro_frame(5.5).convert("RGB").resize((216, 384))]
+    sh = Image.new("RGB", (216 * min(7, len(th)), 384 * ((len(th) + 6) // 7)))
+    for k, x in enumerate(th): sh.paste(x, (216 * (k % 7), 384 * (k // 7)))
+    sh.save(os.path.join(pd, f"{NOME}.jpg")); sys.exit()
+
+p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                      "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", OUT], stdin=subprocess.PIPE)
+for n in range(int(TOTAL * FPS)): p.stdin.write(frame_x(n / FPS).tobytes())
+p.stdin.close(); p.wait(); print(f"{TOTAL:.2f}")
