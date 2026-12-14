@@ -10,22 +10,31 @@ SERIF = "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"
 SANS = "/usr/share/fonts/opentype/inter/Inter-Regular.otf"
 SANSB = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 SANSSB = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
+CORM = os.path.join(HERE, "..", "assets", "fonts", "CormorantGaramond[wght].ttf")
+CORMI = os.path.join(HERE, "..", "assets", "fonts", "CormorantGaramond-Italic[wght].ttf")
 _F = {}
-def font(p, s):
-    if (p, s) not in _F: _F[p, s] = ImageFont.truetype(p, s)
-    return _F[p, s]
+def font(p, s, w=None):
+    if (p, s, w) not in _F:
+        f = ImageFont.truetype(p, s)
+        if w: f.set_variation_by_axes([{b"Light": 300, b"Regular": 400, b"Medium": 500, b"SemiBold": 600}[w]])
+        _F[p, s, w] = f
+    return _F[p, s, w]
 
-# identidade Flor de Lótus: preto + rosé
-BG1, BG2 = (24, 17, 20), (6, 5, 6)
-INK = (246, 230, 226)
-ROSE = (221, 141, 142)
-ROSE_D = (178, 92, 98)
-ROSE_DIM = (80, 56, 60)
-CARD = (250, 243, 241)
-CARD_INK = (70, 34, 46)
-WINE = (150, 28, 72)
-SUIT = (46, 46, 56)
-NO = (176, 48, 64)
+# estética clean: fundo off-white, texto grafite, detalhes em rosé suave
+BG1 = BG2 = (250, 247, 245)
+INK = (58, 50, 52)          # texto principal
+GREY = (128, 118, 118)      # texto secundário
+HAIR = (226, 214, 212)      # linhas finas
+ROSE = (200, 132, 134)      # rosé de destaque
+ROSE_D = (188, 128, 130)    # traços/setas nas ilustrações
+ROSE_DIM = (232, 222, 220)
+CARD = (243, 237, 235)      # painel da ilustração (sem borda)
+CARD_INK = (92, 82, 84)
+WINE = (150, 62, 82)
+SUIT = (64, 64, 74)
+NO = (196, 96, 100)
+DRESS = (226, 172, 170)
+OK = (122, 160, 132)
 
 def ease(t): t = max(0.0, min(1.0, t)); return 1 - (1 - t) ** 3
 def ease_io(t): t = max(0.0, min(1.0, t)); return t * t * (3 - 2 * t)
@@ -38,10 +47,7 @@ def make_bg():
     g = Image.new("RGB", (1, H))
     for y in range(H):
         k = y / (H - 1); g.putpixel((0, y), tuple(int(lerp(BG1[i], BG2[i], k)) for i in range(3)))
-    im = g.resize((W, H)).convert("RGBA")
-    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
-    d.ellipse((-300, -200, 700, 700), fill=ROSE + (40,)); d.ellipse((600, 1300, 1500, 2200), fill=ROSE + (26,))
-    return Image.alpha_composite(im, ov.filter(ImageFilter.GaussianBlur(120)))
+    return g.resize((W, H)).convert("RGBA")
 BG = make_bg()
 
 def petal_poly(cx, cy, ang, h, w):
@@ -86,7 +92,7 @@ def hanger(d, cx, cy, s, a):
     c = A((150, 120, 100), a); w = int(12 * s)
     d.arc((cx - 34 * s, cy - 70 * s, cx + 34 * s, cy - 2 * s), 180, 30, fill=c, width=w)
     d.line([(cx, cy), (cx - 200 * s, cy + 120 * s), (cx + 200 * s, cy + 120 * s), (cx, cy)], fill=c, width=w, joint="curve")
-def dress(d, cx, top, s, a, col=ROSE):
+def dress(d, cx, top, s, a, col=DRESS):
     """vestido longo: alças, corpete, cintura e saia evasê (top = altura do decote)"""
     c = A(col, a); dk = A(tuple(int(v * 0.8) for v in col), a)
     d.line([(cx - 70 * s, top), (cx - 60 * s, top - 90 * s)], fill=dk, width=int(10 * s))
@@ -112,7 +118,7 @@ def jacket(d, cx, top, s, a, open_=0.0):
         for k in (-1, 1): d.line([(cx + k * g, top + 330 * s), (cx + k * (g + 30 * s), top + 560 * s)], fill=lp, width=int(8 * s))
 def check_icon(d, c, r, a):
     if a <= 0: return
-    d.ellipse((c[0] - r, c[1] - r, c[0] + r, c[1] + r), fill=A((70, 140, 96), a))
+    d.ellipse((c[0] - r, c[1] - r, c[0] + r, c[1] + r), fill=A(OK, a))
     d.line([(c[0] - r * .45, c[1]), (c[0] - r * .1, c[1] + r * .38), (c[0] + r * .5, c[1] - r * .38)], fill=A((255, 255, 255), a), width=int(r * .24))
 def prohibit(d, c, r, prog, a=1.0):
     """círculo de 'não faça' desenhado aos poucos"""
@@ -131,7 +137,7 @@ def arrow(d, p0, p1, a, col=ROSE_D, w=10):
     d.polygon([(x, y), (x - L * math.cos(ang - .5), y - L * math.sin(ang - .5)), (x - L * math.cos(ang + .5), y - L * math.sin(ang + .5))], fill=c)
 
 def sc_cabide(d, lt):
-    d.line([(260, 420), (1620, 420)], fill=A((160, 140, 128), ease(lt / 0.4)), width=18)
+    d.line([(260, 420), (1620, 420)], fill=A((170, 156, 148), ease(lt / 0.4)), width=14)
     for k, (cx, kind) in enumerate(((620, "v"), (1260, "t"))):
         e = back((lt - 0.3 - 0.35 * k) / 0.7); a = ease((lt - 0.3 - 0.35 * k) / 0.3)
         if a <= 0: continue
@@ -146,9 +152,9 @@ def sc_perfume(d, lt):
     for k, x in enumerate(xs):
         e = back((lt - 0.3 - 0.7 * k) / 0.5); a = ease((lt - 0.3 - 0.7 * k) / 0.25)
         if a <= 0: continue
-        d.ellipse((x - 230 * e, y - 230 * e, x + 230 * e, y + 230 * e), fill=A((243, 224, 222), a))
+        d.ellipse((x - 230 * e, y - 230 * e, x + 230 * e, y + 230 * e), fill=A((250, 247, 245), a))
         if k == 0:  # frasco de perfume com borrifo
-            d.rounded_rectangle((x - 80, y - 40, x + 80, y + 150), radius=30, fill=A((230, 180, 186), a), outline=A(ROSE_D, a), width=8)
+            d.rounded_rectangle((x - 80, y - 40, x + 80, y + 150), radius=30, fill=A(DRESS, a), outline=A(ROSE_D, a), width=8)
             d.rectangle((x - 30, y - 100, x + 30, y - 40), fill=A(ROSE_D, a)); d.rectangle((x - 12, y - 130, x + 50, y - 100), fill=A(CARD_INK, a))
             for j in range(9):
                 ph = (lt * 1.6 + j * 0.13) % 1.0; ang = -0.6 + 0.15 * (j % 5)
@@ -185,17 +191,17 @@ def sc_mesa(d, lt):
     if dp >= 1: d.ellipse((cx + 130, 1520, cx + 200, 1560), fill=A(WINE, min(1, dp - 1 + 0.7)))
     check_icon(d, (1460, 1460), 56, back((lt - 2.1) / 0.45))
 def chair(d, cx, cy, a):
-    c = A((130, 96, 78), a)
+    c = A((168, 140, 124), a)
     d.rounded_rectangle((cx - 230, cy - 420, cx + 230, cy - 60), radius=40, outline=c, width=22)
     d.rectangle((cx - 270, cy - 60, cx + 270, cy), fill=c)
     for k in (-1, 1): d.line([(cx + k * 230, cy), (cx + k * 250, cy + 300)], fill=c, width=22)
 def sc_sentar(d, lt):
-    chair(d, 940, 1500, ease(lt / 0.4))
+    chair(d, 940, 1380, ease(lt / 0.4))
     a1 = ease((lt - 0.4) / 0.4); a2 = ease((lt - 1.5) / 0.4)
     if a1 > 0:
         dress(d, 470, 600, 0.95, a1)
         sw = ease_io((lt - 0.8) / 0.6)
-        arrow(d, (300, 1300), (640, 1300 + 60 * sw), sw, ROSE_D, 10)
+        arrow(d, (300, 1240), (640, 1240 + 60 * sw), sw, ROSE_D, 10)
     if a2 > 0:
         jacket(d, 1420, 560, 0.85, a2, ease_io((lt - 1.9) / 0.6))
 def washer(d, cx, cy, a):
@@ -220,8 +226,8 @@ def sc_lavar(d, lt):
         check_icon(d, (1100, 1380), 46, back((lt - 2.3) / 0.45))
 def sc_mancha(d, lt):
     a = ease(lt / 0.4)
-    d.rounded_rectangle((330, 400, 1550, 1500), radius=60, fill=A((236, 196, 200), a))
-    for k in range(3): d.line([(330 + k * 260, 400), (330 + k * 260 + 500, 1500)], fill=A((248, 220, 222), a * 0.8), width=40)
+    d.rounded_rectangle((330, 400, 1550, 1500), radius=60, fill=A((236, 206, 206), a))
+    for k in range(3): d.line([(330 + k * 260, 400), (330 + k * 260 + 500, 1500)], fill=A((243, 222, 222), a * 0.8), width=40)
     s = ease((lt - 0.5) / 0.6)
     if s > 0:
         blob = [(940 + (110 + 30 * math.sin(i * 1.7)) * s * math.cos(2 * math.pi * i / 16), 900 + (100 + 26 * math.cos(i * 2.3)) * s * math.sin(2 * math.pi * i / 16)) for i in range(16)]
@@ -241,9 +247,9 @@ def calendar(d, cx, cy, a, lt):
             x = cx - 200 + c * 100; y = cy - 80 + r * 90
             d.ellipse((x - 14, y - 14, x + 14, y + 14), fill=A((200, 190, 190), a))
     x = cx; y = cy - 80 + 2 * 90
-    d.ellipse((x - 46, y - 46, x + 46, y + 46), outline=A(NO if False else (70, 140, 96), a), width=0)
+    d.ellipse((x - 46, y - 46, x + 46, y + 46), outline=A(NO if False else OK, a), width=0)
     ring = ease((lt - 0.8) / 0.6)
-    if ring > 0: d.arc((x - 50, y - 50, x + 50, y + 50), -90, -90 + 360 * ring, fill=A((70, 140, 96), a), width=12)
+    if ring > 0: d.arc((x - 50, y - 50, x + 50, y + 50), -90, -90 + 360 * ring, fill=A(OK, a), width=12)
 def sc_devolver(d, lt):
     a = ease(lt / 0.4); calendar(d, 560, 900, a, lt)
     b = back((lt - 0.9) / 0.6); ab = ease((lt - 0.9) / 0.3)
@@ -292,12 +298,14 @@ def with_alpha(layer, a):
     layer.putalpha(layer.getchannel("A").point(lambda v: int(v * max(0, a)))); return layer
 def pill(d, x, y, text, a):
     if a <= 0: return
-    f = font(SANSB, 36); tw = d.textlength(text, font=f); pw, ph = tw + 56, 70
-    d.rounded_rectangle((x - pw / 2, y - ph / 2, x + pw / 2, y + ph / 2), radius=35, fill=ROSE_D + (int(255 * a),))
-    d.text((x, y), text, font=f, fill=(255, 255, 255, int(255 * a)), anchor="mm")
+    f = font(CORMI, 44, b"Medium"); tw = d.textlength(text, font=f)
+    d.text((x, y), text, font=f, fill=INK + (int(255 * a),), anchor="mm")
+    g = 40 * ease(a)
+    for k in (-1, 1):
+        x0 = x + k * (tw / 2 + 26); d.line((x0, y + 2, x0 + k * g, y + 2), fill=ROSE + (int(255 * a),), width=2)
 
 CARD_BASE = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-ImageDraw.Draw(CARD_BASE).rounded_rectangle((CX0, CY0, CX0 + CW, CY0 + CH), radius=60, fill=CARD + (255,), outline=ROSE + (255,), width=4)
+ImageDraw.Draw(CARD_BASE).rounded_rectangle((CX0, CY0, CX0 + CW, CY0 + CH), radius=36, fill=CARD + (255,))
 def card_layer(t):
     card = CARD_BASE.copy()
     ts = t - T_STEPS
@@ -309,8 +317,8 @@ def card_layer(t):
         card.alpha_composite(with_alpha(il, fade), (CX0, CY0))
         d = ImageDraw.Draw(card); ps = STEPS[i]["pills"]
         for k, ptxt in enumerate(ps):
-            y = CY0 + CH - 80 - (len(ps) - 1 - k) * 86
-            pill(d, W / 2, y, ptxt, ease((lt - 2.2 - 0.3 * k) / 0.4) * fade)
+            y = CY0 + CH - 70 - (len(ps) - 1 - k) * 66
+            pill(d, W / 2, y, ptxt.replace("  ·  ", " · "), ease((lt - 2.2 - 0.3 * k) / 0.4) * fade)
     elif ts < 0:  # cartão de abertura com cabide, vestido e terno
         lt = ts + OVER
         il = Image.new("RGBA", (CW * 2, CH * 2), (0, 0, 0, 0)); sc_cabide(ImageDraw.Draw(il), lt + 0.0)
@@ -319,20 +327,20 @@ def card_layer(t):
 
 def frame(t):
     im = BG.copy()
-    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); floating_petals(ImageDraw.Draw(ov), t); im.alpha_composite(ov)
     L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
     if t < INTRO:
-        put_logo(L, 940, W / 2, 760, ease(t / 0.5), ease((t - 0.1) / 1.3) * 1.15)
-        a2 = ease((t - 0.9) / 0.6); dy = 40 * (1 - a2)
-        spaced(d, 980 + dy, "GUIA DE CUIDADOS", font(SANSB, 30), ROSE + (int(255 * a2),), 8)
-        spaced(d, 1040 + dy, "TRAJE", font(SANSB, 116), INK + (int(255 * a2),), 10)
-        spaced(d, 1172 + dy, "ALUGADO", font(SANSB, 116), INK + (int(255 * a2),), 10)
+        put_logo(L, 620, W / 2, 640, ease(t / 0.5), ease((t - 0.1) / 1.3) * 1.15)
+        a2 = ease((t - 0.9) / 0.6); dy = 30 * (1 - a2)
+        spaced(d, 850 + dy, "GUIA DE CUIDADOS", font(SANS, 28), ROSE + (int(255 * a2),), 10)
+        ctext(d, 910 + dy, "Traje alugado", font(CORM, 132, b"Regular"), INK + (int(255 * a2),))
+        al = ease((t - 1.2) / 0.6)
+        d.line((W / 2 - 70 * al, 1110, W / 2 + 70 * al, 1110), fill=ROSE + (255,), width=2)
         a3 = ease((t - 1.4) / 0.6)
-        ctext(d, 1390, "Vestido ou terno:\ncomo cuidar e aproveitar sem preocupação", font(SANS, 40), INK + (int(210 * a3),), 12)
+        ctext(d, 1160, "vestido ou terno: como cuidar\ne aproveitar sem preocupação", font(CORMI, 50, b"Regular"), GREY + (int(255 * a3),), 10)
         im.alpha_composite(with_alpha(L, 1 - ease((t - INTRO + 0.35) / 0.35)))
         return im.convert("RGB")
     if t < DUR - OUTRO + 0.6:
-        put_logo(L, 420, W / 2, 175)
+        put_logo(L, 300, W / 2, 170)
         ck = back((t - INTRO) / 0.6)
         card = card_layer(t)
         if ck < 1:
@@ -343,43 +351,43 @@ def frame(t):
         ts = t - T_STEPS
         if ts < 0:
             a = ease((t - INTRO - 0.3) / 0.6)
-            ctext(d, 330, "Do provador à devolução,\nconfira estes 7 cuidados", font(SERIF, 56), INK + (int(255 * a),), 14)
+            ctext(d, 320, "Do provador à devolução,\nconfira estes 7 cuidados", font(CORM, 64, b"Regular"), INK + (int(255 * a),), 8)
         elif ts < TS_TOTAL:
             i, lt, SD = step_at(ts); st = STEPS[i]
             fo = 1 - ease((lt - SD + 0.3) / 0.3)
-            kb = back(lt / 0.45); r = 46 * kb
-            if r > 1:
-                d.ellipse((W / 2 - r, 290 - r, W / 2 + r, 290 + r), fill=ROSE + (int(255 * fo),))
-                d.text((W / 2, 290), str(i + 1), font=font(SANSB, int(max(8, 50 * kb))), fill=BG2 + (int(255 * fo),), anchor="mm")
-            at = ease((lt - 0.15) / 0.4) * fo; dy = 26 * (1 - ease((lt - 0.15) / 0.4))
-            spaced(d, 362 + dy, st["title"].upper(), font(SANSB, 48), ROSE + (int(255 * at),), 3)
+            an = ease(lt / 0.4) * fo
+            spaced(d, 262, f"{i + 1:02d}  /  07", font(SANS, 26), ROSE + (int(255 * an),), 6)
+            at = ease((lt - 0.15) / 0.4) * fo; dy = 20 * (1 - ease((lt - 0.15) / 0.4))
+            ctext(d, 304 + dy, st["title"], font(CORM, 80, b"Medium"), INK + (int(255 * at),))
             at2 = ease((lt - 0.35) / 0.4) * fo
-            ctext(d, 436 + dy, st["sub"], font(SANS, 38), INK + (int(235 * at2),), 10)
+            ctext(d, 420 + dy, st["sub"], font(SANS, 34), GREY + (int(255 * at2),), 10)
+            seg, gap = 64, 14; x0 = W / 2 - (N * seg + (N - 1) * gap) / 2
             for j in range(N):
-                x = W / 2 + (j - (N - 1) / 2) * 50; rr = 11 if j == i else 8
-                d.ellipse((x - rr, 1745 - rr, x + rr, 1745 + rr), fill=(ROSE if j <= i else ROSE_DIM) + (255,))
+                x = x0 + j * (seg + gap)
+                d.line((x, 1745, x + seg, 1745), fill=(ROSE if j <= i else HAIR) + (255,), width=3)
         out = 1 - ease((t - (DUR - OUTRO + 0.2)) / 0.4)
         im.alpha_composite(with_alpha(card, out)); im.alpha_composite(with_alpha(L, out))
         if not (out < 1 and t >= DUR - OUTRO + 0.2):
             return im.convert("RGB")
     lt = t - (DUR - OUTRO + 0.4)
     L2 = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d2 = ImageDraw.Draw(L2)
-    put_logo(L2, int(800 + 40 * ease(lt / 3)), W / 2, 470, ease(lt / 0.6), ease(lt / 1.2) * 1.15)
+    put_logo(L2, int(560 + 20 * ease(lt / 3)), W / 2, 470, ease(lt / 0.6), ease(lt / 1.2) * 1.15)
     a2 = ease((lt - 0.5) / 0.6); dy = 30 * (1 - a2)
-    ctext(d2, 640 + dy, "Cuidou bem,\naproveitou muito.", font(SERIF, 62), INK + (int(255 * a2),), 14)
+    ctext(d2, 620 + dy, "Cuidou bem,\naproveitou muito.", font(CORMI, 76, b"Regular"), INK + (int(255 * a2),), 6)
     a = ease((lt - 1.0) / 0.6)
-    d2.line((W / 2 - 160 * a, 840, W / 2 + 160 * a, 840), fill=ROSE + (int(200 * a),), width=3)
+    d2.line((W / 2 - 70 * a, 840, W / 2 + 70 * a, 840), fill=ROSE + (int(255 * a),), width=2)
     X0, IX = 230, 170
     rows = [
-        ("ig", 935, [("@flordelotusvestidos", font(SANSB, 46), ROSE)]),
-        ("pin", 1060, [("Rua Minas Gerais, nº 1188 – Centro", font(SANS, 38), INK), ("Cristalina – Goiás", font(SANS, 38), INK)]),
-        ("phone", 1215, [("(61) 99255-1874", font(SANSSB, 42), INK)]),
-        ("clock", 1335, [("Segunda a sexta-feira", font(SANS, 38), INK), ("das 13h30 às 17h30", font(SANS, 38), INK)]),
+        ("ig", 935, [("@flordelotusvestidos", font(SANSSB, 42), ROSE)]),
+        ("pin", 1060, [("Rua Minas Gerais, nº 1188 – Centro", font(SANS, 36), INK), ("Cristalina – Goiás", font(SANS, 36), INK)]),
+        ("phone", 1215, [("(61) 99255-1874", font(SANS, 40), INK)]),
+        ("clock", 1335, [("Segunda a sexta-feira", font(SANS, 36), INK), ("das 13h30 às 17h30", font(SANS, 36), INK)]),
     ]
     for k, (ic, y, lines) in enumerate(rows):
         ak = ease((lt - ROW_T[k]) / 0.5)
         if ak <= 0: continue
         A_ = int(255 * ak); dx = 30 * (1 - ak); c = ROSE + (A_,)
+        if k: d2.line((X0 + dx, y - 34, W - 170, y - 34), fill=HAIR + (A_,), width=2)
         cx, cy = IX + dx, y + 26
         if ic == "ig":
             d2.rounded_rectangle((cx - 24, cy - 24, cx + 24, cy + 24), radius=13, outline=c, width=5)
@@ -397,8 +405,8 @@ def frame(t):
         for txt, f, col in lines:
             d2.text((X0 + dx, yy), txt, font=f, fill=col + (A_,)); yy += f.size + 16
     a3 = ease((lt - BTN_T) / 0.6); pw, ph, y0 = 560, 96, 1560
-    d2.rounded_rectangle((W / 2 - pw / 2, y0, W / 2 + pw / 2, y0 + ph), radius=48, fill=ROSE + (int(255 * a3),))
-    d2.text((W / 2, y0 + ph / 2), "Salve e compartilhe", font=font(SANSSB, 40), fill=BG2 + (int(255 * a3),), anchor="mm")
+    d2.rounded_rectangle((W / 2 - pw / 2, y0, W / 2 + pw / 2, y0 + ph), radius=48, outline=ROSE + (int(255 * a3),), width=3)
+    d2.text((W / 2, y0 + ph / 2), "Salve e compartilhe", font=font(SANS, 36), fill=ROSE + (int(255 * a3),), anchor="mm")
     im.alpha_composite(L2)
     return im.convert("RGB")
 
