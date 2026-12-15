@@ -176,3 +176,15 @@ M14=$(ffmpeg -hide_banner -i "$AW/mix.wav" -af loudnorm=I=-16:TP=-1.5:LRA=11:pri
 w14(){ echo "$M14" | python3 -c "import json,sys;print(json.load(sys.stdin)['$1'])"; }
 python3 -I "$R/tools/cuidados_hyaluron.py" "$FD" "$R/assets" - | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -i "$AW/mix.wav" -map 0:v -map 1:a -af "afade=t=out:st=38.5:d=1.5,loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=$(w14 input_i):measured_TP=$(w14 input_tp):measured_LRA=$(w14 input_lra):measured_thresh=$(w14 input_thresh):offset=$(w14 target_offset):linear=true" -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart -t "$DUR14" "$R/output/BB_Cuidados_Hyaluron_Pen_HQ.mp4"
 rm -rf "$AW"
+
+# ---- Série (sem narração): vs_aguja, vs_hidragloss, glosario ----
+for ST in vs_aguja vs_hidragloss glosario; do
+  AW="$(mktemp -d)"; D=$(STORY=$ST DUR_ONLY=1 python3 -I "$R/tools/serie_hyaluron.py" "$FD" "$R/assets" -)
+  STORY=$ST SFX_OUT="$AW/sfx.json" PREV_TS=999 python3 -I "$R/tools/serie_hyaluron.py" "$FD" "$R/assets" - "$AW" >/dev/null
+  python3 -I "$R/tools/make_music.py" "$D" "$AW/music.wav" >/dev/null
+  python3 -I "$R/tools/neon_audio.py" "$AW/sfx.json" "$AW/music.wav" "$AW/mix.wav" "$D"
+  M=$(ffmpeg -hide_banner -i "$AW/mix.wav" -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p')
+  w(){ echo "$M" | python3 -c "import json,sys;print(json.load(sys.stdin)['$1'])"; }
+  STORY=$ST python3 -I "$R/tools/serie_hyaluron.py" "$FD" "$R/assets" - | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -i "$AW/mix.wav" -map 0:v -map 1:a -af "afade=t=out:st=$(python3 -c "print($D-1.5)"):d=1.5,loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=$(w input_i):measured_TP=$(w input_tp):measured_LRA=$(w input_lra):measured_thresh=$(w input_thresh):offset=$(w target_offset):linear=true" -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart -t "$D" "$R/output/BB_Serie_${ST}_HQ.mp4"
+  rm -rf "$AW"
+done
