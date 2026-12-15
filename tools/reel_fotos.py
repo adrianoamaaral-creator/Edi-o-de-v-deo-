@@ -1,5 +1,5 @@
 """Reels a partir de fotos (Ken Burns + legendas no estilo do perfil + encerramento padrão).
-Uso: reel_fotos.py {dia_noite|detalhes_terno|madrinhas} SAIDA.mp4 [--preview DIR]"""
+Uso: reel_fotos.py {dia_noite|detalhes_terno|madrinhas|loja_completa} SAIDA.mp4 [--preview DIR]"""
 import sys, os, subprocess
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -22,7 +22,7 @@ def spaced(d, y, t, f, col, sp):
     for c in t: d.text((x, y), c, font=f, fill=col); x += d.textlength(c, font=f) + sp
 
 # ---------- estilos de texto: cada um devolve uma lista de linhas (y, desenhar) ----------
-MASC = NOME != "madrinhas"
+MASC = NOME not in ("madrinhas", "loja_completa")
 ACC = (214, 184, 128) if MASC else (238, 214, 168)   # dourado
 KICK = (214, 184, 128) if MASC else (240, 184, 182)  # pequeno texto em caixa alta
 
@@ -78,9 +78,20 @@ SPECS = {
   ("manequins_verde", 2.2, (.83, .45, .55), (.83, .44, .50), [("kick", "VERDE"), ("script", "Manga em tule"), ("sub", "ombro a ombro com brilho")], 1270),
   ("loja_cores", 3.4, (.30, .45, .85), (.60, .45, .85), [("kick", "NA FLOR DE LÓTUS"), ("script", "Todas as cores"), ("sub", "e modelos para cada madrinha")], 1200),
  ],
+ "loja_completa": [
+  ("../vitrine_vestidos", 3.6, (.50, .48, 1.0), (.50, .42, .82), [("kick", "CRISTALINA · GOIÁS"), ("script", "Você encontrou"), ("title", "a loja completa"), ("sub", "para o seu traje de festa")], 1020),
+  ("loja_cores", 3.2, (.25, .45, 1.0), (.75, .45, 1.0), [("kick", "VESTIDOS DE FESTA"), ("script", "Todas as cores"), ("sub", "e modelos para cada ocasião")], 1200),
+  ("manequins_azul", 3.0, (.30, .48, 1.0), (.70, .48, 1.0), [("kick", "MADRINHAS"), ("script", "Cor da noiva"), ("sub", "vários modelos na mesma paleta")], 1200),
+  ("madrinha_azul_dourado", 2.8, (.50, .45, .95), (.50, .38, .78), [("kick", "FORMATURAS E CASAMENTOS"), ("script", "Brilho e elegância"), ("sub", "para convidadas e formandas")], 1200),
+  ("manequins_verde", 2.8, (.70, .42, .80), (.35, .42, .80), [("kick", "DO CETIM AO PAETÊ"), ("script", "Do seu jeito"), ("sub", "longos, fluidos e com brilho")], 1200),
+  ("terno_preto_andando", 2.8, (.50, .48, .95), (.50, .40, .78), [("kick", "PARA ELES"), ("title", "Ternos completos"), ("sub", "com colete, gravata e acessórios")], 1200),
+  ("bege_loja", 2.8, (.50, .45, .85), (.50, .38, .68), [("kick", "DE DIA OU DE NOITE"), ("title", "Do clássico ao claro"), ("sub", "o traje certo para o evento")], 1200),
+  ("loja_cores", 3.4, (.50, .48, .80), (.50, .46, 1.0), [("kick", "FLOR DE LÓTUS"), ("script", "Tudo num só lugar"), ("sub", "venha provar o seu")], 1200),
+ ],
 }
 SHOTS = SPECS[NOME]
 if MASC: fl_outro.usar_tema_masculino()
+if NOME == "loja_completa": fl_outro.TXT.update(tag="Vestidos de festa e ternos", cta="Venha conhecer a loja")
 
 _cache = {}
 def photo(name):
