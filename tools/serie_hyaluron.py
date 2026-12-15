@@ -145,8 +145,8 @@ CMP = {
  "vs_aguja": dict(k="Comparativa", t1="Hyaluron Pen", t2="vs.", t3="relleno con aguja", L="Hyaluron Pen", Rn="Con aguja", Lc=ROSE, Rc=BEIGE, Rt=INK,
      icons=(icon_pen, icon_syr),
      rows=[("Técnica", "Presión,\nsin agujas", "Inyección con\naguja o cánula"), ("Sensación", "Presión\nleve", "Pinchazos\n(con anestesia)"),
-           ("Resultado", "Volumen sutil\ny natural", "Volumen más\nmarcado"), ("Recuperación", "Leve hinchazón,\npocos días", "Hinchazón y\nposibles hematomas"),
-           ("Ideal si…", "Te dan miedo\nlas agujas", "Buscas un cambio\nmás definido")],
+           ("Resultado", "Volumen sutil\ny natural", "Volumen más marcado\ne instantáneo"), ("Recuperación · similar", "Hinchazón pasajera;\na veces, hematoma", "Hinchazón pasajera;\na veces, hematoma"),
+           ("Ideal si…", "Te dan miedo\nlas agujas", "Buscas un cambio\nmás rápido")],
      end=("¿Cuál es para ti?", "Lo vemos en tu\nvaloración personalizada")),
  "vs_hidragloss": dict(k="¿Cuál elegir?", t1="Hidragloss", t2="vs.", t3="Hyaluron Pen", L="Hidragloss", Rn="Hyaluron Pen", Lc=ROSE, Rc=INK, Rt=BG,
      icons=(icon_gloss, icon_pen),
@@ -158,6 +158,10 @@ if STORY in CMP:
     C = CMP[STORY]; NR = len(C["rows"]); ROW_DT = 3.1
     T_INTRO = 3.8; T_CMP = 1.2 + NR * ROW_DT + 2.6; T_END = 5.2; DUR = T_INTRO + T_CMP + T_END
     SC = [0.0, T_INTRO, T_INTRO + T_CMP, DUR]
+    RT = [(1.2 + k * ROW_DT, 1.45 + k * ROW_DT, 1.75 + k * ROW_DT) for k in range(NR)]
+    ET = dict(k=0.0, t=0.3, logo=1.2, pill=1.8)
+    if os.environ.get("TIMING"):
+        _t = json.load(open(os.environ["TIMING"])); DUR = _t["dur"]; SC = _t["scenes"] + [DUR]; RT = [tuple(r) for r in _t["rows"]]; ET.update(_t.get("end", {}))
     I_K = kicker(C["k"]); I_1 = big(C["t1"], 118); I_2 = text_img(C["t2"], SER(80), INK); I_3 = text_img(C["t3"], PB(76), INK)
     def head(txt, fill, tc):
         tx = text_img(txt, PB(40), tc); w, h = 372, tx.height + 40; im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -180,18 +184,18 @@ if STORY in CMP:
         lt = t - SC[1]
         p = ease((lt - 0.1) / 0.45); put(fr, HL, 290, 560 + (1 - p) * 20, p); put(fr, HR, 790, 560 + (1 - p) * 20, p); put(fr, VS, W / 2, 560, ease((lt - 0.4) / 0.4))
         for k, (kk, cl, cr) in enumerate(ROWS):
-            t0 = 1.2 + k * ROW_DT; y = RY0 + k * RH
-            put(fr, kk, W / 2, y - 18, ease((lt - t0) / 0.35))
-            p = ease((lt - t0 - 0.25) / 0.4); put(fr, cl, 290 - (1 - p) * 40, y + 78, p)
-            p = ease((lt - t0 - 0.55) / 0.4); put(fr, cr, 790 + (1 - p) * 40, y + 78, p)
+            tl, tL, tR = RT[k]; y = RY0 + k * RH
+            put(fr, kk, W / 2, y - 18, ease((lt - tl) / 0.35))
+            p = ease((lt - tL) / 0.4); put(fr, cl, 290 - (1 - p) * 40, y + 78, p)
+            p = ease((lt - tR) / 0.4); put(fr, cr, 790 + (1 - p) * 40, y + 78, p)
     E_K = kicker(C["end"][0]); E_T = text_img(C["end"][1], SER(64), INK, spacing=8)
     def scene_end(fr, t):
-        lt = t - SC[2]; put(fr, E_K, W / 2, 420, ease(lt / 0.4)); p = ease((lt - 0.3) / 0.45); put(fr, E_T, W / 2, 560 + (1 - p) * 20, p)
-        put(fr, LOGO, W / 2, 980, ease((lt - 1.2) / 0.5)); p = (lt - 1.8) / 0.4; put(fr, E_P, W / 2, 1290, ease(p), 0.8 + 0.2 * back(p))
+        lt = t - SC[2]; put(fr, E_K, W / 2, 420, ease((lt - ET["k"]) / 0.4)); p = ease((lt - ET["t"]) / 0.45); put(fr, E_T, W / 2, 560 + (1 - p) * 20, p)
+        put(fr, LOGO, W / 2, 980, ease((lt - ET["logo"]) / 0.5)); p = (lt - ET["pill"]) / 0.4; put(fr, E_P, W / 2, 1290, ease(p), 0.8 + 0.2 * back(p))
     SCENE_FUN = [scene_intro, scene_cmp, scene_end]
     SFX.append([SC[1], "whoosh"]); SFX.append([SC[2], "whoosh"])
-    for k in range(NR): SFX += [[SC[1] + 1.2 + k * ROW_DT, "pop"], [SC[1] + 1.45 + k * ROW_DT, "pop2"], [SC[1] + 1.75 + k * ROW_DT, "pop2"]]
-    SFX += [[SC[2] + 1.8, "pop2"]]
+    for k in range(NR): SFX += [[SC[1] + RT[k][0], "pop"], [SC[1] + RT[k][1], "pop2"], [SC[1] + RT[k][2], "pop2"]]
+    SFX += [[SC[2] + ET["pill"], "pop2"]]
     PREV_DEFAULT = f"2.5,{SC[1]+5},{SC[2]-0.3},{DUR-1}"
 
 # ---------- GLOSARIO ----------
@@ -204,6 +208,9 @@ if STORY == "glosario":
              ("Ácido hialurónico", "Una molécula que tu cuerpo ya produce:\nretiene agua, hidrata y da volumen.", "acido")]
     TD = 5.0; T_INTRO = 4.0; T_END = 5.0; DUR = T_INTRO + len(TERMS) * TD + T_END
     SC = [0.0] + [T_INTRO + k * TD for k in range(len(TERMS) + 1)] + [DUR]
+    TDEF = [1.6] * len(TERMS); ET = dict(k=0.0, t=0.3, logo=1.2, pill=1.8)
+    if os.environ.get("TIMING"):
+        _t = json.load(open(os.environ["TIMING"])); DUR = _t["dur"]; SC = _t["scenes"] + [DUR]; TDEF = _t["defs"]; ET.update(_t.get("end", {}))
     BASEC = (196, 182, 176)
     def face(t, part):
         c = Canvas(VW, 640); k = ease(t / 0.8); cx, cy = 450, 400
@@ -251,7 +258,7 @@ if STORY == "glosario":
             lt = t - SC[i + 1]; kk, nm, df = T_IM[i]; part = TERMS[i][2]
             put(fr, kk, W / 2, 250, ease(lt / 0.4)); p = (lt - 0.15) / 0.45; put(fr, nm, W / 2, 400, ease(p), 1.12 - 0.12 * back(p))
             vis = molecule(lt - 0.4) if part == "acido" else face(lt - 0.3, part)
-            put(fr, vis.out(), W / 2, 960); p = ease((lt - 1.6) / 0.45); put(fr, df, W / 2, 1530 + (1 - p) * 24, p)
+            put(fr, vis.out(), W / 2, 960); p = ease((lt - TDEF[i]) / 0.45); put(fr, df, W / 2, 1530 + (1 - p) * 24, p)
             d = ImageDraw.Draw(fr)
             for j in range(6):
                 x = W / 2 + (j - 2.5) * 46; r = 11 if j == i else 7
@@ -259,11 +266,11 @@ if STORY == "glosario":
         return scene
     E_K = kicker("¿Cuál no conocías?"); E_T = text_img("Cuéntamelo en\ncomentarios", SER(70), INK, spacing=8)
     def scene_end(fr, t):
-        lt = t - SC[-2]; put(fr, E_K, W / 2, 420, ease(lt / 0.4)); p = ease((lt - 0.3) / 0.45); put(fr, E_T, W / 2, 570 + (1 - p) * 20, p)
-        put(fr, LOGO, W / 2, 980, ease((lt - 1.2) / 0.5)); p = (lt - 1.8) / 0.4; put(fr, E_P, W / 2, 1290, ease(p), 0.8 + 0.2 * back(p))
+        lt = t - SC[-2]; put(fr, E_K, W / 2, 420, ease((lt - ET["k"]) / 0.4)); p = ease((lt - ET["t"]) / 0.45); put(fr, E_T, W / 2, 570 + (1 - p) * 20, p)
+        put(fr, LOGO, W / 2, 980, ease((lt - ET["logo"]) / 0.5)); p = (lt - ET["pill"]) / 0.4; put(fr, E_P, W / 2, 1290, ease(p), 0.8 + 0.2 * back(p))
     SCENE_FUN = [scene_intro] + [make_term(i) for i in range(len(TERMS))] + [scene_end]
-    for s0 in SC[1:-1]: SFX += [[s0, "whoosh"], [s0 + 0.15, "pop"], [s0 + 1.0, "pop2"], [s0 + 1.6, "pop"]]
-    SFX = SFX[:-3] + [[SC[-2] + 1.8, "pop2"]]
+    for j, s0 in enumerate(SC[1:-2]): SFX += [[s0, "whoosh"], [s0 + 0.15, "pop"], [s0 + 1.0, "pop2"], [s0 + TDEF[j], "pop"]]
+    SFX += [[SC[-2], "whoosh"], [SC[-2] + ET["pill"], "pop2"]]
     PREV_DEFAULT = ",".join(str(round(s + 3.6, 2)) for s in SC[:-1])
 
 if os.environ.get("DUR_ONLY"): print(DUR); sys.exit(0)

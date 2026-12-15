@@ -188,3 +188,19 @@ for ST in vs_aguja vs_hidragloss glosario; do
   STORY=$ST python3 -I "$R/tools/serie_hyaluron.py" "$FD" "$R/assets" - | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -i "$AW/mix.wav" -map 0:v -map 1:a -af "afade=t=out:st=$(python3 -c "print($D-1.5)"):d=1.5,loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=$(w input_i):measured_TP=$(w input_tp):measured_LRA=$(w input_lra):measured_thresh=$(w input_thresh):offset=$(w target_offset):linear=true" -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart -t "$D" "$R/output/BB_Serie_${ST}_HQ.mp4"
   rm -rf "$AW"
 done
+
+# ---- Série com as narrações gravadas (assets/serie/narracion_*.m4a + timing_*.json) ----
+VCH="highpass=f=80,afftdn=nf=-45,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1.2:g=3.5,equalizer=f=9000:t=h:w=1:g=1.5,acompressor=threshold=-22dB:ratio=3:attack=8:release=180:makeup=2"
+for ST in vs_aguja glosario vs_hidragloss; do
+  AW="$(mktemp -d)"; TMJ="$R/assets/serie/timing_$ST.json"; D=$(python3 -c "import json;print(json.load(open('$TMJ'))['dur'])")
+  STORY=$ST TIMING="$TMJ" SFX_OUT="$AW/sfx.json" PREV_TS=999 python3 -I "$R/tools/serie_hyaluron.py" "$FD" "$R/assets" - "$AW" >/dev/null
+  python3 -I "$R/tools/make_music.py" "$D" "$AW/music.wav" >/dev/null
+  python3 -I "$R/tools/neon_audio.py" "$AW/sfx.json" "$AW/music.wav" "$AW/bed.wav" "$D"
+  ffmpeg -v error -y -i "$R/assets/serie/narracion_$ST.m4a" -ac 1 -ar 44100 "$AW/nar.wav"
+  M=$(ffmpeg -hide_banner -i "$AW/nar.wav" -af "$VCH,loudnorm=I=-14:TP=-1.5:LRA=9:print_format=json" -f null - 2>&1 | sed -n '/^{/,/^}/p')
+  v(){ echo "$M" | python3 -c "import json,sys;print(json.load(sys.stdin)['$1'])"; }
+  ffmpeg -v error -y -i "$AW/nar.wav" -af "$VCH,loudnorm=I=-14:TP=-1.5:LRA=9:measured_I=$(v input_i):measured_TP=$(v input_tp):measured_LRA=$(v input_lra):measured_thresh=$(v input_thresh):offset=$(v target_offset):linear=true" -ar 44100 -ac 2 "$AW/voice.wav"
+  ffmpeg -v error -y -i "$AW/voice.wav" -i "$AW/bed.wav" -filter_complex "[1:a]volume=-9dB[m];[0:a]apad,asplit=2[v][sc];[m][sc]sidechaincompress=threshold=0.03:ratio=2.5:attack=40:release=700[md];[v][md]amix=inputs=2:duration=longest:normalize=0,afade=t=out:st=$(python3 -c "print($D-1.2)"):d=1.2,alimiter=limit=0.89" -t "$D" "$AW/mix.wav"
+  STORY=$ST TIMING="$TMJ" python3 -I "$R/tools/serie_hyaluron.py" "$FD" "$R/assets" - | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -i "$AW/mix.wav" -map 0:v -map 1:a -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart -t "$D" "$R/output/BB_Serie_${ST}_Narracion_HQ.mp4"
+  rm -rf "$AW"
+done
