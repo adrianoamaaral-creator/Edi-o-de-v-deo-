@@ -49,7 +49,9 @@ def pipe(path, dur, frame_fn):
     p.stdin.close(); p.wait()
 
 def seg_photo(path, s):
-    img = load(s["img"]); big = cover(img, int(W * 1.12), int(H * 1.12)); dur = s["dur"]; z0, z1 = s.get("zoom", (1.0, 1.08))
+    img = load(s["img"])
+    if s.get("crop"): img = img.crop(s["crop"])          # recorte (ex.: tirar pessoas que não querem aparecer)
+    big = cover(img, int(W * 1.12), int(H * 1.12)); dur = s["dur"]; z0, z1 = s.get("zoom", (1.0, 1.08))
     ov = card(s["text"], s.get("ty", 1440)) if s.get("text") else None; tin = s.get("tin", 0.5)
     def fr(t):
         k = t / dur; z = z0 + (z1 - z0) * k; cw, chh = int(W * 1.12 / z), int(H * 1.12 / z)
@@ -129,8 +131,9 @@ def seg_end(path, s):
 
 STORIES = {
  "hyaluronpen": [   # fotos da Bruna com luvas e máscara em preto (tools/recolor_black.py), sem repetições
-  dict(type="photo", img="drive_hyaluronpen/hp_1075_preto.jpg", dur=3.8, focus=(0.5, 0.45), ty=1500, tin=0.3, text=[K("Hyaluron Pen · BBLips"), T("Así es tu sesión")]),
-  dict(type="photo", img="drive_hyaluronpen/hp_1078_preto.jpg", dur=3.8, focus=(0.4, 0.62), zoom=(1.0, 1.1), ty=330, text=[T("Sin agujas", 70), Sb("el ácido hialurónico entra por presión")]),
+  # a cliente (senhora) não aparece: fotos recortadas acima dela
+  dict(type="photo", img="drive_hyaluronpen/hp_1075_preto.jpg", crop=(0, 0, 1350, 1880), dur=3.8, focus=(0.5, 0.3), zoom=(1.0, 1.06), ty=1660, tin=0.3, text=[K("Hyaluron Pen · BBLips"), T("Así es tu sesión")]),
+  dict(type="photo", img="drive_hyaluronpen/hp_1078_preto.jpg", crop=(0, 0, 1350, 1600), dur=3.8, focus=(0.3, 0.5), zoom=(1.0, 1.06), ty=300, text=[T("Sin agujas", 70), Sb("el ácido hialurónico entra por presión")]),
   dict(type="ba", before="drive_hyaluronpen/hp_4203.jpg", bbox=(288, 708, 1008, 1248), after="drive_hyaluronpen/hp_4218.jpg", abox=(211, 904, 931, 1444),
        dur=5.2, text=[K("Resultado real"), T("Volumen natural", 66)]),
   dict(type="ba", before="drive_hyaluronpen/hp_4122.jpg", bbox=(288, 886, 1008, 1426), after="drive_hyaluronpen/hp_4130.jpg", abox=(401, 811, 1121, 1351),
