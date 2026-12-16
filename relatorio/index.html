@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peças para salvar e postar</title>
+<meta name="claude:search" content="Checklist das peças de conteúdo criadas (vídeos, capas e carrosséis), separadas por marca e perfil do Instagram. Cada peça tem caixas para marcar se foi salva no celular e se foi postada, além de links para baixar os arquivos. Parece um quadro de produção editorial ou uma lista de pendências de social media.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#141210,#f1ede7);--soft:light-dark(#5c5852,#a8a29a);--line:light-dark(#d6d2cb,#35312c);--acc:light-dark(#c8371e,#ef6a4f);--ok:light-dark(#2f6b3f,#7cc38f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:0 auto;padding:32px 16px 80px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 10px;font-weight:700}
+.sub{color:var(--soft);margin:0 0 28px}
+.sub b{color:var(--acc)}
+.bars{background:var(--panel);padding:18px 18px 10px;margin-bottom:22px}
+.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 44px;gap:12px;align-items:center;padding:6px 0;cursor:pointer;background:none;border:0;width:100%;color:inherit;font:inherit;text-align:left;min-height:44px}
+.bar:focus-visible{outline:2px solid var(--acc)}
+.bar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{height:14px;background:var(--line);position:relative}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--acc)}
+.done{position:absolute;inset:0 auto 0 0;background:var(--ok);opacity:.35}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.bar.sel span:first-child{font-weight:700;text-decoration:underline}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px;align-items:center}
+.seg{display:flex;border:1px solid var(--ink)}
+.seg button{font:inherit;font-size:15px;background:none;color:var(--ink);border:0;padding:10px 16px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.marca{margin-top:30px}
+.mh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.mh h2{margin:0;font-size:22px}
+.mh small{color:var(--soft);font-size:14px}
+.tudo{font:inherit;font-size:14px;background:none;border:1px solid var(--line);color:var(--soft);padding:8px 12px;min-height:40px;cursor:pointer}
+.tudo.conf{border-color:var(--acc);color:var(--acc)}
+.item{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.item.ok{opacity:.55}
+.chk{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--soft);width:64px;cursor:pointer}
+.chk input{width:26px;height:26px;margin:0;accent-color:var(--ok);cursor:pointer}
+.t{font-weight:700;font-size:17px}
+.meta{color:var(--soft);font-size:14px}
+.novo{color:var(--acc);font-weight:700}
+.files{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:14px}
+.files a{color:var(--ink);text-underline-offset:3px}
+.desc{font:inherit;font-size:13px;background:none;border:0;color:var(--soft);text-decoration:underline;cursor:pointer;padding:6px 0;margin-top:4px}
+.vazio,.aviso{padding:24px;background:var(--panel);color:var(--soft);margin-top:20px}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,120px) minmax(0,1fr) 36px}.chk{width:52px}}
+</style></head><body>
+<main>
+<h1>Peças para salvar e postar</h1>
+<p class="sub" id="sub">Carregando as peças…</p>
+<div class="bars" id="bars" aria-label="Pendentes por marca"></div>
+<div class="ctl">
+ <div class="seg" role="group" aria-label="Mostrar"><button id="fPend" aria-pressed="true">Pendentes</button><button id="fTodas" aria-pressed="false">Todas</button></div>
+ <select id="fMarca" aria-label="Marca"><option value="">Todas as marcas</option></select>
+</div>
+<div id="lista"></div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let itens=[],meta={},soPend=true,marcaSel='',db=null,confirmando='';
+const pend=x=>!x.descartado&&(!x.salvo||!x.postado);
+const dia=iso=>{const d=new Date(iso);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',timeZone:'America/Sao_Paulo'})};
+const hojeSP=()=>new Date().toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'});
+const ehHoje=iso=>new Date(iso).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'})===hojeSP();
+const variante=c=>{const n=c.split('/').pop().replace(/\.\w+$/,'');const m=n.match(/(narracion|narracao|locucao|sem_?musica|sem_?audio|sin_?audio|tiktok|stories|reels|feed_4x5|estilo_perfil|miniatura|musica|hq|final|v\d+)$/i);return (/\.(jpe?g|png|webp)$/i.test(c)?'imagem ':'')+(m?m[1].replace(/_/g,' ').toLowerCase():n.slice(-18))};
+function render(){
+ const marcas=[...new Set(itens.map(x=>x.marca))].sort();
+ const sel=$('#fMarca');if(sel.options.length!==marcas.length+1){sel.innerHTML='<option value="">Todas as marcas</option>'+marcas.map(m=>`<option>${esc(m)}</option>`).join('');sel.value=marcaSel}
+ const tp=itens.filter(pend).length,novos=itens.filter(x=>pend(x)&&ehHoje(x.criado)).length;
+ $('#sub').innerHTML=itens.length?`<b>${tp}</b> peças esperando ser salvas ou postadas${novos?`, ${novos} criadas hoje`:''}.`+(meta.atualizado?` Lista atualizada em ${esc(new Date(meta.atualizado).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}.`:''):'Nenhuma peça cadastrada ainda.';
+ const max=Math.max(1,...marcas.map(m=>itens.filter(x=>x.marca===m&&!x.descartado).length));
+ $('#bars').innerHTML=marcas.map(m=>{const all=itens.filter(x=>x.marca===m&&!x.descartado).length,p=itens.filter(x=>x.marca===m&&pend(x)).length;return `<button class="bar${m===marcaSel?' sel':''}" data-m="${esc(m)}"><span>${esc(m)}</span><span class="track"><span class="done" style="width:${all/max*100}%"></span><span class="fill" style="width:${p/max*100}%"></span></span><b>${p}</b></button>`}).join('');
+ const vis=itens.filter(x=>(!soPend||pend(x))&&(!marcaSel||x.marca===marcaSel)&&(soPend||!x.descartado));
+ if(!vis.length){$('#lista').innerHTML=`<p class="vazio">${soPend?'Tudo salvo e postado por aqui.':'Nada para mostrar.'}</p>`;return}
+ const grupos=marcas.filter(m=>vis.some(x=>x.marca===m));
+ $('#lista').innerHTML=grupos.map(m=>{const g=vis.filter(x=>x.marca===m).sort((a,b)=>b.criado.localeCompare(a.criado));const gp=g.filter(pend).length;return `<section class="marca"><div class="mh"><h2>${esc(m)} <small>${gp} pendente${gp===1?'':'s'}</small></h2>${gp?`<button class="tudo${confirmando===m?' conf':''}" data-tudo="${esc(m)}">${confirmando===m?'Confirmar: marcar as '+gp+' como salvas e postadas':'Marcar todas como feitas'}</button>`:''}</div>${g.map(x=>`<div class="item${pend(x)?'':' ok'}" data-id="${esc(x.id)}">
+<label class="chk"><input type="checkbox" data-f="salvo"${x.salvo?' checked':''}>Salvo</label>
+<label class="chk"><input type="checkbox" data-f="postado"${x.postado?' checked':''}>Postado</label>
+<div><div class="t">${esc(x.titulo)}</div><div class="meta">Criado em ${esc(dia(x.criado))}${ehHoje(x.criado)?' · <span class="novo">novo hoje</span>':''}${x.atualizado&&x.atualizado.slice(0,10)!==x.criado.slice(0,10)?' · atualizado em '+esc(dia(x.atualizado)):''}${x.descartado?' · descartado':''}</div>
+<div class="files">${(x.arquivos||[]).filter(a=>/^https:\/\//.test(a.url)).map((a,_,arr)=>`<a href="${esc(a.url)}" target="_blank" rel="noopener">Baixar${arr.length>1?' '+esc(variante(a.caminho)):''}</a>`).join('')}</div>
+<button class="desc" data-desc>${x.descartado?'Voltar para a lista':'Não vou usar esta'}</button></div></div>`).join('')}</section>`}).join('');
+}
+async function salvar(id,campos){const x=itens.find(i=>i.id===id);if(!x||!db)return;Object.assign(x,campos);render();try{await db.doc('pecas/'+id).update(campos)}catch(e){$('#sub').textContent='Não foi possível salvar agora; tente de novo em instantes.'}}
+document.addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const id=e.target.closest('.item').dataset.id;salvar(id,{[f]:e.target.checked})});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('.bar');if(b){marcaSel=marcaSel===b.dataset.m?'':b.dataset.m;$('#fMarca').value=marcaSel;render();return}
+ if(e.target.matches('[data-desc]')){const id=e.target.closest('.item').dataset.id;const x=itens.find(i=>i.id===id);salvar(id,{descartado:!x.descartado});return}
+ const t=e.target.closest('[data-tudo]');if(t){const m=t.dataset.tudo;if(confirmando!==m){confirmando=m;render();return}confirmando='';for(const x of itens.filter(i=>i.marca===m&&pend(i)&&(!marcaSel||i.marca===marcaSel)))await salvar(x.id,{salvo:true,postado:true});return}
+});
+$('#fPend').onclick=()=>{soPend=true;$('#fPend').setAttribute('aria-pressed','true');$('#fTodas').setAttribute('aria-pressed','false');render()};
+$('#fTodas').onclick=()=>{soPend=false;$('#fPend').setAttribute('aria-pressed','false');$('#fTodas').setAttribute('aria-pressed','true');render()};
+$('#fMarca').onchange=e=>{marcaSel=e.target.value;render()};
+(async()=>{
+ const timer=setTimeout(()=>{if(!itens.length)$('#sub').textContent='A lista ainda não respondeu; ela aparece aqui assim que carregar.'},10000);
+ db=await window.claude?.use?.('db');
+ if(!db){clearTimeout(timer);$('#sub').textContent='Abra esta página no Claude, com sua conta, para ver e marcar as peças.';return}
+ db.collection('pecas').onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);itens=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.titulo&&x.criado);render()},()=>{clearTimeout(timer);$('#sub').textContent='Não foi possível carregar a lista agora.'});
+ db.doc('meta/info').onSnapshot(s=>{meta=s.exists?s.data():{};render()},()=>{});
+})();
+}
+</script>
+</body></html>
