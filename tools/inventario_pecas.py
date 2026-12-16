@@ -130,6 +130,15 @@ def main(repo):
                     del p["arquivos"][path]  # apagado em todos os ramos
                     continue
                 a["url"] = f"https://raw.githubusercontent.com/{REPO_URL}/{outro}/{path}"
+    # Sem palavra-chave no nome: usa a marca mais comum das outras peças da mesma sessão (ramo).
+    por_ramo = {}
+    for p in pecas.values():
+        if p["marca"] != "Outros":
+            por_ramo.setdefault(p["ramo"], []).append(p["marca"])
+    for p in pecas.values():
+        if p["marca"] == "Outros" and por_ramo.get(p["ramo"]):
+            marcas = por_ramo[p["ramo"]]
+            p["marca"] = max(set(marcas), key=marcas.count)
     saida = []
     for p in pecas.values():
         if not p["arquivos"]:
