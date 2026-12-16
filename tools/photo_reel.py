@@ -89,7 +89,7 @@ def seg_ba(path, s):
 
 def seg_grid(path, s):
     imgs = [load(p) for p in s["imgs"]]; dur = s["dur"]; head = card(s["text"], 150) if s.get("text") else None
-    n = len(imgs); w = 900; h = 470 if n == 3 else 700; gap = 40; y0 = 470 if n == 3 else 520
+    n = len(imgs); w = 900; h = {1: 900, 2: 640, 3: 470}[n]; gap = 40; y0 = {1: 560, 2: 470, 3: 470}[n]
     tiles = [framed(im, w, h, "", ROSE) for im in imgs]
     for t_ in tiles: ImageDraw.Draw(t_).rounded_rectangle((24, 24, 25, 25), fill=(0, 0, 0, 0))
     tiles = []
@@ -128,24 +128,20 @@ def seg_end(path, s):
     pipe(path, s["dur"], fr)
 
 STORIES = {
- "hyaluronpen": [
-  dict(type="photo", img="drive_hyaluronpen/hp_1075.jpg", dur=3.8, focus=(0.5, 0.45), ty=1500, tin=0.3, text=[K("Hyaluron Pen · BBLips"), T("Así es tu sesión")]),
-  dict(type="photo", img="drive_hyaluronpen/hp_1081.jpg", dur=3.4, focus=(0.4, 0.5), ty=1480, text=[T("Preparamos todo", 66), Sb("con calma y cuidado")]),
-  dict(type="photo", img="drive_hyaluronpen/hp_1078.jpg", dur=3.6, focus=(0.4, 0.62), zoom=(1.0, 1.1), ty=330, text=[T("Sin agujas", 70), Sb("el ácido hialurónico entra por presión")]),
+ "hyaluronpen": [   # fotos da Bruna com luvas e máscara em preto (tools/recolor_black.py), sem repetições
+  dict(type="photo", img="drive_hyaluronpen/hp_1075_preto.jpg", dur=3.8, focus=(0.5, 0.45), ty=1500, tin=0.3, text=[K("Hyaluron Pen · BBLips"), T("Así es tu sesión")]),
+  dict(type="photo", img="drive_hyaluronpen/hp_1078_preto.jpg", dur=3.8, focus=(0.4, 0.62), zoom=(1.0, 1.1), ty=330, text=[T("Sin agujas", 70), Sb("el ácido hialurónico entra por presión")]),
   dict(type="ba", before="drive_hyaluronpen/hp_4203.jpg", bbox=(288, 708, 1008, 1248), after="drive_hyaluronpen/hp_4218.jpg", abox=(211, 904, 931, 1444),
        dur=5.2, text=[K("Resultado real"), T("Volumen natural", 66)]),
   dict(type="ba", before="drive_hyaluronpen/hp_4122.jpg", bbox=(288, 886, 1008, 1426), after="drive_hyaluronpen/hp_4130.jpg", abox=(401, 811, 1121, 1351),
        dur=5.2, text=[K("Otra clienta"), T("Labios hidratados", 66)]),
   dict(type="end", dur=4.0, sub="Sin agujas · Resultados naturales"),
  ],
- "hidragloss": [
-  dict(type="clip", clip="drive_hidragloss/hg_994970FB.mov", dur=3.5, ty=300, tin=0.3, text=[K("Hidragloss · BBLips"), T("Labios hidratados")]),
-  dict(type="photo", img="drive_hidragloss/hg_0523.jpg", dur=3.2, focus=(0.5, 0.4), ty=1500, text=[T("Preparamos tu cabina", 62), Sb("todo listo para ti")]),
-  dict(type="clip", clip="drive_hidragloss/hg_D39AC45E.mov", dur=3.5, ty=300, text=[T("Hidratación profunda", 62)]),
+ "hidragloss": [    # sem os clipes "bumerangue" e sem fotos repetidas
+  dict(type="photo", img="drive_hidragloss/hg_0523.jpg", dur=3.8, focus=(0.5, 0.4), ty=1440, tin=0.3, text=[K("Hidragloss · BBLips"), T("Labios hidratados")]),
   dict(type="ba", before="drive_hidragloss/hg_0633.jpg", bbox=(0, 0, 551, 365), after="drive_hidragloss/hg_0634.jpg", abox=(0, 0, 853, 600),
        dur=5.4, text=[K("Antes y después"), T("De secos a jugosos", 64)]),
-  dict(type="grid", imgs=["drive_hidragloss/hg_0635.jpg", "drive_hidragloss/hg_0629.jpg", "drive_hidragloss/hg_0637.jpg"], dur=4.6,
-       text=[K("El resultado"), T("Glow, textura y suavidad", 58)]),
+  dict(type="grid", imgs=["drive_hidragloss/hg_0629.jpg"], dur=4.0, text=[K("El resultado"), T("Glow, textura y suavidad", 58)]),
   dict(type="end", dur=4.0, sub="Labios hidratados · con glow"),
  ],
 }
