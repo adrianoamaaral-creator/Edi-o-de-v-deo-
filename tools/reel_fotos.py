@@ -90,7 +90,7 @@ SPECS = {
  ],
  "natal": [
   ("img_8612", 4.4, (.42, .50, 1.0), (.40, .40, .78), [("kick", "FLOR DE LÓTUS · 2026"), ("script_big", "Gratidão"), ("sub", "por um ano tão especial")], 1060),
-  ("vid:drive_B2FD56C8.mp4", 4.2, (.50, .50, 1.0), (.50, .54, .90), [("kick", "NA NOSSA LOJA"), ("script", "Cada vestido"), ("sub", "levou um pedacinho da nossa história")], 1200),
+  ("vid:drive_B2FD56C8.mp4@1.6", 4.2, (.50, .50, 1.0), (.50, .54, .90), [("kick", "NA NOSSA LOJA"), ("script", "Cada vestido"), ("sub", "levou um pedacinho da nossa história")], 1200),
   ("manequins_azul", 3.8, (.30, .48, 1.0), (.70, .48, 1.0), [("kick", "CASAMENTOS E MADRINHAS"), ("script", "Com carinho"), ("sub", "vestimos cada momento")], 1200),
   ("madrinha_azul_dourado", 3.8, (.50, .45, .95), (.50, .38, .78), [("kick", "FORMATURAS E FESTAS"), ("script", "Sonhos"), ("sub", "que viraram realidade")], 1200),
   ("terno_preto_sorriso", 3.8, (.50, .50, .90), (.50, .45, .75), [("kick", "NOIVOS E PADRINHOS"), ("title", "Ternos impecáveis"), ("sub", "em cada cerimônia")], 1200),
@@ -115,8 +115,9 @@ def video_frames(name):
         _cache[name] = [Image.frombuffer("RGB", (W, H), raw[i * W * H * 3:(i + 1) * W * H * 3], "raw", "RGB", 0, 1) for i in range(n)]
     return _cache[name]
 def photo(name, lt=0.0):
-    if name.startswith("vid:"):
-        fr = video_frames(name[4:]); return fr[min(len(fr) - 1, int(lt * FPS))]
+    if name.startswith("vid:"):  # "vid:arquivo.mp4@1.5" começa o vídeo 1,5 s adiantado
+        nm, _, off = name[4:].partition("@")
+        fr = video_frames(nm); return fr[min(len(fr) - 1, int((lt + float(off or 0)) * FPS))]
     if name not in _cache:
         im = Image.open(os.path.join(PH, name + ".jpg")).convert("RGB")
         im = ImageEnhance.Color(im).enhance(1.05); _cache[name] = ImageEnhance.Contrast(im).enhance(1.04)
