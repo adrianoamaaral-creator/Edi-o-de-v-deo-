@@ -1,5 +1,5 @@
 """Reels a partir de fotos (Ken Burns + legendas no estilo do perfil + encerramento padrão).
-Uso: reel_fotos.py {dia_noite|detalhes_terno|madrinhas|loja_completa} SAIDA.mp4 [--preview DIR]"""
+Uso: reel_fotos.py {dia_noite|detalhes_terno|madrinhas|loja_completa|natal} SAIDA.mp4 [--preview DIR]"""
 import sys, os, subprocess
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -22,7 +22,7 @@ def spaced(d, y, t, f, col, sp):
     for c in t: d.text((x, y), c, font=f, fill=col); x += d.textlength(c, font=f) + sp
 
 # ---------- estilos de texto: cada um devolve uma lista de linhas (y, desenhar) ----------
-MASC = NOME not in ("madrinhas", "loja_completa")
+MASC = NOME not in ("madrinhas", "loja_completa", "natal")
 ACC = (214, 184, 128) if MASC else (238, 214, 168)   # dourado
 KICK = (214, 184, 128) if MASC else (240, 184, 182)  # pequeno texto em caixa alta
 
@@ -88,9 +88,20 @@ SPECS = {
   ("bege_loja", 2.8, (.50, .45, .85), (.50, .38, .68), [("kick", "DE DIA OU DE NOITE"), ("title", "Do clássico ao claro"), ("sub", "o traje certo para o evento")], 1200),
   ("loja_cores", 3.4, (.50, .48, .80), (.50, .46, 1.0), [("kick", "FLOR DE LÓTUS"), ("script", "Tudo num só lugar"), ("sub", "venha provar o seu")], 1200),
  ],
+ "natal": [
+  ("../vitrine_vestidos", 4.4, (.50, .48, 1.0), (.50, .42, .80), [("kick", "FLOR DE LÓTUS · 2026"), ("script_big", "Gratidão"), ("sub", "por um ano tão especial")], 1060),
+  ("loja_cores", 4.2, (.25, .45, 1.0), (.75, .45, 1.0), [("kick", "NA NOSSA LOJA"), ("script", "Cada vestido"), ("sub", "levou um pedacinho da nossa história")], 1200),
+  ("manequins_azul", 3.8, (.30, .48, 1.0), (.70, .48, 1.0), [("kick", "CASAMENTOS E MADRINHAS"), ("script", "Com carinho"), ("sub", "vestimos cada momento")], 1200),
+  ("madrinha_azul_dourado", 3.8, (.50, .45, .95), (.50, .38, .78), [("kick", "FORMATURAS E FESTAS"), ("script", "Sonhos"), ("sub", "que viraram realidade")], 1200),
+  ("terno_preto_sorriso", 3.8, (.50, .50, .90), (.50, .45, .75), [("kick", "NOIVOS E PADRINHOS"), ("title", "Ternos impecáveis"), ("sub", "em cada cerimônia")], 1200),
+  ("menta_cetim", 4.4, (.50, .50, .95), (.50, .42, .78), [("kick", "A CADA CLIENTE"), ("script", "Obrigado"), ("sub", "pela confiança em cada fechamento")], 1200),
+  ("manequins_verde", 4.2, (.70, .42, .80), (.35, .42, .80), [("kick", "25 DE DEZEMBRO"), ("script", "Feliz Natal"), ("sub", "cheio de luz, amor e família")], 1200),
+  ("loja_cores", 4.6, (.50, .48, .80), (.50, .46, 1.0), [("kick", "QUE VENHA 2027"), ("script", "Novas festas"), ("sub", "e a gente aqui para te vestir")], 1200),
+ ],
 }
 SHOTS = SPECS[NOME]
 if MASC: fl_outro.usar_tema_masculino()
+if NOME == "natal": fl_outro.TXT.update(tag="Feliz Natal e um lindo 2027", cta="Gratidão por estar com a gente")
 if NOME == "loja_completa": fl_outro.TXT.update(tag="Vestidos de festa e ternos", cta="Venha conhecer a loja")
 
 _cache = {}
@@ -141,14 +152,30 @@ def frame_x(T):
             return Image.blend(prev, base, (T - e0) / XF)
     return base
 
+import math, random
+_rng = random.Random(7)
+SPARK = [(_rng.random(), _rng.random(), _rng.uniform(2, 6), _rng.uniform(0.2, 0.6), _rng.random() * 6.28, _rng.uniform(0.6, 1.6)) for _ in range(70)]
+def natal_fx(img, T):
+    if NOME != "natal": return img
+    L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    for x0, y0, r, sp, ph, tw in SPARK:
+        x = (x0 * W + 25 * math.sin(T * 0.6 + ph)) % W; y = (y0 * H + T * sp * 90) % H
+        a = 0.35 + 0.65 * (0.5 + 0.5 * math.sin(T * 2.2 * tw + ph))
+        d.ellipse((x - r * 2.2, y - r * 2.2, x + r * 2.2, y + r * 2.2), fill=(255, 220, 160, int(40 * a)))
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 238, 200, int(200 * a)))
+        if r > 4.8:  # estrelinhas
+            d.line((x - r * 3, y, x + r * 3, y), fill=(255, 240, 210, int(170 * a)), width=2)
+            d.line((x, y - r * 3, x, y + r * 3), fill=(255, 240, 210, int(170 * a)), width=2)
+    out = img.convert("RGBA"); out.alpha_composite(L.filter(ImageFilter.GaussianBlur(0.8))); return out.convert("RGB")
+
 if "--preview" in sys.argv:
     pd = sys.argv[sys.argv.index("--preview") + 1]; os.makedirs(pd, exist_ok=True)
-    th = [shot_frame(i, SHOTS[i][1] * 0.6).resize((216, 384)) for i in range(len(SHOTS))] + [fl_outro.outro_frame(5.5).convert("RGB").resize((216, 384))]
+    th = [natal_fx(shot_frame(i, SHOTS[i][1] * 0.6), starts[i] + 2).resize((216, 384)) for i in range(len(SHOTS))] + [fl_outro.outro_frame(5.5).convert("RGB").resize((216, 384))]
     sh = Image.new("RGB", (216 * min(7, len(th)), 384 * ((len(th) + 6) // 7)))
     for k, x in enumerate(th): sh.paste(x, (216 * (k % 7), 384 * (k // 7)))
     sh.save(os.path.join(pd, f"{NOME}.jpg")); sys.exit()
 
 p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                       "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-maxrate", "12M", "-bufsize", "24M", "-pix_fmt", "yuv420p", "-movflags", "+faststart", OUT], stdin=subprocess.PIPE)
-for n in range(int(TOTAL * FPS)): p.stdin.write(frame_x(n / FPS).tobytes())
+for n in range(int(TOTAL * FPS)): p.stdin.write(natal_fx(frame_x(n / FPS), n / FPS).tobytes())
 p.stdin.close(); p.wait(); print(f"{TOTAL:.2f}")
