@@ -204,3 +204,9 @@ for ST in vs_aguja glosario vs_hidragloss; do
   STORY=$ST TIMING="$TMJ" python3 -I "$R/tools/serie_hyaluron.py" "$FD" "$R/assets" - | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -i "$AW/mix.wav" -map 0:v -map 1:a -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart -t "$D" "$R/output/BB_Serie_${ST}_Narracion_HQ.mp4"
   rm -rf "$AW"
 done
+
+# ---- Reels com material real do Drive da clínica (mídias ficam fora do git: assets/drive_*/) ----
+AW="$(mktemp -d)"; python3 -I "$R/tools/make_music.py" 26 "$AW/music.wav" >/dev/null
+python3 -I "$R/tools/photo_reel.py" hyaluronpen "$FD" "$R" "$R/output/BB_HyaluronPen_Sesion_HQ.mp4" "$AW/music.wav"
+python3 -I "$R/tools/photo_reel.py" hidragloss "$FD" "$R" "$R/output/BB_Hidragloss_Resultados_HQ.mp4" "$AW/music.wav"
+rm -rf "$AW" "$R/output/_reel_hyaluronpen" "$R/output/_reel_hidragloss"
