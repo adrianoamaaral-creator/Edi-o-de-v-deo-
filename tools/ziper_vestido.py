@@ -159,17 +159,15 @@ def back_dress(d, cx, top, s, a, zs, hook=1.0):
     ZL = 760 * s; ys = top + zs * ZL
     d.line([(cx, ys), (cx, top + ZL)], fill=dk, width=max(2, int(4 * s)))
     if zs > 0.01:
-        gw = 70 * s * min(1, zs * 1.6)
-        d.polygon([(cx - gw, top), (cx + gw, top), (cx, ys)], fill=A(SKIN, a))
-        d.line([(cx - gw, top), (cx, ys), (cx + gw, top)], fill=dk, width=max(2, int(4 * s)))
-    else:
-        gw = 0
+        gw = 70 * s * min(1, zs * 1.6); gt = gw * (1 - hook); ym = top + (ys - top) * 0.35 * hook
+        poly = [(cx - gt, top), (cx + gt, top), (cx + gw, ym), (cx, ys), (cx - gw, ym)]
+        d.polygon(poly, fill=A(SKIN, a))
+        d.line([(cx - gt, top), (cx - gw, ym), (cx, ys), (cx + gw, ym), (cx + gt, top)], fill=dk, width=max(2, int(4 * s)))
     # cursor + puxador
     d.rounded_rectangle((cx - 13 * s, ys - 6 * s, cx + 13 * s, ys + 24 * s), radius=int(6 * s), fill=A(GOLD, a))
     d.rounded_rectangle((cx - 7 * s, ys + 20 * s, cx + 7 * s, ys + 62 * s), radius=int(5 * s), fill=A(GOLD, a))
     # colchete no topo
-    hk = hook if zs < 0.02 else 0
-    hook_eye(d, cx + gw * 0.0, top + 22 * s, s * 0.9, a, hk)
+    hook_eye(d, cx, top + 22 * s, s * 0.9, a, hook)
     return ys
 
 def badge(d, c, r, n, a):
@@ -211,7 +209,7 @@ def sc_alinhar(d, lt):
 def sc_segurar(d, lt):
     a = ease(lt / 0.4)
     zs = 1 - 0.7 * ease_io((lt - 1.0) / 1.6)
-    ys = back_dress(d, 940, 380, 1.15, a, zs, 0)
+    ys = back_dress(d, 940, 380, 1.15, a, zs, 1)
     zb = 380 + 760 * 1.15
     arrow(d, (760, zb - 120), (760, zb + 160), ease((lt - 0.4) / 0.6))
     badge(d, (660, zb - 120), 40, 1, ease((lt - 0.4) / 0.4))
@@ -222,13 +220,14 @@ def sc_cursor(d, lt):
     a = ease(lt / 0.4)
     y = lerp(1550, 650, ease_io((lt - 0.5) / 1.6))
     top, bot = 250, 1850
-    gw = lambda yy: 0 if yy > y else 120 * (y - yy) / (y - top + 1)
-    for k in (-1, 1):  # dois lados do tecido
-        pts = [(940 + k * 700, top), (940 + k * gw(top), top), (940, y), (940, bot), (940 + k * 700, bot)]
-        d.polygon(pts, fill=A(DRESS, a))
+    # abertura em "olho": presa em cima pelo colchete e embaixo pelo cursor
+    d.rectangle((240, top, 1640, bot), fill=A(DRESS, a))
     dk = A(tuple(int(v * 0.82) for v in DRESS), a)
+    if y - top > 20:
+        side = [(940 + 110 * max(0.0, math.sin(math.pi * (yy - top) / (y - top))) ** 0.8, yy) for yy in [top + (y - top) * i / 30 for i in range(31)]]
+        other = [(1880 - x, yy) for x, yy in side[::-1]]
+        d.polygon(side + other, fill=A(SKIN, a)); d.line(side, fill=dk, width=6); d.line(other, fill=dk, width=6)
     d.line([(940, y), (940, bot)], fill=dk, width=6)
-    for k in (-1, 1): d.line([(940 + k * gw(top), top), (940, y)], fill=dk, width=6)
     for yy in range(300, 1800, 60):  # guia reta
         d.line([(1180, yy), (1180, yy + 30)], fill=A(ROSE_D, a * 0.7), width=6)
     d.rounded_rectangle((900, y - 20, 980, y + 80), radius=20, fill=A(GOLD, a))
@@ -241,19 +240,21 @@ def sc_colchete(d, lt):
     d.rectangle((240, 700, 1640, 1800), fill=A(DRESS, a))
     d.rectangle((240, 520, 1640, 700), fill=A(SKIN, a))
     dk = A(tuple(int(v * 0.82) for v in DRESS), a)
-    d.line([(940, 700), (940, 1800)], fill=dk, width=6)
-    d.rounded_rectangle((910, 700, 970, 790), radius=16, fill=A(GOLD, a))
-    hook_eye(d, 900, 840, 5.0, a, ease_io((lt - 0.6) / 1.0))
-    check_icon(d, (1440, 1280), 70, back((lt - 1.9) / 0.45))
+    k = ease_io((lt - 0.6) / 1.0); gt = 60 * (1 - k)
+    d.polygon([(940 - gt, 700), (940 + gt, 700), (1030, 1800), (850, 1800)], fill=A(SKIN, a))
+    d.line([(940 - gt, 700), (850, 1800)], fill=dk, width=6); d.line([(940 + gt, 700), (1030, 1800)], fill=dk, width=6)
+    hook_eye(d, 900, 790, 5.0, a, k)
+    arrow(d, (1300, 1700), (1300, 1150), ease((lt - 1.9) / 0.8))
+    check_icon(d, (1440, 900), 70, back((lt - 1.6) / 0.45))
 
 def sc_tirar(d, lt):
     a = ease(lt / 0.4)
-    hk = 1 - ease((lt - 0.6) / 0.4)
-    zs = ease_io((lt - 1.3) / 1.1)
+    zs = ease_io((lt - 0.5) / 1.1)
+    hk = 1 - ease((lt - 1.9) / 0.4)
     back_dress(d, 940, 380, 1.15, a, zs, hk)
-    badge(d, (1120, 400), 44, 1, back((lt - 0.4) / 0.4))
-    arrow(d, (1280, 560), (1280, 1180), ease((lt - 1.3) / 0.9))
-    badge(d, (1380, 560), 44, 2, back((lt - 1.2) / 0.4))
+    arrow(d, (1280, 560), (1280, 1180), ease((lt - 0.5) / 0.9))
+    badge(d, (1380, 560), 44, 1, back((lt - 0.4) / 0.4))
+    badge(d, (1120, 400), 44, 2, back((lt - 1.8) / 0.4))
 
 STEPS = [
     dict(title="Abra tudo antes", sub="solte o colchete e desça\no zíper até o final", draw=sc_abrir,
@@ -262,14 +263,14 @@ STEPS = [
          pills=["Nada de forçar"]),
     dict(title="Alinhe a peça", sub="cintura e costuras no lugar\nantes de começar a fechar", draw=sc_alinhar,
          pills=["Costuras alinhadas"]),
+    dict(title="Colchete primeiro", sub="feche o colchete antes\nde subir o zíper", draw=sc_colchete,
+         pills=["Ele segura e alinha o topo"]),
     dict(title="Firme a base", sub="uma mão segura embaixo,\na outra sobe o cursor", draw=sc_segurar,
          pills=["Tecido esticado, sem dobras"]),
     dict(title="Invisível: devagar", sub="suba só pelo cursor, em linha reta,\nsem puxar o tecido", draw=sc_cursor,
          pills=["Travou? Desça um pouco e suba de novo"]),
-    dict(title="Colchete por último", sub="com o zíper lá em cima,\nfeche o colchete", draw=sc_colchete,
-         pills=["Ele tira a tensão do zíper"]),
-    dict(title="Para tirar: ao contrário", sub="primeiro o colchete,\ndepois o zíper até o fim", draw=sc_tirar,
-         pills=["1. colchete · 2. zíper"]),
+    dict(title="Para tirar: ao contrário", sub="primeiro desça o zíper,\ndepois abra o colchete", draw=sc_tirar,
+         pills=["1. zíper · 2. colchete"]),
 ]
 
 N = len(STEPS)
