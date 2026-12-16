@@ -89,8 +89,8 @@ SPECS = {
   ("loja_cores", 3.4, (.50, .48, .80), (.50, .46, 1.0), [("kick", "FLOR DE LÓTUS"), ("script", "Tudo num só lugar"), ("sub", "venha provar o seu")], 1200),
  ],
  "natal": [
-  ("../vitrine_vestidos", 4.4, (.50, .48, 1.0), (.50, .42, .80), [("kick", "FLOR DE LÓTUS · 2026"), ("script_big", "Gratidão"), ("sub", "por um ano tão especial")], 1060),
-  ("loja_cores", 4.2, (.25, .45, 1.0), (.75, .45, 1.0), [("kick", "NA NOSSA LOJA"), ("script", "Cada vestido"), ("sub", "levou um pedacinho da nossa história")], 1200),
+  ("img_8612", 4.4, (.42, .50, 1.0), (.40, .40, .78), [("kick", "FLOR DE LÓTUS · 2026"), ("script_big", "Gratidão"), ("sub", "por um ano tão especial")], 1060),
+  ("vid:drive_B2FD56C8.mp4", 4.2, (.50, .50, 1.0), (.50, .54, .90), [("kick", "NA NOSSA LOJA"), ("script", "Cada vestido"), ("sub", "levou um pedacinho da nossa história")], 1200),
   ("manequins_azul", 3.8, (.30, .48, 1.0), (.70, .48, 1.0), [("kick", "CASAMENTOS E MADRINHAS"), ("script", "Com carinho"), ("sub", "vestimos cada momento")], 1200),
   ("madrinha_azul_dourado", 3.8, (.50, .45, .95), (.50, .38, .78), [("kick", "FORMATURAS E FESTAS"), ("script", "Sonhos"), ("sub", "que viraram realidade")], 1200),
   ("terno_preto_sorriso", 3.8, (.50, .50, .90), (.50, .45, .75), [("kick", "NOIVOS E PADRINHOS"), ("title", "Ternos impecáveis"), ("sub", "em cada cerimônia")], 1200),
@@ -105,7 +105,18 @@ if NOME == "natal": fl_outro.TXT.update(tag="Feliz Natal e um lindo 2027", cta="
 if NOME == "loja_completa": fl_outro.TXT.update(tag="Vestidos de festa e ternos", cta="Venha conhecer a loja")
 
 _cache = {}
-def photo(name):
+VD = os.path.join(A, "flor_de_lotus", "videos")
+def video_frames(name):
+    """decodifica o vídeo inteiro (curto) em quadros 1080x1920"""
+    if name not in _cache:
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(VD, name), "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS}",
+                              "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+        n = len(raw) // (W * H * 3)
+        _cache[name] = [Image.frombuffer("RGB", (W, H), raw[i * W * H * 3:(i + 1) * W * H * 3], "raw", "RGB", 0, 1) for i in range(n)]
+    return _cache[name]
+def photo(name, lt=0.0):
+    if name.startswith("vid:"):
+        fr = video_frames(name[4:]); return fr[min(len(fr) - 1, int(lt * FPS))]
     if name not in _cache:
         im = Image.open(os.path.join(PH, name + ".jpg")).convert("RGB")
         im = ImageEnhance.Color(im).enhance(1.05); _cache[name] = ImageEnhance.Contrast(im).enhance(1.04)
@@ -117,7 +128,7 @@ for y in range(H):
 LAYERS = [layer(s[4], s[5])[0] for s in SHOTS]
 
 def shot_frame(i, lt):
-    name, dur, a, b, _, _ = SHOTS[i]; im = photo(name); pw, ph = im.size
+    name, dur, a, b, _, _ = SHOTS[i]; im = photo(name, lt); pw, ph = im.size
     u = lt / (dur + XF); u = u * u * (3 - 2 * u)  # suave
     cx, cy, h = [a[j] + (b[j] - a[j]) * u for j in range(3)]
     ch = h * ph; cw = ch * W / H
