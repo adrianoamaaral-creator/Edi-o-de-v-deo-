@@ -20,8 +20,8 @@ from anim_ajustes import (BRANCO, FPS, H, ROSA, S, W, clamp, ease, fade, font, l
                           partial, prog, quad, seg, spaced, text_parts)
 
 DRIVE = "/home/user/Edi-o-de-v-deo-/assets/flor_lotus/drive/"
-DUR = 24.8
-FINAL = 21.6
+DUR = 25.2
+FINAL = 22.0
 V.T["final"] = FINAL
 DESENHO_FIM = 1.4  # dentro de cada detalhe: até aqui é desenho, depois foto
 
@@ -43,17 +43,19 @@ PARTES = {
 
 # detalhes: (início, parte, foto, enquadramento inicial e final (cx, cy, largura), etiqueta, título)
 DET = [
-    (2.8, "paleto", "terno_preto_abotoando_sorrindo.jpg", (585, 880, 960), (580, 1000, 760),
+    (3.2, "paleto", "terno_preto_abotoando_sorrindo.jpg", (585, 880, 960), (580, 1000, 760),
      "01 · O PALETÓ", [("Caimento ", False), ("ajustado", True)]),
-    (6.6, "forro", "terno_preto_forro.jpg", (585, 860, 960), (420, 950, 760),
+    (7.0, "forro", "terno_preto_forro.jpg", (585, 860, 960), (420, 950, 760),
      "02 · POR DENTRO", [("Forro ", False), ("estampado", True)]),
-    (10.4, "colete", "terno_preto_colete_gravata_detalhe.jpg", (585, 865, 960), (600, 860, 800),
+    (10.8, "colete", "terno_preto_colete_gravata_detalhe.jpg", (585, 865, 960), (600, 860, 800),
      "03 · O CONJUNTO", [("Colete ", False), ("e gravata", True)]),
-    (14.2, "punho", "terno_preto_punho.jpg", (585, 1000, 900), (520, 1300, 560),
+    (14.6, "punho", "terno_preto_punho.jpg", (585, 1000, 900), (520, 1300, 560),
      "04 · O ACABAMENTO", [("Punho no ", False), ("tamanho certo", True)]),
 ]
-FIM_DET = 18.0
+FIM_DET = 18.4
 ULT = (FIM_DET, "terno_preto_corpo_inteiro_caminhando.jpg", (585, 960, 760), (585, 869, 960))
+# abertura: foto de impacto antes das ilustrações
+HOOK = (0.0, 2.7, "terno_preto_corpo_inteiro_caminhando.jpg", (585, 869, 960), (585, 760, 760))
 
 FOTOS = {}
 SOMBRA = None
@@ -62,7 +64,7 @@ SOMBRA = None
 def init():
     global SOMBRA
     A.init()
-    for nome in [d[2] for d in DET] + [ULT[1]]:
+    for nome in [d[2] for d in DET] + [ULT[1], HOOK[2]]:
         if nome not in FOTOS:
             FOTOS[nome] = Image.open(DRIVE + nome).convert("RGB")
     g = Image.new("L", (1, H))
@@ -86,10 +88,10 @@ def desenho(d, gd, t):
     a = fade(t, -1, FINAL - 0.3, 0.01, 0.3)
     if a <= 0:
         return
-    p = ease(prog(t, 0.15, 1.3))
+    p = ease(prog(t, 2.4, 1.2))
     for pts in A.TERNO["base"]:
         line(d, partial(tf2(pts), p), BRANCO, 3.2, 0.92 * a)
-    pb = ease(prog(t, 1.0, 0.3))
+    pb = ease(prog(t, 3.2, 0.3))
     for bx, by in A.BOTOES:
         (x, y), = tf2([(bx, by)])
         r = 6 * S
@@ -110,11 +112,7 @@ def desenho(d, gd, t):
 
 def textos_desenho(d, t):
     # gancho
-    ah = fade(t, -1, 2.55, 0.01, 0.25)
-    if ah > 0:
-        sc = ease(prog(t, 0.0, 0.2))
-        text_parts(d, 330, [("O que vem em um", False)], 72, ah * sc)
-        text_parts(d, 435, [("terno ", True), ("completo", True), ("?", False)], 88, ah * sc)
+    # (agora o gancho fica sobre a foto de abertura, em camada_foto)
     # etiqueta de cada detalhe na fase do desenho
     for k, (t0, nome, _, _, _, etq, tit) in enumerate(DET):
         a = fade(t, t0, t0 + DESENHO_FIM + 0.2, 0.3, 0.3)
@@ -133,19 +131,28 @@ def camada_foto(t):
     cenas = [(t0 + DESENHO_FIM, t0 + 3.8, nm, a, b, etq, tit, None) for t0, _, nm, a, b, etq, tit in DET]
     cenas.append((FIM_DET + DESENHO_FIM, FINAL, ULT[1], ULT[2], ULT[3], "E O MELHOR",
                   [("Ajustes ", False), ("inclusos", True)], "no aluguel"))
+    cenas.insert(0, (HOOK[0], HOOK[1], HOOK[2], HOOK[3], HOOK[4], "FLOR DE LÓTUS · TERNOS", None, None))
     for t0, t1, nome, a, b, etq, tit, extra in cenas:
         if not (t0 <= t <= t1 + 0.05):
             continue
-        af = fade(t, t0, t1, 0.35, 0.3)
+        gancho = tit is None
+        af = fade(t, -1 if gancho else t0, t1, 0.01 if gancho else 0.35, 0.3)
         if af <= 0:
             return None
-        ph = foto(nome, a, b, prog(t, t0, t1 - t0))
+        ph = foto(nome, a, b, ease(prog(t, t0, t1 - t0 + 0.3)) if gancho else prog(t, t0, t1 - t0))
         ph.alpha_composite(SOMBRA)
         tl, d = layer()
-        at = fade(t, t0 + 0.25, t1, 0.35, 0.3)
+        at = fade(t, t0 + 0.25, t1, 0.35, 0.3) if not gancho else fade(t, -1, t1, 0.01, 0.25)
         dy = 18 * (1 - ease(prog(t, t0 + 0.25, 0.45)))
         spaced(d, 540, 1290 + dy, etq, 28, ROSA, at, spacing=0.25)
         line(d, [(470, 1318 + dy), (610, 1318 + dy)], ROSA, 2, 0.7 * at)
+        if gancho:
+            text_parts(d, 1390 + dy, [("O que vem em um", False)], 74, at)
+            text_parts(d, 1490 + dy, [("terno ", True), ("completo", True), ("?", False)], 96, at)
+            ph.alpha_composite(tl.resize((W, H), Image.LANCZOS))
+            if af < 1:
+                ph.putalpha(ph.split()[3].point(lambda v: int(v * af)))
+            return ph
         tam = 88
         while tam > 60 and sum(d.textlength(tx, font=font("pfi" if hl else "pf", tam)) for tx, hl in tit) > 820 * S:
             tam -= 2
@@ -182,7 +189,7 @@ def frame(i):
     return out.convert("RGB").tobytes()
 
 
-SONS = [("whoosh", 0.0, -16)]
+SONS = [("whoosh", 0.0, -16), ("whoosh", 2.45, -17)]
 for _t0, *_r in DET:
     SONS += [("pop", _t0 + 0.3, -15), ("whoosh", _t0 + DESENHO_FIM - 0.1, -17)]
 SONS += [("whoosh", FIM_DET + DESENHO_FIM - 0.1, -17), ("ding", FINAL + 0.2, -16)]
