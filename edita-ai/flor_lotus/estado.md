@@ -42,3 +42,8 @@ Ferramentas: tools/musica_suave.py, tools/mix_voz.py, base de animação em tool
 - vitrine_natal_vestidos_rose.jpg (vitrine com 2 vestidos rosê e guirlanda)
 - video_araras_cores_natal.mp4 (6,4 s, câmera passando pelas araras: lilás → vermelho → laranja → dourado → branco)
 - Pendentes (grandes demais para o Drive conector): IMG_4173.MOV, IMG_2014.MOV, IMG_2518.MOV — pedir no chat.
+
+## Vídeo "Os detalhes de um terno completo" (dez/2026)
+- Ideia nº 2 escolhida. Só música + efeitos. Roteiro aprovado ("Sim": aluguel inclui o conjunto; modelo das fotos pode aparecer).
+- Cenas: gancho → 01 Paletó (caimento ajustado) → 02 Forro estampado → 03 Colete + gravata → 04 Punho no tamanho certo → Ajustes inclusos no aluguel → chamada final (18,3 s). Total 21,5 s.
+- Ferramentas: tools/anim_terno.py, tools/mix_musica.py. Amostra de 10 s enviada: output/flor_lotus/Terno_Completo_Amostra.mp4.
