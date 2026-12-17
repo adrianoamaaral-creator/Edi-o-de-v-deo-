@@ -161,7 +161,9 @@ def para(d, x, y, text, size=30, col=GREY, maxw=W - 120, center=False, lh=1.4, b
 
 def new():
     im = Image.new("RGB", (W * S, H * S), BG); return im, ImageDraw.Draw(im)
+VIDEO = os.environ.get("CARROSSEL_VIDEO") == "1"  # versão para o vídeo: salva em 2x e sem "Arrasta"
 def save(im, out, n):
+    if VIDEO: im.save(os.path.join(out, f"{n:02d}.png")); return
     im.resize((W, H), Image.LANCZOS).save(os.path.join(out, f"{n:02d}.jpg"), quality=94)
 
 # ---------------- slides ----------------
@@ -179,7 +181,7 @@ def s01(out):
     pill(d, 610, 1020, "MADRINHAS");
     f = inter(22, True); d.rounded_rectangle(P(840, 1020, 960, 1060), radius=20 * S, fill=ACC)
     d.text(P(900, 1040), "MÃE", font=f, fill=(255, 255, 255), anchor="mm")
-    accent_pill(d, 60, 1180, "Arrasta  →")
+    accent_pill(d, 60, 1180, "Assista até o final" if VIDEO else "Arrasta  →")
     save(im, out, 1)
 
 def s02(out):
