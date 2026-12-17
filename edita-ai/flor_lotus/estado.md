@@ -48,3 +48,9 @@ Ferramentas: tools/musica_suave.py, tools/mix_voz.py, base de animação em tool
 - Cenas: gancho → 01 Paletó (caimento ajustado) → 02 Forro estampado → 03 Colete + gravata → 04 Punho no tamanho certo → Ajustes inclusos no aluguel → chamada final (18,3 s). Total 21,5 s.
 - Margens do Instagram: textos e foto dentro de y 250–1520 e x < 930 (zona segura dos Reels + corte 3:4 da grade).
 - Ferramentas: tools/anim_terno.py, tools/mix_musica.py. Amostra de 10 s enviada: output/flor_lotus/Terno_Completo_Amostra.mp4.
+
+## Revisão de ortografia (dez/2026) — pedido da cliente
+- Corrigido nos vídeos: "INCLUSO" → "INCLUSOS" (concorda com "Todos os ajustes"); "Seg a Sex" → "Seg. a sex."; "tirada de medidas" → "tomada de medidas";
+  "pra" → "para (a)"; "chegar em você" → "chegar até você"; "num" → "em um"; "+ gravata" → "e gravata".
+- Regra daqui pra frente: texto escrito sempre na norma culta (sem "pra", "num", "tirada"), mesmo quando a fala é informal.
+- Cliente NÃO gostou da estética do vídeo do terno (foto em moldura + texto). Aguardando escolha de novo estilo.

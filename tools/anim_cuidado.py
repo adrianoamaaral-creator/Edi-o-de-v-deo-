@@ -64,7 +64,7 @@ def scene_hook(t):
     tmp, td = layer()
     text_parts(td, 640, [("Tudo o que o seu ", False), ("traje", True)], 90, 1.0)
     text_parts(td, 750, [("passa antes de", False)], 90, 1.0)
-    text_parts(td, 860, [("chegar em ", False), ("você", True), ("?", False)], 90, 1.0)
+    text_parts(td, 860, [("chegar até ", False), ("você", True), ("?", False)], 90, 1.0)
     if s != 1:
         sm = tmp.resize((int(W * S * s), int(H * S * s)), Image.BILINEAR)
         tmp = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
@@ -126,7 +126,7 @@ def scene_p2(d, gd, t):
         return
     V.pill(d, t, T["p2"], OUT["p2"], "PASSO 2 · COSTUREIRA")
     a = sa(t, "p2")
-    text_parts(d, 420, [("Vai pra ", False), ("costureira", True)], 84, a)
+    text_parts(d, 420, [("Vai para a ", False), ("costureira", True)], 84, a)
     # agulha
     pn = ease(prog(t, T["p2"] + 0.1, 0.6))
     if pn > 0:
@@ -267,7 +267,7 @@ def scene_p6(d, gd, t):
             d.rounded_rectangle(((zx - 9) * S, (zy - 4) * S, (zx + 9) * S, (zy + 22) * S), 5 * S, fill=ROSA + (int(255 * a_out),))
     ap = fade(t, T["pronta"], OUT["p6"], 0.3, 0.3)
     if ap > 0:
-        text_parts(d, 1370, [("prontinha pra ", False), ("você", True)], 72, ap)
+        text_parts(d, 1370, [("prontinha para ", False), ("você", True)], 72, ap)
 
 
 def scene_dia(d, gd, t):

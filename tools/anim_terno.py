@@ -28,13 +28,13 @@ PX0, PY0, PW, PH = 195, 580, 690, 920
 # cena: (t0, t1, foto, enquadramento inicial, final (cx, cy, largura), etiqueta, título, linha extra)
 CENAS = [
     (0.0, 3.2, "terno_preto_corpo_inteiro_caminhando.jpg", (585, 870, 1170), (585, 800, 1020),
-     "FLOR DE LÓTUS · TERNOS", [[("O que vem num", False)], [("terno ", True), ("completo", True), ("?", False)]], None),
+     "FLOR DE LÓTUS · TERNOS", [[("O que vem em um", False)], [("terno ", True), ("completo", True), ("?", False)]], None),
     (3.0, 6.2, "terno_preto_abotoando_sorrindo.jpg", (585, 870, 1170), (570, 1110, 840),
      "01 · O PALETÓ", [[("Caimento ", False), ("ajustado", True)]], None),
     (6.0, 9.2, "terno_preto_forro.jpg", (585, 880, 1120), (440, 1040, 780),
      "02 · POR DENTRO", [[("Forro ", False), ("estampado", True)]], None),
     (9.0, 12.2, "terno_preto_colete_gravata_detalhe.jpg", (585, 900, 1170), (600, 820, 900),
-     "03 · O CONJUNTO", [[("Colete ", False), ("+ gravata", True)]], None),
+     "03 · O CONJUNTO", [[("Colete ", False), ("e gravata", True)]], None),
     (12.0, 15.2, "terno_preto_punho.jpg", (585, 900, 1170), (530, 1190, 760),
      "04 · O ACABAMENTO", [[("Punho no ", False), ("tamanho certo", True)]], None),
     (15.0, FINAL + 0.2, "terno_preto_corpo_inteiro_caminhando.jpg", (585, 800, 960), (585, 870, 1170),

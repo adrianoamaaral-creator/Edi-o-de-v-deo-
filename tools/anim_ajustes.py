@@ -358,7 +358,7 @@ def scene_stamp(d, base, t):
         sd.rounded_rectangle((10 * S, 10 * S, 750 * S, 290 * S), 18 * S, outline=ROSA + (255,), width=9 * S)
         f1 = font("inter", 104)
         f2 = font("inter", 46)
-        sd.text((380 * S, 150 * S), "INCLUSO", font=f1, fill=ROSA + (255,), anchor="ms")
+        sd.text((380 * S, 150 * S), "INCLUSOS", font=f1, fill=ROSA + (255,), anchor="ms")
         sd.text((380 * S, 232 * S), "NO ALUGUEL", font=f2, fill=ROSA + (255,), anchor="ms")
         st = st.rotate(8, resample=Image.BICUBIC, expand=True)
         st = st.resize((int(st.width * s), int(st.height * s)), Image.BICUBIC)
@@ -404,7 +404,7 @@ def scene_final(base, t):
     line(cd, [(cx0 + 60, cy1 - 50 + dy), (cx1 - 60, cy1 - 50 + dy)], ROSA, 2)
     text_parts(cd, cy0 + 315 + dy, [("Visite ", False), ("nossa loja", True)], 78)
     f = font("mont", 36)
-    cd.text((540 * S, (cy0 + 410 + dy) * S), "Seg a Sex · 13h30 às 17h30", font=f, fill=(235, 230, 228, 255), anchor="mm")
+    cd.text((540 * S, (cy0 + 410 + dy) * S), "Seg. a sex. · 13h30 às 17h30", font=f, fill=(235, 230, 228, 255), anchor="mm")
     cd.text((540 * S, (cy0 + 465 + dy) * S), "Cristalina – GO", font=f, fill=(190, 180, 178, 255), anchor="mm")
     cd.text((540 * S, (cy1 - 105 + dy) * S), "@flordelotusvestidos", font=font("mont7", 34), fill=ROSA + (255,), anchor="mm")
     for im in (shadow, card):
