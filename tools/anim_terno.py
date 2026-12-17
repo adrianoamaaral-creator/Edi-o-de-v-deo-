@@ -1,130 +1,191 @@
-"""Flor de Lótus · "Os detalhes de um terno completo" — fotos do Drive + textos da marca, só com música.
+"""Flor de Lótus · "Os detalhes de um terno completo" — estilo 3: desenho animado + foto real.
+
+Cada detalhe começa no desenho do terno (traço branco, parte em rosé) e depois mostra a foto real em tela cheia.
+Só música + efeitos. Margens do Instagram: nada importante acima de y=250, abaixo de y=1520, nem à direita de x=930.
+Fotos sem alteração de cor; textos nunca sobre rosto (só na faixa de baixo).
 
 Uso: python3 tools/anim_terno.py SAIDA.mp4 [DURACAO] [INICIO]
-As fotos nunca têm a cor alterada: só são enquadradas e aproximadas devagar.
-Os textos ficam abaixo da foto (nunca sobre rosto).
 """
+import math
 import subprocess
 import sys
 from multiprocessing import Pool
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageFilter
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 import anim_ajustes as A  # noqa: E402
 import anim_ajustes_voz as V  # noqa: E402
-from anim_ajustes import FPS, H, ROSA, S, W, ease, fade, layer, line, prog, spaced, text_parts  # noqa: E402
+from anim_ajustes import (BRANCO, FPS, H, ROSA, S, W, clamp, ease, fade, font, layer, line,  # noqa: E402
+                          partial, prog, quad, seg, spaced, text_parts)
 
 DRIVE = "/home/user/Edi-o-de-v-deo-/assets/flor_lotus/drive/"
-DUR = 21.5
-FINAL = 18.3
+DUR = 24.8
+FINAL = 21.6
 V.T["final"] = FINAL
+DESENHO_FIM = 1.4  # dentro de cada detalhe: até aqui é desenho, depois foto
 
-# moldura da foto (3:4)
-# zona segura do Instagram (Reels): nada importante acima de y=250, abaixo de y=1520
-# nem à direita de x=930 (botões); grade do perfil corta em 3:4 no centro.
-PX0, PY0, PW, PH = 195, 580, 690, 920
 
-# cena: (t0, t1, foto, enquadramento inicial, final (cx, cy, largura), etiqueta, título, linha extra)
-CENAS = [
-    (0.0, 3.2, "terno_preto_corpo_inteiro_caminhando.jpg", (585, 870, 1170), (585, 800, 1020),
-     "FLOR DE LÓTUS · TERNOS", [[("O que vem em um", False)], [("terno ", True), ("completo", True), ("?", False)]], None),
-    (3.0, 6.2, "terno_preto_abotoando_sorrindo.jpg", (585, 870, 1170), (570, 1110, 840),
-     "01 · O PALETÓ", [[("Caimento ", False), ("ajustado", True)]], None),
-    (6.0, 9.2, "terno_preto_forro.jpg", (585, 880, 1120), (440, 1040, 780),
-     "02 · POR DENTRO", [[("Forro ", False), ("estampado", True)]], None),
-    (9.0, 12.2, "terno_preto_colete_gravata_detalhe.jpg", (585, 900, 1170), (600, 820, 900),
-     "03 · O CONJUNTO", [[("Colete ", False), ("e gravata", True)]], None),
-    (12.0, 15.2, "terno_preto_punho.jpg", (585, 900, 1170), (530, 1190, 760),
-     "04 · O ACABAMENTO", [[("Punho no ", False), ("tamanho certo", True)]], None),
-    (15.0, FINAL + 0.2, "terno_preto_corpo_inteiro_caminhando.jpg", (585, 800, 960), (585, 870, 1170),
-     "E O MELHOR", [[("Ajustes ", False), ("inclusos", True)]], "no aluguel"),
+def tf2(pts):
+    return [(540 + (x - 330) * 1.2, 545 + (y - 474) * 1.2) for x, y in pts]
+
+
+# partes extras do desenho para este vídeo
+PARTES = {
+    "paleto": [seg((305, 560), (318, 602), (298, 622), (330, 760)),
+               seg((355, 560), (342, 602), (362, 622), (330, 760))],
+    "forro": [seg((x, y - 9), (x + 9, y), (x, y + 9), (x - 9, y), (x, y - 9))
+              for x in (268, 290) for y in (660, 700, 740, 780, 820)],
+    "colete": [seg((316, 612), (330, 712), (344, 612)),
+               seg((330, 566), (323, 590), (327, 662), (330, 672), (333, 662), (337, 590), (330, 566))],
+    "punho": A.TERNO["punho"],
+}
+
+# detalhes: (início, parte, foto, enquadramento inicial e final (cx, cy, largura), etiqueta, título)
+DET = [
+    (2.8, "paleto", "terno_preto_abotoando_sorrindo.jpg", (585, 880, 960), (580, 1000, 760),
+     "01 · O PALETÓ", [("Caimento ", False), ("ajustado", True)]),
+    (6.6, "forro", "terno_preto_forro.jpg", (585, 860, 960), (420, 950, 760),
+     "02 · POR DENTRO", [("Forro ", False), ("estampado", True)]),
+    (10.4, "colete", "terno_preto_colete_gravata_detalhe.jpg", (585, 865, 960), (600, 860, 800),
+     "03 · O CONJUNTO", [("Colete ", False), ("e gravata", True)]),
+    (14.2, "punho", "terno_preto_punho.jpg", (585, 1000, 900), (520, 1300, 560),
+     "04 · O ACABAMENTO", [("Punho no ", False), ("tamanho certo", True)]),
 ]
+FIM_DET = 18.0
+ULT = (FIM_DET, "terno_preto_corpo_inteiro_caminhando.jpg", (585, 960, 760), (585, 869, 960))
 
 FOTOS = {}
-MASK = None
-MOLDURA = None
+SOMBRA = None
 
 
 def init():
-    global MASK, MOLDURA
+    global SOMBRA
     A.init()
-    for c in CENAS:
-        if c[2] not in FOTOS:
-            FOTOS[c[2]] = Image.open(DRIVE + c[2]).convert("RGB")
-    m = Image.new("L", (PW * 2, PH * 2), 0)
-    ImageDraw.Draw(m).rounded_rectangle((0, 0, PW * 2 - 1, PH * 2 - 1), 48, fill=255)
-    MASK = m.resize((PW, PH), Image.LANCZOS)
-    # sombra + fio rosé (visual Dourado)
-    MOLDURA, md = layer()
-    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle((PX0, PY0 + 14, PX0 + PW, PY0 + PH + 14), 26, fill=(0, 0, 0, 150))
-    MOLDURA = sh.filter(ImageFilter.GaussianBlur(18))
-    fio, fd = layer()
-    fd.rounded_rectangle(((PX0 - 14) * S, (PY0 - 14) * S, (PX0 + PW + 14) * S, (PY0 + PH + 14) * S), 34 * S,
-                         outline=ROSA + (110,), width=int(2 * S))
-    MOLDURA.alpha_composite(fio.resize((W, H), Image.LANCZOS))
+    for nome in [d[2] for d in DET] + [ULT[1]]:
+        if nome not in FOTOS:
+            FOTOS[nome] = Image.open(DRIVE + nome).convert("RGB")
+    g = Image.new("L", (1, H))
+    for y in range(H):
+        g.putpixel((0, y), int(clamp((y - 1000) / 420) * 235))
+    SOMBRA = Image.new("RGBA", (W, H), A.FUNDO + (255,))
+    SOMBRA.putalpha(g.resize((W, H)))
 
 
 def foto(nome, a, b, p):
     im = FOTOS[nome]
     cx, cy, w = (a[i] + (b[i] - a[i]) * p for i in range(3))
-    h = w * PH / PW
+    h = w * H / W
     x0 = min(max(cx - w / 2, 0), im.width - w)
     y0 = min(max(cy - h / 2, 0), im.height - h)
-    return im.resize((PW, PH), Image.BICUBIC, box=(x0, y0, x0 + w, y0 + h))
+    return im.resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + w, y0 + h)).convert("RGBA")
 
 
-def alpha_cena(t, t0, t1, primeira):
-    if primeira:
-        return fade(t, -1, t1, 0.01, 0.35)
-    return fade(t, t0, t1, 0.4, 0.35)
+def desenho(d, gd, t):
+    """Terno desenhado; partes já mostradas ficam rosé."""
+    a = fade(t, -1, FINAL - 0.3, 0.01, 0.3)
+    if a <= 0:
+        return
+    p = ease(prog(t, 0.15, 1.3))
+    for pts in A.TERNO["base"]:
+        line(d, partial(tf2(pts), p), BRANCO, 3.2, 0.92 * a)
+    pb = ease(prog(t, 1.0, 0.3))
+    for bx, by in A.BOTOES:
+        (x, y), = tf2([(bx, by)])
+        r = 6 * S
+        d.ellipse((x * S - r, y * S - r, x * S + r, y * S + r), outline=BRANCO + (int(230 * pb * a),), width=int(2.4 * S))
+    for t0, nome, *_ in DET:
+        ti = t0 + 0.25
+        hp = prog(t, ti, 0.5)
+        if hp <= 0:
+            continue
+        ativo = t < t0 + 3.8
+        pulse = 1 + 0.6 * math.sin(math.pi * clamp((t - ti) / 0.6)) if t - ti < 0.6 else 1
+        for pts in PARTES[nome]:
+            pp = partial(tf2(pts), ease(hp))
+            line(d, pp, ROSA, (5.5 if ativo else 3.6) * pulse, a)
+            if ativo:
+                line(gd, pp, ROSA, 16 * pulse, 0.9 * a)
+
+
+def textos_desenho(d, t):
+    # gancho
+    ah = fade(t, -1, 2.55, 0.01, 0.25)
+    if ah > 0:
+        sc = ease(prog(t, 0.0, 0.2))
+        text_parts(d, 330, [("O que vem em um", False)], 72, ah * sc)
+        text_parts(d, 435, [("terno ", True), ("completo", True), ("?", False)], 88, ah * sc)
+    # etiqueta de cada detalhe na fase do desenho
+    for k, (t0, nome, _, _, _, etq, tit) in enumerate(DET):
+        a = fade(t, t0, t0 + DESENHO_FIM + 0.2, 0.3, 0.3)
+        if a > 0:
+            up = 14 * (1 - ease(prog(t, t0, 0.3)))
+            spaced(d, 540, 330 + up, etq, 30, ROSA, a, spacing=0.25)
+            text_parts(d, 435 + up, tit, 76, a)
+    # "E o melhor:" antes da última foto
+    a = fade(t, FIM_DET, FIM_DET + DESENHO_FIM + 0.2, 0.3, 0.3)
+    if a > 0:
+        text_parts(d, 330, [("E o ", False), ("melhor", True), (":", False)], 76, a, fonts=("pf6", "pf6i"))
+
+
+def camada_foto(t):
+    """Foto em tela cheia + texto embaixo. Devolve (imagem RGBA 1x, alpha) ou None."""
+    cenas = [(t0 + DESENHO_FIM, t0 + 3.8, nm, a, b, etq, tit, None) for t0, _, nm, a, b, etq, tit in DET]
+    cenas.append((FIM_DET + DESENHO_FIM, FINAL, ULT[1], ULT[2], ULT[3], "E O MELHOR",
+                  [("Ajustes ", False), ("inclusos", True)], "no aluguel"))
+    for t0, t1, nome, a, b, etq, tit, extra in cenas:
+        if not (t0 <= t <= t1 + 0.05):
+            continue
+        af = fade(t, t0, t1, 0.35, 0.3)
+        if af <= 0:
+            return None
+        ph = foto(nome, a, b, prog(t, t0, t1 - t0))
+        ph.alpha_composite(SOMBRA)
+        tl, d = layer()
+        at = fade(t, t0 + 0.25, t1, 0.35, 0.3)
+        dy = 18 * (1 - ease(prog(t, t0 + 0.25, 0.45)))
+        spaced(d, 540, 1290 + dy, etq, 28, ROSA, at, spacing=0.25)
+        line(d, [(470, 1318 + dy), (610, 1318 + dy)], ROSA, 2, 0.7 * at)
+        tam = 88
+        while tam > 60 and sum(d.textlength(tx, font=font("pfi" if hl else "pf", tam)) for tx, hl in tit) > 820 * S:
+            tam -= 2
+        text_parts(d, 1430 + dy, tit, tam, at)
+        if extra:
+            ae = fade(t, t0 + 0.7, t1, 0.35, 0.3)
+            text_parts(d, 1505 + dy, [(extra, False)], 50, ae, fonts=("pfi", "pfi"))
+        ph.alpha_composite(tl.resize((W, H), Image.LANCZOS))
+        if af < 1:
+            ph.putalpha(ph.split()[3].point(lambda v: int(v * af)))
+        return ph
+    return None
 
 
 def frame(i):
     t = i / FPS
+    base, d = layer()
+    gl, gd = layer()
+    desenho(d, gd, t)
+    textos_desenho(d, t)
+    small = base.resize((W, H), Image.LANCZOS)
+    glow = gl.resize((W, H), Image.BILINEAR).filter(ImageFilter.GaussianBlur(12))
+    glow.putalpha(glow.split()[3].point(lambda v: int(v * 0.55)))
     out = A.BG.copy()
-    txt, d = layer()
-    a_moldura = fade(t, -1, FINAL - 0.1, 0.01, 0.4)
-    if a_moldura > 0:
-        mo = MOLDURA.copy()
-        if a_moldura < 1:
-            mo.putalpha(mo.split()[3].point(lambda v: int(v * a_moldura)))
-        out.alpha_composite(mo)
-    for k, (t0, t1, nome, a, b, etq, linhas, extra) in enumerate(CENAS):
-        if not (t0 <= t <= t1 + 0.4):
-            continue
-        af = alpha_cena(t, t0, t1, k == 0)
-        if af <= 0:
-            continue
-        p = ease(prog(t, t0, t1 - t0 + 0.4)) * 0.6 + prog(t, t0, t1 - t0 + 0.4) * 0.4
-        ph = foto(nome, a, b, p).convert("RGBA")
-        ph.putalpha(MASK.point(lambda v: int(v * af)))
-        out.alpha_composite(ph, (PX0, PY0))
-        # textos (entram um pouco depois da foto, sobem de leve)
-        at = fade(t, t0 + (0.15 if k == 0 else 0.3), t1 - 0.05, 0.35, 0.3)
-        if at <= 0:
-            continue
-        dy = int(18 * (1 - ease(prog(t, t0 + 0.3, 0.45))))
-        spaced(d, 540, 300 + dy, etq, 28, ROSA, at, spacing=0.25)
-        line(d, [(470, 326 + dy), (610, 326 + dy)], ROSA, 2, 0.6 * at)
-        if len(linhas) == 2:
-            text_parts(d, 425 + dy, linhas[0], 72, at)
-            text_parts(d, 520 + dy, linhas[1], 84, at)
-        else:
-            tam = 88
-            while tam > 60 and sum(d.textlength(tx, font=A.font("pfi" if hl else "pf", tam)) for tx, hl in linhas[0]) > 740 * S:
-                tam -= 2
-            text_parts(d, 445 + dy, linhas[0], tam, at)
-        if extra:
-            ae = fade(t, t0 + 0.8, t1 - 0.05, 0.35, 0.3)
-            text_parts(d, 525 + dy, [(extra, False)], 46, ae, fonts=("pfi", "pfi"))
-    V.scene_final(txt, t)
-    out.alpha_composite(txt.resize((W, H), Image.LANCZOS))
+    out.alpha_composite(glow)
+    out.alpha_composite(small)
+    ph = camada_foto(t)
+    if ph is not None:
+        out.alpha_composite(ph)
+    if t >= FINAL:
+        fin, _ = layer()
+        V.scene_final(fin, t)
+        out.alpha_composite(fin.resize((W, H), Image.LANCZOS))
     return out.convert("RGB").tobytes()
 
 
-SONS = [("whoosh", c[0], -17) for c in CENAS] + [("ding", FINAL + 0.2, -16)]
+SONS = [("whoosh", 0.0, -16)]
+for _t0, *_r in DET:
+    SONS += [("pop", _t0 + 0.3, -15), ("whoosh", _t0 + DESENHO_FIM - 0.1, -17)]
+SONS += [("whoosh", FIM_DET + DESENHO_FIM - 0.1, -17), ("ding", FINAL + 0.2, -16)]
 
 
 def main():

@@ -53,4 +53,4 @@ Ferramentas: tools/musica_suave.py, tools/mix_voz.py, base de animação em tool
 - Corrigido nos vídeos: "INCLUSO" → "INCLUSOS" (concorda com "Todos os ajustes"); "Seg a Sex" → "Seg. a sex."; "tirada de medidas" → "tomada de medidas";
   "pra" → "para (a)"; "chegar em você" → "chegar até você"; "num" → "em um"; "+ gravata" → "e gravata".
 - Regra daqui pra frente: texto escrito sempre na norma culta (sem "pra", "num", "tirada"), mesmo quando a fala é informal.
-- Cliente NÃO gostou da estética do vídeo do terno (foto em moldura + texto). Aguardando escolha de novo estilo.
+- Cliente NÃO gostou da estética do vídeo do terno (foto em moldura + texto). Escolheu o estilo 3: desenho animado do terno + foto real em tela cheia. Nova amostra de 10 s enviada (24,8 s no total).
