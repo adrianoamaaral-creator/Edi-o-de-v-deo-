@@ -279,6 +279,9 @@ DURS = [4.6] * N
 if "--narrado" in sys.argv:  # tempos casados com assets/flor_de_lotus/vozes/narracao_ziper.m4a
     INTRO, OVER, OUTRO = 5.3, 4.65, 13.5
     DURS = [7.05, 5.05, 4.9, 6.4, 6.5, 10.0, 6.65]
+if "--narrado2" in sys.argv:  # tempos casados com assets/flor_de_lotus/vozes/natal_rua_2_4.m4a (2ª gravação)
+    INTRO, OVER, OUTRO = 6.8, 3.8, 11.5
+    DURS = [5.4, 3.9, 9.3, 5.65, 7.25, 9.0, 4.9]
 STARTS = [sum(DURS[:k]) for k in range(N)]
 T_STEPS = INTRO + OVER; TS_TOTAL = sum(DURS)
 DUR = T_STEPS + TS_TOTAL + OUTRO
