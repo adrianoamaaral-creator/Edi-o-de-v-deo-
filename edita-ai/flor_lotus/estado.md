@@ -57,3 +57,11 @@ Ferramentas: tools/musica_suave.py, tools/mix_voz.py, base de animação em tool
 - IMPORTANTE (cliente): gravata e camisa branca são aluguel À PARTE — nunca dizer que vêm no terno. Cena 03 virou "O colete" (sem gravata no desenho; foto enquadrada abaixo da gravata).
 - Narração do terno recebida (assets/flor_lotus/narracao_terno/original.m4a, 24,9 s, pausas já curtas — sem corte). Cenas presas à fala (TEMPOS em anim_terno.py).
   Entregue: output/flor_lotus/Flor_de_Lotus_Terno_Completo_Narrado.mp4 (25,5 s, -14 LUFS).
+
+## Análise Instagram via Metricool (17/12/2026) — brandId 8411953
+- Público: 77% Cristalina; ~85% mulheres, 25–44 anos (depois 45–54, 18–24). Homens ~7%.
+- Top Reels (alcance): "Fim de ano, celebrações" 1.103 · Ajustes animado 608 · "Qual é o seu favorito?" (cores) 420 · vestido lilás 404 · Cuidado com a peça 353 · Primeiro aluguel 307.
+- Top feed: foto da cliente Mariane 988 (31 curtidas) — prova social é o melhor post. Posts de terno 94–243.
+- Salvamentos e comentários quase zero em tudo.
+- Melhores horários: seg–sex ~10h (pico), ter–qui também ~18h; fim de semana mais fraco (dom 18–19h ok).
+- Plano: mais clientes reais, Reels com várias peças/cores, explicativos animados, terno falando com a mulher que decide, CTAs de comentário fácil (1, 2 ou 3).
