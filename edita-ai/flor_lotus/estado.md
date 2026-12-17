@@ -35,3 +35,10 @@ Ordem confirmada: medidas → costureira → conferência → higienização e p
 Narração 45 s → 37 s sem pausas (silêncio detectado a -30 dB por causa do ruído de fundo). Todas as palavras conferidas.
 Saída: output/flor_lotus/Flor_de_Lotus_Cuidado_com_a_Peca.mp4 (38,7 s) — aguardando aprovação.
 Ferramentas: tools/musica_suave.py, tools/mix_voz.py, base de animação em tools/anim_ajustes_voz.py.
+
+## Banco de imagens — novos do Drive (dez/2026)
+- terno_marfim_colete_corpo_inteiro.jpg, terno_marfim_tres_pecas.jpg, terno_marfim_forro.jpg
+- terno_preto_corpo_inteiro_caminhando.jpg, terno_preto_abotoando_sorrindo.jpg, terno_preto_forro.jpg, terno_preto_punho.jpg, terno_preto_colete_gravata_detalhe.jpg
+- vitrine_natal_vestidos_rose.jpg (vitrine com 2 vestidos rosê e guirlanda)
+- video_araras_cores_natal.mp4 (6,4 s, câmera passando pelas araras: lilás → vermelho → laranja → dourado → branco)
+- Pendentes (grandes demais para o Drive conector): IMG_4173.MOV, IMG_2014.MOV, IMG_2518.MOV — pedir no chat.
