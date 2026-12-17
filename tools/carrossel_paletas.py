@@ -216,7 +216,7 @@ COMBOS = [
     ("azul-marinho", "azul royal", ("photo", "manequins_azul", .40, .50, .95), ("photo", "azul_royal_016", .55, .50, .92),
      [((30, 40, 88), "Marinho · brilho"), ((40, 70, 190), "Royal · pedraria e renda")],
      "Mesma família do azul: madrinhas no marinho com brilho e manga, mãe no royal com pedraria e renda."),
-    ("fúcsia", "rosé bordado", ("photo", "manequins_fucsia", .50, .56, .92), ("photo", "rose_108", .50, .34, .66),
+    ("fúcsia", "rosé bordado", ("photo", "manequins_fucsia", .50, .56, .92), ("photo", "rose_075", .50, .50, .92),
      [((170, 24, 84), "Fúcsia · brilho"), ((222, 176, 176), "Rosé · bordado e pedraria")],
      "Madrinhas com brilho e manga; a mãe num rosé todo bordado, delicado, sem competir com a cor forte."),
     ("verde-menta", "azul-marinho", ("photo", "menta_cetim", .50, .56, .88), ("photo", "azul_marinho_011", .50, .50, .92),
