@@ -55,3 +55,5 @@ Ferramentas: tools/musica_suave.py, tools/mix_voz.py, base de animação em tool
 - Regra daqui pra frente: texto escrito sempre na norma culta (sem "pra", "num", "tirada"), mesmo quando a fala é informal.
 - Cliente NÃO gostou da estética do vídeo do terno (foto em moldura + texto). Escolheu o estilo 3: desenho animado do terno + foto real em tela cheia. Amostra aprovada ("Isso"). Vídeo completo entregue: output/flor_lotus/Flor_de_Lotus_Terno_Completo.mp4 (25,2 s, -14 LUFS). Pedido: abrir com foto de impacto (terno preto caminhando, aproximando) com o gancho, depois as ilustrações — feito.
 - IMPORTANTE (cliente): gravata e camisa branca são aluguel À PARTE — nunca dizer que vêm no terno. Cena 03 virou "O colete" (sem gravata no desenho; foto enquadrada abaixo da gravata).
+- Narração do terno recebida (assets/flor_lotus/narracao_terno/original.m4a, 24,9 s, pausas já curtas — sem corte). Cenas presas à fala (TEMPOS em anim_terno.py).
+  Entregue: output/flor_lotus/Flor_de_Lotus_Terno_Completo_Narrado.mp4 (25,5 s, -14 LUFS).

@@ -20,8 +20,8 @@ from anim_ajustes import (BRANCO, FPS, H, ROSA, S, W, clamp, ease, fade, font, l
                           partial, prog, quad, seg, spaced, text_parts)
 
 DRIVE = "/home/user/Edi-o-de-v-deo-/assets/flor_lotus/drive/"
-DUR = 25.2
-FINAL = 22.0
+DUR = 25.5
+FINAL = 20.95
 V.T["final"] = FINAL
 DESENHO_FIM = 1.4  # dentro de cada detalhe: até aqui é desenho, depois foto
 
@@ -43,19 +43,23 @@ PARTES = {
 
 # detalhes: (início, parte, foto, enquadramento inicial e final (cx, cy, largura), etiqueta, título)
 DET = [
-    (3.2, "paleto", "terno_preto_abotoando_sorrindo.jpg", (585, 880, 960), (580, 1000, 760),
+    (3.85, "paleto", "terno_preto_abotoando_sorrindo.jpg", (585, 880, 960), (580, 1000, 760),
      "01 · O PALETÓ", [("Caimento ", False), ("ajustado", True)]),
-    (7.0, "forro", "terno_preto_forro.jpg", (585, 860, 960), (420, 950, 760),
+    (7.45, "forro", "terno_preto_forro.jpg", (585, 860, 960), (420, 950, 760),
      "02 · POR DENTRO", [("Forro ", False), ("estampado", True)]),
-    (10.8, "colete", "terno_preto_colete_gravata_detalhe.jpg", (585, 1000, 800), (600, 1240, 560),
+    (11.1, "colete", "terno_preto_colete_gravata_detalhe.jpg", (585, 1000, 800), (600, 1240, 560),
      "03 · O CONJUNTO", [("O ", False), ("colete", True)]),
-    (14.6, "punho", "terno_preto_punho.jpg", (585, 1000, 900), (520, 1300, 560),
+    (13.8, "punho", "terno_preto_punho.jpg", (585, 1000, 900), (520, 1300, 560),
      "04 · O ACABAMENTO", [("Punho no ", False), ("tamanho certo", True)]),
 ]
-FIM_DET = 18.4
+FIM_DET = 16.85
+ULT_FOTO = 18.05  # "todos os ajustes"
+# tempos presos à narração: (parte acende, entra a foto, fim do detalhe)
+TEMPOS = {"paleto": (4.6, 5.35, 7.45), "forro": (8.5, 8.85, 11.1),
+          "colete": (11.45, 12.2, 13.8), "punho": (14.05, 14.9, 16.85)}
 ULT = (FIM_DET, "terno_preto_corpo_inteiro_caminhando.jpg", (585, 960, 760), (585, 869, 960))
 # abertura: foto de impacto antes das ilustrações
-HOOK = (0.0, 2.7, "terno_preto_corpo_inteiro_caminhando.jpg", (585, 869, 960), (585, 760, 760))
+HOOK = (0.0, 3.5, "terno_preto_corpo_inteiro_caminhando.jpg", (585, 869, 960), (585, 760, 760))
 
 FOTOS = {}
 SOMBRA = None
@@ -88,20 +92,20 @@ def desenho(d, gd, t):
     a = fade(t, -1, FINAL - 0.3, 0.01, 0.3)
     if a <= 0:
         return
-    p = ease(prog(t, 2.4, 1.2))
+    p = ease(prog(t, 3.25, 1.0))
     for pts in A.TERNO["base"]:
         line(d, partial(tf2(pts), p), BRANCO, 3.2, 0.92 * a)
-    pb = ease(prog(t, 3.2, 0.3))
+    pb = ease(prog(t, 4.0, 0.3))
     for bx, by in A.BOTOES:
         (x, y), = tf2([(bx, by)])
         r = 6 * S
         d.ellipse((x * S - r, y * S - r, x * S + r, y * S + r), outline=BRANCO + (int(230 * pb * a),), width=int(2.4 * S))
     for t0, nome, *_ in DET:
-        ti = t0 + 0.25
+        ti = TEMPOS[nome][0]
         hp = prog(t, ti, 0.5)
         if hp <= 0:
             continue
-        ativo = t < t0 + 3.8
+        ativo = t < TEMPOS[nome][2]
         pulse = 1 + 0.6 * math.sin(math.pi * clamp((t - ti) / 0.6)) if t - ti < 0.6 else 1
         for pts in PARTES[nome]:
             pp = partial(tf2(pts), ease(hp))
@@ -115,21 +119,21 @@ def textos_desenho(d, t):
     # (agora o gancho fica sobre a foto de abertura, em camada_foto)
     # etiqueta de cada detalhe na fase do desenho
     for k, (t0, nome, _, _, _, etq, tit) in enumerate(DET):
-        a = fade(t, t0, t0 + DESENHO_FIM + 0.2, 0.3, 0.3)
+        a = fade(t, t0, TEMPOS[nome][1] + 0.2, 0.3, 0.3)
         if a > 0:
             up = 14 * (1 - ease(prog(t, t0, 0.3)))
             spaced(d, 540, 330 + up, etq, 30, ROSA, a, spacing=0.25)
             text_parts(d, 435 + up, tit, 76, a)
     # "E o melhor:" antes da última foto
-    a = fade(t, FIM_DET, FIM_DET + DESENHO_FIM + 0.2, 0.3, 0.3)
+    a = fade(t, FIM_DET, ULT_FOTO + 0.2, 0.3, 0.3)
     if a > 0:
         text_parts(d, 330, [("E o ", False), ("melhor", True), (":", False)], 76, a, fonts=("pf6", "pf6i"))
 
 
 def camada_foto(t):
     """Foto em tela cheia + texto embaixo. Devolve (imagem RGBA 1x, alpha) ou None."""
-    cenas = [(t0 + DESENHO_FIM, t0 + 3.8, nm, a, b, etq, tit, None) for t0, _, nm, a, b, etq, tit in DET]
-    cenas.append((FIM_DET + DESENHO_FIM, FINAL, ULT[1], ULT[2], ULT[3], "E O MELHOR",
+    cenas = [(TEMPOS[p][1], TEMPOS[p][2], nm, a, b, etq, tit, None) for t0, p, nm, a, b, etq, tit in DET]
+    cenas.append((ULT_FOTO, FINAL, ULT[1], ULT[2], ULT[3], "E O MELHOR",
                   [("Ajustes ", False), ("inclusos", True)], "no aluguel"))
     cenas.insert(0, (HOOK[0], HOOK[1], HOOK[2], HOOK[3], HOOK[4], "FLOR DE LÓTUS · TERNOS", None, None))
     for t0, t1, nome, a, b, etq, tit, extra in cenas:
@@ -189,10 +193,10 @@ def frame(i):
     return out.convert("RGB").tobytes()
 
 
-SONS = [("whoosh", 0.0, -16), ("whoosh", 2.45, -17)]
-for _t0, *_r in DET:
-    SONS += [("pop", _t0 + 0.3, -15), ("whoosh", _t0 + DESENHO_FIM - 0.1, -17)]
-SONS += [("whoosh", FIM_DET + DESENHO_FIM - 0.1, -17), ("ding", FINAL + 0.2, -16)]
+SONS = [("whoosh", 0.0, -16), ("whoosh", HOOK[1] - 0.25, -17)]
+for _hl, _ph, _fim in TEMPOS.values():
+    SONS += [("pop", _hl + 0.05, -15), ("whoosh", _ph - 0.1, -17)]
+SONS += [("whoosh", ULT_FOTO - 0.1, -17), ("ding", FINAL + 0.2, -16)]
 
 
 def main():
