@@ -2,7 +2,11 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 import numpy as np, os
 U='/root/.claude/uploads/f1e198c9-8800-5571-9586-353c3ee41682/'
 F='fonts/'; W,H=1080,1350
-NAVY=(10,19,44); NAVY2=(22,36,74); GOLD=(201,169,110); CREAM=(244,238,228)
+NAVY=(11,9,10); NAVY2=(40,26,28); GOLD=(214,150,146); CREAM=(246,238,234)
+LOGO=Image.open('logo_full.png'); ICON=Image.open('logo_icon.png')
+def logo(img,w,xy):
+    l=LOGO.resize((w,round(LOGO.height*w/LOGO.width)),Image.LANCZOS); img.alpha_composite(l,(int(xy[0]),int(xy[1]))); return l.size
+SCRIPT='GreatVibes.ttf'
 def f(n,s): return ImageFont.truetype(F+n,s)
 OUT='car'; os.makedirs(OUT,exist_ok=True)
 TOTAL=6
@@ -23,9 +27,8 @@ def spaced(d,xy,txt,font,fill,sp=6,anchor='l'):
     return tw
 def chrome(img,n,dark_top=True):
     d=ImageDraw.Draw(img)
-    spaced(d,(64,58),'FLOR DE LÓTUS',f('MS-Medium.ttf',22),CREAM,sp=7)
-    spaced(d,(W-64,58),f'{n:02d} / {TOTAL:02d}',f('MS-Light.ttf',22),CREAM,sp=4,anchor='r')
-    d.line((64,96,64+70,96),fill=GOLD,width=2)
+    logo(img,250,(50,44)); d=ImageDraw.Draw(img)
+    spaced(d,(W-64,66),f'{n:02d} / {TOTAL:02d}',f('MS-Light.ttf',22),CREAM,sp=4,anchor='r')
 def bottom_shade(img,start=0.45,alpha=235):
     img.alpha_composite(grad_v(W,H,(*NAVY,0),(*NAVY,alpha),start,1.0))
 def top_shade(img,end=0.18,alpha=150):
@@ -50,10 +53,10 @@ def save(img,name): img.convert('RGB').save(f'{OUT}/{name}',quality=95,subsampli
 # ---------- 1 CAPA ----------
 img=Image.new('RGBA',(W,H),NAVY+(255,))
 yy,xx=np.mgrid[0:H,0:W]; r=np.sqrt(((xx-800)/700)**2+((yy-600)/800)**2); a=np.clip(1-r,0,1)**1.5
-glow=np.zeros((H,W,4),np.uint8); glow[...,:3]=(60,82,140); glow[...,3]=(a*200).astype(np.uint8)
+glow=np.zeros((H,W,4),np.uint8); glow[...,:3]=(120,62,66); glow[...,3]=(a*200).astype(np.uint8)
 img.alpha_composite(Image.fromarray(glow,'RGBA'))
 d=ImageDraw.Draw(img)
-d.ellipse((560,170,1180,790),outline=(*GOLD,120),width=3); d.ellipse((600,210,1140,750),outline=(*GOLD,45),width=1)
+ic=ICON.resize((760,round(ICON.height*760/ICON.width)),Image.LANCZOS); ica=ic.split()[3].point(lambda v:int(v*0.22)); ic.putalpha(ica); img.alpha_composite(ic,(470,330)); d=ImageDraw.Draw(img)
 d.ellipse((640,1240,1060,1300),fill=(0,0,0,0))
 person=Image.open('rapaz_cut.png'); s=1300/person.height
 p=person.resize((round(person.width*s),1300),Image.LANCZOS)
@@ -62,11 +65,11 @@ img.alpha_composite(sh)
 img.alpha_composite(p,(W-p.width,H-p.height-20))
 img.alpha_composite(grad_v(W,H,(*NAVY,0),(*NAVY,170),0.85,1.0))
 d=ImageDraw.Draw(img)
-spaced(d,(64,58),'FLOR DE LÓTUS',f('MS-Medium.ttf',22),CREAM,sp=7); d.line((64,96,134,96),fill=GOLD,width=2)
+logo(img,330,(46,46)); d=ImageDraw.Draw(img)
 spaced(d,(64,330),'COLEÇÃO SOCIAL',f('MS-Medium.ttf',24),GOLD,sp=8)
 d.text((58,370),'Terno',font=f('PF-Black.ttf',150),fill=CREAM)
-d.text((60,540),'Azul',font=f('PF-Regular.ttf',118),fill=GOLD)
-d.text((60,670),'Marinho',font=f('PF-Regular.ttf',118),fill=GOLD)
+d.text((60,535),'Azul',font=f(SCRIPT,150),fill=GOLD)
+d.text((60,665),'Marinho',font=f(SCRIPT,150),fill=GOLD)
 d.line((66,840,200,840),fill=GOLD,width=3)
 fnt=f('MS-Light.ttf',34)
 for i,t in enumerate(['Blazer · Colete · Calça','elegância que impõe','presença.']):
@@ -85,8 +88,8 @@ img.alpha_composite(Image.fromarray(fa,'RGBA')); top_shade(img,0.15,140); img.al
 chrome(img,2); d=ImageDraw.Draw(img)
 spaced(d,(64,300),'O LOOK COMPLETO',f('MS-Medium.ttf',24),GOLD,sp=8)
 d.text((60,340),'3 peças,',font=f('PF-Black.ttf',92),fill=CREAM)
-d.text((60,445),'um só',font=f('PF-Regular.ttf',92),fill=GOLD)
-d.text((60,545),'impacto.',font=f('PF-Regular.ttf',92),fill=GOLD)
+d.text((60,445),'um só',font=f(SCRIPT,112),fill=GOLD)
+d.text((60,545),'impacto.',font=f(SCRIPT,112),fill=GOLD)
 items=[('01','Blazer','corte moderno'),('02','Colete','5 botões'),('03','Calça','caimento reto')]
 for i,(n,t,sub) in enumerate(items):
     y=740+i*130; d.text((64,y),n,font=f('PF-Bold.ttf',40),fill=GOLD)
@@ -105,7 +108,7 @@ callout(d,(int(950*s),int((1420-cy0)*s)),'Bolso com lapela','l',fnt)
 callout(d,(int(800*s),int((540-cy0)*s)),'Bolso no peito','r',fnt) if False else None
 spaced(d,(64,1010),'ACABAMENTO',f('MS-Medium.ttf',24),GOLD,sp=8)
 d.text((60,1048),'Detalhes que',font=f('PF-Black.ttf',76),fill=CREAM)
-d.text((60,1132),'fazem diferença.',font=f('PF-Regular.ttf',76),fill=GOLD)
+d.text((60,1132),'fazem diferença.',font=f(SCRIPT,96),fill=GOLD)
 swipe(d,txt='ARRASTE')
 save(img,'03_detalhes.jpg')
 
@@ -117,7 +120,7 @@ callout(d,(int(410*s),int((880-cy0)*s)),'Colete ajustado','r',fnt)
 callout(d,(int(400*s),int((1140-cy0)*s)),'Corte slim','r',fnt)
 spaced(d,(64,1010),'CAIMENTO',f('MS-Medium.ttf',24),GOLD,sp=8)
 d.text((60,1048),'Ajuste que',font=f('PF-Black.ttf',76),fill=CREAM)
-d.text((60,1132),'valoriza você.',font=f('PF-Regular.ttf',76),fill=GOLD)
+d.text((60,1132),'valoriza você.',font=f(SCRIPT,96),fill=GOLD)
 swipe(d)
 save(img,'04_caimento.jpg')
 
@@ -127,7 +130,7 @@ cy0=100; crop=src.crop((0,cy0,1170,cy0+1462)); img=crop.resize((W,H),Image.LANCZ
 top_shade(img,0.18,150); bottom_shade(img,0.5,245); chrome(img,5); d=ImageDraw.Draw(img)
 spaced(d,(64,940),'PADRINHOS · FORMATURAS · EVENTOS',f('MS-Medium.ttf',24),GOLD,sp=6)
 d.text((60,980),'Combine o look',font=f('PF-Black.ttf',76),fill=CREAM)
-d.text((60,1064),'com a sua turma.',font=f('PF-Regular.ttf',76),fill=GOLD)
+d.text((60,1064),'com a sua turma.',font=f(SCRIPT,96),fill=GOLD)
 d.text((64,1170),'Todos alinhados no grande dia.',font=f('MS-Light.ttf',32),fill=CREAM)
 swipe(d)
 save(img,'05_turma.jpg')
@@ -136,11 +139,12 @@ save(img,'05_turma.jpg')
 src=Image.open('foto1_sem_etiqueta.jpg').convert('RGBA')
 bg=cover(src,W,H,0.5,0.25).filter(ImageFilter.GaussianBlur(6)); bg=ImageEnhance.Brightness(bg).enhance(0.55)
 img=bg.copy(); img.alpha_composite(Image.new('RGBA',(W,H),(*NAVY,185)))
-chrome(img,6); d=ImageDraw.Draw(img)
+d=ImageDraw.Draw(img); spaced(d,(W-64,66),'06 / 06',f('MS-Light.ttf',22),CREAM,sp=4,anchor='r')
 d.rectangle((60,150,W-60,H-150),outline=(*GOLD,160),width=2)
-spaced(d,(W//2,330),'PRONTO PARA BRILHAR?',f('MS-Medium.ttf',26),GOLD,sp=8,anchor='m')
-d.text((W//2,470),'Garanta',font=f('PF-Black.ttf',120),fill=CREAM,anchor='mm')
-d.text((W//2,600),'o seu terno.',font=f('PF-Regular.ttf',100),fill=GOLD,anchor='mm')
+logo(img,560,(W//2-280,190)); d=ImageDraw.Draw(img)
+spaced(d,(W//2,350),'PRONTO PARA BRILHAR?',f('MS-Medium.ttf',26),GOLD,sp=8,anchor='m')
+d.text((W//2,480),'Garanta',font=f('PF-Black.ttf',120),fill=CREAM,anchor='mm')
+d.text((W//2,610),'o seu terno.',font=f(SCRIPT,120),fill=GOLD,anchor='mm')
 d.line((W//2-70,700,W//2+70,700),fill=GOLD,width=3)
 d.text((W//2,770),'Chame no Direct e',font=f('MS-Light.ttf',38),fill=CREAM,anchor='mm')
 d.text((W//2,822),'agende a sua prova.',font=f('MS-Light.ttf',38),fill=CREAM,anchor='mm')
