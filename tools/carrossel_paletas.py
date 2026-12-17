@@ -58,6 +58,7 @@ _ph = {}
 def photo(name):
     if name not in _ph:
         p = os.path.join(FL, "drive", name + ".jpg")
+        if not os.path.exists(p): p = os.path.join(FL, "catalogo", name + ".jpg")
         if not os.path.exists(p): p = os.path.join(FL, name + ".jpg")
         im = Image.open(p).convert("RGB"); im = ImageEnhance.Color(im).enhance(1.05)
         _ph[name] = ImageEnhance.Contrast(im).enhance(1.03)
@@ -68,6 +69,9 @@ def photo_arch(base, name, x, y, w, h, cx=.5, cy=.5, hf=1.0):
     if cw > pw: cw = pw; ch = cw * h / w
     x0 = min(max(cx * pw - cw / 2, 0), pw - cw); y0 = min(max(cy * ph - ch / 2, 0), ph - ch)
     fr = im.resize((w * S, h * S), Image.LANCZOS, box=(x0, y0, x0 + cw, y0 + ch))
+    if cw < w * S * 0.6:  # foto pequena do catálogo: realça um pouco a nitidez
+        from PIL import ImageFilter
+        fr = fr.filter(ImageFilter.UnsharpMask(radius=4, percent=70, threshold=2))
     base.paste(fr, P(x, y), arch_mask(w * S, h * S))
 
 GOLD = (206, 172, 104)
@@ -209,21 +213,21 @@ COMBOS = [
     ("verde-oliva", "verde-esmeralda", ("photo", "manequins_verde", .50, .42, .62), ("photo", "verde_bordado", .51, .55, .98),
      [((128, 150, 52), "Oliva · brilho"), ((22, 104, 62), "Esmeralda · bordado")],
      "Mesma família de cor, num tom mais profundo e todo bordado: a mãe combina com as madrinhas e fica um degrau acima."),
-    ("azul-marinho", "marinho + dourado", ("photo", "manequins_azul", .40, .50, .95), ("illu", (30, 40, 88), "trabalhado", GOLD),
-     [((30, 40, 88), "Marinho · brilho"), ((200, 166, 96), "Dourado · pedraria")],
-     "Pode ser o mesmo tom! O que muda é o trabalho: madrinhas com brilho e manga, mãe com bordado e pedraria dourada."),
-    ("fúcsia", "rosé bordado", ("photo", "manequins_fucsia", .50, .56, .92), ("photo", "img_8612", .27, .66, .50),
-     [((170, 24, 84), "Fúcsia · brilho"), ((222, 176, 176), "Rosé · renda bordada")],
+    ("azul-marinho", "azul royal", ("photo", "manequins_azul", .40, .50, .95), ("photo", "azul_royal_016", .55, .50, .92),
+     [((30, 40, 88), "Marinho · brilho"), ((40, 70, 190), "Royal · pedraria e renda")],
+     "Mesma família do azul: madrinhas no marinho com brilho e manga, mãe no royal com pedraria e renda."),
+    ("fúcsia", "rosé bordado", ("photo", "manequins_fucsia", .50, .56, .92), ("photo", "rose_108", .50, .34, .66),
+     [((170, 24, 84), "Fúcsia · brilho"), ((222, 176, 176), "Rosé · bordado e pedraria")],
      "Madrinhas com brilho e manga; a mãe num rosé todo bordado, delicado, sem competir com a cor forte."),
-    ("verde-menta", "azul-marinho", ("photo", "menta_cetim", .50, .56, .88), ("illu", (34, 44, 92), "trabalhado", (196, 200, 214)),
-     [((178, 222, 200), "Menta"), ((34, 44, 92), "Marinho · renda")],
-     "Tons claros nas madrinhas pedem um tom fechado na mãe, com renda e pedraria: o contraste fica lindo nas fotos."),
-    ("terracota", "caramelo", ("illu", (196, 98, 64), "brilho"), ("illu", (150, 100, 56), "trabalhado", GOLD),
-     [((196, 98, 64), "Terracota · manga"), ((150, 100, 56), "Caramelo · bordado")],
-     "Para casamentos de dia e no campo: tons terrosos que conversam, com a mãe num tom mais fechado e mais trabalhado."),
-    ("lilás", "uva", ("illu", (190, 164, 214), "brilho"), ("illu", (96, 46, 112), "trabalhado", (214, 190, 226)),
-     [((190, 164, 214), "Lilás · brilho"), ((96, 46, 112), "Uva · pedraria")],
-     "Do lilás ao uva: a mesma cor em versão mais intensa e bordada marca a mãe com sofisticação."),
+    ("verde-menta", "azul-marinho", ("photo", "menta_cetim", .50, .56, .88), ("photo", "azul_marinho_011", .50, .50, .92),
+     [((178, 222, 200), "Menta · cetim"), ((34, 44, 92), "Marinho · renda")],
+     "Tons claros nas madrinhas pedem um tom fechado na mãe, todo em renda: o contraste fica lindo nas fotos."),
+    ("terracota", "cobre", ("photo", "terracota_041", .55, .50, .92), ("photo", "cobre_105", .55, .50, .92),
+     [((196, 98, 64), "Terracota · brilho e manga"), ((176, 116, 84), "Cobre · pedraria")],
+     "Para casamentos de dia e no campo: tons terrosos que conversam, com a mãe no cobre todo em pedraria."),
+    ("lilás", "uva", ("photo", "lavanda_091", .50, .50, .92), ("photo", "roxo_128", .50, .50, .92),
+     [((190, 164, 214), "Lilás · manga"), ((96, 46, 112), "Uva · todo trabalhado")],
+     "Do lilás ao uva: a mesma cor em versão mais intensa e trabalhada marca a mãe com sofisticação."),
 ]
 
 def combo(out, i, c):
