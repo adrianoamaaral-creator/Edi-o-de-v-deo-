@@ -37,7 +37,7 @@ PARTES = {
     "forro": [seg((x, y - 9), (x + 9, y), (x, y + 9), (x - 9, y), (x, y - 9))
               for x in (268, 290) for y in (660, 700, 740, 780, 820)],
     "colete": [seg((316, 612), (330, 712), (344, 612)),
-               seg((330, 566), (323, 590), (327, 662), (330, 672), (333, 662), (337, 590), (330, 566))],
+               seg((316, 612), (318, 740)), seg((344, 612), (342, 740))],
     "punho": A.TERNO["punho"],
 }
 
@@ -47,8 +47,8 @@ DET = [
      "01 · O PALETÓ", [("Caimento ", False), ("ajustado", True)]),
     (7.0, "forro", "terno_preto_forro.jpg", (585, 860, 960), (420, 950, 760),
      "02 · POR DENTRO", [("Forro ", False), ("estampado", True)]),
-    (10.8, "colete", "terno_preto_colete_gravata_detalhe.jpg", (585, 865, 960), (600, 860, 800),
-     "03 · O CONJUNTO", [("Colete ", False), ("e gravata", True)]),
+    (10.8, "colete", "terno_preto_colete_gravata_detalhe.jpg", (585, 1000, 800), (600, 1240, 560),
+     "03 · O CONJUNTO", [("O ", False), ("colete", True)]),
     (14.6, "punho", "terno_preto_punho.jpg", (585, 1000, 900), (520, 1300, 560),
      "04 · O ACABAMENTO", [("Punho no ", False), ("tamanho certo", True)]),
 ]
