@@ -116,7 +116,7 @@ def dots(fr, cur):
     d = ImageDraw.Draw(fr)
     for i in range(1, 6):
         x = W / 2 + (i - 3) * 46; r = 11 if i == cur else 7
-        d.ellipse((x - r, 1800 - r, x + r, 1800 + r), fill=(ROSE if i == cur else (EDGE if i > cur else (214, 170, 182))) + (255,))
+        d.ellipse((x - r, 1450 - r, x + r, 1450 + r), fill=(ROSE if i == cur else (EDGE if i > cur else (214, 170, 182))) + (255,))
 
 
 # ======================= CUIDADOS DESPUÉS DEL HYALURON PEN (sem narração) =======================
@@ -185,23 +185,23 @@ def dots6(fr, cur):
     d = ImageDraw.Draw(fr)
     for i in range(1, 7):
         x = W / 2 + (i - 3.5) * 46; r = 11 if i == cur else 7
-        d.ellipse((x - r, 1800 - r, x + r, 1800 + r), fill=(ROSE if i == cur else (EDGE if i > cur else (214, 170, 182))) + (255,))
+        d.ellipse((x - r, 1450 - r, x + r, 1450 + r), fill=(ROSE if i == cur else (EDGE if i > cur else (214, 170, 182))) + (255,))
 I_K = kicker("Hyaluron Pen"); I_BIG = glow(gradient(text_img("Cuidados", PB(150), (0, 0, 0))), (240, 190, 204), 30, 0.7)
 I_SER = text_img("después del tratamiento", SER(66), INK); I_PILL = pill("primeras 48 horas", INK, BG, font=PB(44))
 def scene_intro(fr, t):
-    put(fr, I_K, W / 2, 560, ease((t - 0.1) / 0.4)); p = (t - 0.4) / 0.45; put(fr, I_BIG, W / 2, 740, ease(p), 1.15 - 0.15 * back(p))
-    put(fr, I_SER, W / 2, 900, ease((t - 1.0) / 0.4)); p = (t - 1.6) / 0.4; put(fr, I_PILL, W / 2, 1040, ease(p), 0.8 + 0.2 * back(p))
+    put(fr, I_K, W / 2, 440, ease((t - 0.1) / 0.4)); p = (t - 0.4) / 0.45; put(fr, I_BIG, W / 2, 620, ease(p), 1.15 - 0.15 * back(p))
+    put(fr, I_SER, W / 2, 780, ease((t - 1.0) / 0.4)); p = (t - 1.6) / 0.4; put(fr, I_PILL, W / 2, 920, ease(p), 0.8 + 0.2 * back(p))
     c = Canvas(VW, 380); k = ease((t - 1.2) / 1.2); up, lo, mid, full = lips_paths(450, 200, 0.8); c.poly(full, (236, 170, 186), ease((t - 1.8) / 0.6))
     for pth in (up, lo, mid): c.line(pth, k)
-    put(fr, c.out(), W / 2, 1400)
+    put(fr, c.out(), W / 2, 1230)
 def scene_item(fr, t, i):
     lt = t - SC[i]; _, tag, _ = ITEMS[i]
     put(fr, K_IM[i], W / 2, 250, ease(lt / 0.4))
     p = ease((lt - Q_T) / 0.45); put(fr, Q_IM[i], W / 2, 450 + (1 - p) * 24, p)
-    put(fr, VISF[i](lt - 0.3), W / 2, 1000)
+    put(fr, VISF[i](lt - 0.3), W / 2, 860, 1.0, 0.82)
     sp = (lt - ST_T) / 0.3
     if sp > 0: put(fr, ST[tag], W / 2 + 270, 450 + Q_IM[i].height / 2 + 24, min(1, sp * 2), 1.45 - 0.45 * ease(sp))
-    p = ease((lt - EX_T) / 0.45); put(fr, EX_IM[i], W / 2, 1560 + (1 - p) * 24, p)
+    p = ease((lt - EX_T) / 0.45); put(fr, EX_IM[i], W / 2, 1255 + (1 - p) * 24, p)
     dots6(fr, i)
 def bookmark():
     im = Image.new("RGBA", (130, 160), (0, 0, 0, 0)); ImageDraw.Draw(im).polygon([(15, 10), (115, 10), (115, 150), (65, 112), (15, 150)], fill=ROSE + (255,)); return glow(im, (240, 190, 204), 18, 0.7)

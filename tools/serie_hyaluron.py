@@ -116,7 +116,7 @@ def dots(fr, cur):
     d = ImageDraw.Draw(fr)
     for i in range(1, 6):
         x = W / 2 + (i - 3) * 46; r = 11 if i == cur else 7
-        d.ellipse((x - r, 1800 - r, x + r, 1800 + r), fill=(ROSE if i == cur else (EDGE if i > cur else (214, 170, 182))) + (255,))
+        d.ellipse((x - r, 1450 - r, x + r, 1450 + r), fill=(ROSE if i == cur else (EDGE if i > cur else (214, 170, 182))) + (255,))
 
 
 # ======================= SÉRIE: comparativas + glosario (sem narração) — STORY=vs_aguja | vs_hidragloss | glosario =======================
@@ -169,25 +169,25 @@ if STORY in CMP:
     HL = head(C["L"], C["Lc"], WHITE); HR = head(C["Rn"], C["Rc"], C["Rt"])
     VS = Image.new("RGBA", (100, 100), (0, 0, 0, 0)); dv = ImageDraw.Draw(VS); dv.ellipse((4, 4, 96, 96), fill=INK + (255,)); dv.text((50, 50), "vs", font=SER(44), fill=BG + (255,), anchor="mm")
     def cell(txt, side):
-        tx = text_img(txt, PM(33), INK, spacing=6); w, h = 430, 150; im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        tx = text_img(txt, PM(33), INK, spacing=6); w, h = 430, 132; im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
         d.rounded_rectangle((0, 0, w - 1, h - 1), radius=26, fill=((255, 247, 249) if side == 0 else (255, 253, 250)) + (250,), outline=((ROSE if side == 0 else EDGE)) + (255,), width=3)
         im.alpha_composite(tx, ((w - tx.width) // 2, (h - tx.height) // 2)); return glow(im, (210, 185, 170), 12, 0.3, pad=20)
     ROWS = [(kicker(r[0]), cell(r[1], 0), cell(r[2], 1)) for r in C["rows"]]
-    RY0, RH = 760, 205 if NR == 5 else 235
+    RY0, RH = 520, 192 if NR == 5 else 230
     def scene_intro(fr, t):
-        put(fr, I_K, W / 2, 470, ease((t - 0.1) / 0.4)); p = (t - 0.3) / 0.45; put(fr, I_1, W / 2, 620, ease(p), 1.15 - 0.15 * back(p))
-        put(fr, I_2, W / 2, 760, ease((t - 0.9) / 0.4)); p = (t - 1.2) / 0.45; put(fr, I_3, W / 2, 870, ease(p), 1.1 - 0.1 * back(p))
+        put(fr, I_K, W / 2, 420, ease((t - 0.1) / 0.4)); p = (t - 0.3) / 0.45; put(fr, I_1, W / 2, 570, ease(p), 1.15 - 0.15 * back(p))
+        put(fr, I_2, W / 2, 710, ease((t - 0.9) / 0.4)); p = (t - 1.2) / 0.45; put(fr, I_3, W / 2, 820, ease(p), 1.1 - 0.1 * back(p))
         c = Canvas(VW, 460); c.blob(240, 230, 190, ROSE_L, ease((t - 1.4) / 0.6), 71); c.blob(660, 230, 190, BEIGE, ease((t - 1.6) / 0.6), 72)
         C["icons"][0](c, 240, 230, ease((t - 1.6) / 0.6), 0.9); C["icons"][1](c, 660, 230, ease((t - 1.8) / 0.6), 0.9)
-        put(fr, c.out(), W / 2, 1320); put(fr, VS, W / 2, 1320, ease((t - 2.0) / 0.4))
+        put(fr, c.out(), W / 2, 1180); put(fr, VS, W / 2, 1180, ease((t - 2.0) / 0.4))
     def scene_cmp(fr, t):
         lt = t - SC[1]
-        p = ease((lt - 0.1) / 0.45); put(fr, HL, 290, 560 + (1 - p) * 20, p); put(fr, HR, 790, 560 + (1 - p) * 20, p); put(fr, VS, W / 2, 560, ease((lt - 0.4) / 0.4))
+        p = ease((lt - 0.1) / 0.45); put(fr, HL, 290, 370 + (1 - p) * 20, p); put(fr, HR, 790, 370 + (1 - p) * 20, p); put(fr, VS, W / 2, 370, ease((lt - 0.4) / 0.4))
         for k, (kk, cl, cr) in enumerate(ROWS):
             tl, tL, tR = RT[k]; y = RY0 + k * RH
-            put(fr, kk, W / 2, y - 18, ease((lt - tl) / 0.35))
-            p = ease((lt - tL) / 0.4); put(fr, cl, 290 - (1 - p) * 40, y + 78, p)
-            p = ease((lt - tR) / 0.4); put(fr, cr, 790 + (1 - p) * 40, y + 78, p)
+            put(fr, kk, W / 2, y - 14, ease((lt - tl) / 0.35))
+            p = ease((lt - tL) / 0.4); put(fr, cl, 290 - (1 - p) * 40, y + 70, p)
+            p = ease((lt - tR) / 0.4); put(fr, cr, 790 + (1 - p) * 40, y + 70, p)
     E_K = kicker(C["end"][0]); E_T = text_img(C["end"][1], SER(64), INK, spacing=8)
     def scene_end(fr, t):
         lt = t - SC[2]; put(fr, E_K, W / 2, 420, ease((lt - ET["k"]) / 0.4)); p = ease((lt - ET["t"]) / 0.45); put(fr, E_T, W / 2, 560 + (1 - p) * 20, p)
@@ -250,19 +250,19 @@ if STORY == "glosario":
     I_K = kicker("Glosario"); I_1 = big("Glosario", 140); I_2 = text_img("de tus labios", SER(76), INK); I_3 = pill("6 palabras que escucharás en tu cita", INK, BG, font=PS(36))
     T_IM = [(kicker(f"Glosario · {i + 1}/6"), big(n, 96 if len(n) < 14 else 82), card(text_img(d, PM(38), INK, spacing=10), padx=50, pady=32)) for i, (n, d, _) in enumerate(TERMS)]
     def scene_intro(fr, t):
-        put(fr, I_K, W / 2, 520, ease((t - 0.1) / 0.4)); p = (t - 0.3) / 0.45; put(fr, I_1, W / 2, 680, ease(p), 1.15 - 0.15 * back(p))
-        put(fr, I_2, W / 2, 840, ease((t - 0.9) / 0.4)); p = (t - 1.4) / 0.4; put(fr, I_3, W / 2, 970, ease(p), 0.85 + 0.15 * back(p))
-        put(fr, face(t - 1.2, None).out(), W / 2, 1420)
+        put(fr, I_K, W / 2, 380, ease((t - 0.1) / 0.4)); p = (t - 0.3) / 0.45; put(fr, I_1, W / 2, 530, ease(p), 1.15 - 0.15 * back(p))
+        put(fr, I_2, W / 2, 680, ease((t - 0.9) / 0.4)); p = (t - 1.4) / 0.4; put(fr, I_3, W / 2, 800, ease(p), 0.85 + 0.15 * back(p))
+        put(fr, face(t - 1.2, None).out(), W / 2, 1160, 1.0, 0.9)
     def make_term(i):
         def scene(fr, t):
             lt = t - SC[i + 1]; kk, nm, df = T_IM[i]; part = TERMS[i][2]
-            put(fr, kk, W / 2, 250, ease(lt / 0.4)); p = (lt - 0.15) / 0.45; put(fr, nm, W / 2, 400, ease(p), 1.12 - 0.12 * back(p))
+            put(fr, kk, W / 2, 250, ease(lt / 0.4)); p = (lt - 0.15) / 0.45; put(fr, nm, W / 2, 390, ease(p), 1.12 - 0.12 * back(p))
             vis = molecule(lt - 0.4) if part == "acido" else face(lt - 0.3, part)
-            put(fr, vis.out(), W / 2, 960); p = ease((lt - TDEF[i]) / 0.45); put(fr, df, W / 2, 1530 + (1 - p) * 24, p)
+            put(fr, vis.out(), W / 2, 850, 1.0, 0.82); p = ease((lt - TDEF[i]) / 0.45); put(fr, df, W / 2, 1265 + (1 - p) * 24, p)
             d = ImageDraw.Draw(fr)
             for j in range(6):
                 x = W / 2 + (j - 2.5) * 46; r = 11 if j == i else 7
-                d.ellipse((x - r, 1800 - r, x + r, 1800 + r), fill=(ROSE if j == i else (EDGE if j > i else (214, 170, 182))) + (255,))
+                d.ellipse((x - r, 1450 - r, x + r, 1450 + r), fill=(ROSE if j == i else (EDGE if j > i else (214, 170, 182))) + (255,))
         return scene
     E_K = kicker("¿Cuál no conocías?"); E_T = text_img("Cuéntamelo en\ncomentarios", SER(70), INK, spacing=8)
     def scene_end(fr, t):

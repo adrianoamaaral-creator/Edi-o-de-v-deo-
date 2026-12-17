@@ -116,7 +116,7 @@ def dots(fr, cur):
     d = ImageDraw.Draw(fr)
     for i in range(1, 6):
         x = W / 2 + (i - 3) * 46; r = 11 if i == cur else 7
-        d.ellipse((x - r, 1800 - r, x + r, 1800 + r), fill=(ROSE if i == cur else (EDGE if i > cur else (214, 170, 182))) + (255,))
+        d.ellipse((x - r, 1450 - r, x + r, 1450 + r), fill=(ROSE if i == cur else (EDGE if i > cur else (214, 170, 182))) + (255,))
 
 # ======================= MITOS Y VERDADES DEL HYALURON PEN (sem narração) =======================
 DUR = 46.5
@@ -191,7 +191,7 @@ BA_A = photo_card(f"{AD}/labios2/antes_recorte.png", "Antes"); BA_D = photo_card
 BA_N = text_img("Resultados reales · pueden variar", PM(26), GRAY)
 def v_ba(fr, lt, ta, td, cy):
     put(fr, BA_A, W / 2 - 222, cy, ease((lt - ta) / 0.5)); p = ease((lt - td) / 0.5); put(fr, BA_D, W / 2 + 222, cy + (1 - p) * 30, p)
-    put(fr, BA_N, W / 2, cy + 230, ease((lt - td - 0.4) / 0.4))
+    put(fr, BA_N, W / 2, cy + 225, ease((lt - td - 0.4) / 0.4))
 VISF = {1: v_pressure, 2: v_noneedle, 3: v_layers, 5: v_hourglass}
 
 # ---------- cenas ----------
@@ -204,16 +204,16 @@ def scene_intro(fr, t):
     put(fr, I_K, W / 2, 300, ease((t - 0.1) / 0.4))
     p = (t - 0.4) / 0.45; put(fr, I_BIG, W / 2, 440, ease(p), 1.15 - 0.15 * back(p))
     put(fr, I_SUB, W / 2, 560, ease((t - 1.0) / 0.4))
-    p = ease((t - 1.2) / 0.6); put(fr, BRc, W / 2, 1180 + (1 - p) * 40, p, 0.96 + 0.04 * p + 0.01 * t)
+    p = ease((t - 1.2) / 0.6); put(fr, BRc, W / 2, 1080 + (1 - p) * 40, p, 0.86 + 0.04 * p + 0.01 * t)
 def scene_item(fr, t, i):
     lt = t - SC[i]; q, verdad, _ = ITEMS[i]
     put(fr, K_IM[i], W / 2, 250, ease(lt / 0.4))
     p = ease((lt - TM["q"][i]) / 0.45); put(fr, Q_IM[i], W / 2, 460 + (1 - p) * 24, p)
-    if i == 4: v_ba(fr, lt, TM["q"][i] + 0.6, TM["ex"][i], 1020)
-    else: put(fr, VISF[i](lt - 0.6), W / 2, 1010)
+    if i == 4: v_ba(fr, lt, TM["q"][i] + 0.6, TM["ex"][i], 860)
+    else: put(fr, VISF[i](lt - 0.6), W / 2, 870, 1.0, 0.82)
     sp = (lt - TM["st"][i]) / 0.3
     if sp > 0: put(fr, ST_VERD if verdad else ST_MITO, W / 2 + 250, 460 + Q_IM[i].height / 2 + 28, min(1, sp * 2), 1.45 - 0.45 * ease(sp))
-    p = ease((lt - TM["ex"][i]) / 0.45); put(fr, EX_IM[i], W / 2, 1560 + (1 - p) * 24, p)
+    p = ease((lt - TM["ex"][i]) / 0.45); put(fr, EX_IM[i], W / 2, 1265 + (1 - p) * 24, p)
     dots(fr, i)
 E_K = kicker("Antes de cualquier tratamiento"); E_V = glow(gradient(text_img("valoración\npersonalizada", PB(92), (0, 0, 0), spacing=4)), (240, 190, 204), 26, 0.6)
 mm = Image.open(f"{AD}/logo_bblips_mask.png").getchannel("A"); lw = 440; mm = mm.resize((lw, int(mm.height * lw / mm.width)), Image.LANCZOS)
