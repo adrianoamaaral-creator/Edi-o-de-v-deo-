@@ -46,4 +46,5 @@ Ferramentas: tools/musica_suave.py, tools/mix_voz.py, base de animação em tool
 ## Vídeo "Os detalhes de um terno completo" (dez/2026)
 - Ideia nº 2 escolhida. Só música + efeitos. Roteiro aprovado ("Sim": aluguel inclui o conjunto; modelo das fotos pode aparecer).
 - Cenas: gancho → 01 Paletó (caimento ajustado) → 02 Forro estampado → 03 Colete + gravata → 04 Punho no tamanho certo → Ajustes inclusos no aluguel → chamada final (18,3 s). Total 21,5 s.
+- Margens do Instagram: textos e foto dentro de y 250–1520 e x < 930 (zona segura dos Reels + corte 3:4 da grade).
 - Ferramentas: tools/anim_terno.py, tools/mix_musica.py. Amostra de 10 s enviada: output/flor_lotus/Terno_Completo_Amostra.mp4.

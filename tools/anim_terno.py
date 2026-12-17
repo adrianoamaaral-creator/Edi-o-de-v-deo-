@@ -21,7 +21,9 @@ FINAL = 18.3
 V.T["final"] = FINAL
 
 # moldura da foto (3:4)
-PX0, PY0, PW, PH = 90, 200, 900, 1200
+# zona segura do Instagram (Reels): nada importante acima de y=250, abaixo de y=1520
+# nem à direita de x=930 (botões); grade do perfil corta em 3:4 no centro.
+PX0, PY0, PW, PH = 195, 580, 690, 920
 
 # cena: (t0, t1, foto, enquadramento inicial, final (cx, cy, largura), etiqueta, título, linha extra)
 CENAS = [
@@ -104,19 +106,19 @@ def frame(i):
         if at <= 0:
             continue
         dy = int(18 * (1 - ease(prog(t, t0 + 0.3, 0.45))))
-        spaced(d, 540, 1520 + dy, etq, 28, ROSA, at, spacing=0.25)
-        line(d, [(470, 1548 + dy), (610, 1548 + dy)], ROSA, 2, 0.6 * at)
+        spaced(d, 540, 300 + dy, etq, 28, ROSA, at, spacing=0.25)
+        line(d, [(470, 326 + dy), (610, 326 + dy)], ROSA, 2, 0.6 * at)
         if len(linhas) == 2:
-            text_parts(d, 1650 + dy, linhas[0], 80, at)
-            text_parts(d, 1752 + dy, linhas[1], 92, at)
+            text_parts(d, 425 + dy, linhas[0], 72, at)
+            text_parts(d, 520 + dy, linhas[1], 84, at)
         else:
             tam = 88
-            while tam > 60 and sum(d.textlength(tx, font=A.font("pfi" if hl else "pf", tam)) for tx, hl in linhas[0]) > 860 * S:
+            while tam > 60 and sum(d.textlength(tx, font=A.font("pfi" if hl else "pf", tam)) for tx, hl in linhas[0]) > 740 * S:
                 tam -= 2
-            text_parts(d, 1665 + dy, linhas[0], tam, at)
+            text_parts(d, 445 + dy, linhas[0], tam, at)
         if extra:
             ae = fade(t, t0 + 0.8, t1 - 0.05, 0.35, 0.3)
-            text_parts(d, 1765 + dy, [(extra, False)], 58, ae, fonts=("pfi", "pfi"))
+            text_parts(d, 525 + dy, [(extra, False)], 46, ae, fonts=("pfi", "pfi"))
     V.scene_final(txt, t)
     out.alpha_composite(txt.resize((W, H), Image.LANCZOS))
     return out.convert("RGB").tobytes()
