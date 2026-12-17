@@ -22,7 +22,7 @@ def spaced(d, y, t, f, col, sp):
     for c in t: d.text((x, y), c, font=f, fill=col); x += d.textlength(c, font=f) + sp
 
 # ---------- estilos de texto: cada um devolve uma lista de linhas (y, desenhar) ----------
-MASC = NOME not in ("madrinhas", "loja_completa", "natal")
+MASC = NOME not in ("madrinhas", "loja_completa", "natal", "mae_noivos")
 ACC = (214, 184, 128) if MASC else (238, 214, 168)   # dourado
 KICK = (214, 184, 128) if MASC else (240, 184, 182)  # pequeno texto em caixa alta
 
@@ -98,10 +98,32 @@ SPECS = {
   ("manequins_verde", 4.2, (.70, .42, .80), (.35, .42, .80), [("kick", "25 DE DEZEMBRO"), ("script", "Feliz Natal"), ("sub", "cheio de luz, amor e família")], 1200),
   ("loja_cores", 4.6, (.50, .48, .80), (.50, .46, 1.0), [("kick", "QUE VENHA 2027"), ("script", "Novas festas"), ("sub", "e a gente aqui para te vestir")], 1200),
  ],
+ "mae_noivos": [
+  ("verde_bordado", 3.6, (.52, .50, 1.0), (.52, .42, .80), [("kick", "PALETAS DE CASAMENTO"), ("title", "A mãe dos noivos"), ("title_acc", "não é madrinha"), ("sub", "veja como acertar")], 1120),
+  ("loja_cores", 3.2, (.35, .45, 1.0), (.62, .45, .90), [("kick", "NO CASAMENTO"), ("script", "Cada vestido"), ("sub", "tem o seu lugar"), ("sub", "e a noiva é sempre o 1º destaque")], 1150),
+  ("rose_075", 3.0, (.47, .40, .62), (.47, .34, .48), [("kick", "2º · MÃE DOS NOIVOS"), ("title", "Mais trabalhado"), ("sub", "bordado, pedraria e renda")], 1230),
+  ("manequins_azul", 3.0, (.30, .50, 1.0), (.70, .50, 1.0), [("kick", "3º · MADRINHAS"), ("title", "Brilho e manga"), ("sub", "na paleta da noiva")], 1230),
+  ("rosa_076", 2.8, (.52, .50, 1.0), (.52, .44, .85), [("kick", "4º · CONVIDADAS"), ("title", "Mais básico"), ("sub", "modelos simples e leves")], 1230),
+  ("manequins_verde", 2.5, (.40, .45, .70), (.60, .45, .70), [("kick", "COMBINAÇÃO 01 · MADRINHAS"), ("title_acc", "verde-oliva"), ("sub", "com brilho")], 1270),
+  ("verde_bordado", 2.8, (.52, .55, 1.0), (.52, .45, .78), [("kick", "MÃE DOS NOIVOS"), ("title_acc", "esmeralda"), ("sub", "toda bordada")], 1270),
+  ("manequins_azul", 2.5, (.20, .50, .85), (.45, .50, .85), [("kick", "COMBINAÇÃO 02 · MADRINHAS"), ("title_acc", "azul-marinho"), ("sub", "com brilho e manga")], 1270),
+  ("azul_royal_016", 2.8, (.47, .50, 1.0), (.47, .42, .80), [("kick", "MÃE DOS NOIVOS"), ("title_acc", "azul royal"), ("sub", "com pedraria e renda")], 1270),
+  ("manequins_fucsia", 2.5, (.30, .50, .95), (.70, .50, .95), [("kick", "COMBINAÇÃO 03 · MADRINHAS"), ("title_acc", "fúcsia"), ("sub", "com brilho e manga")], 1270),
+  ("rose_075", 2.8, (.47, .50, 1.0), (.47, .42, .82), [("kick", "MÃE DOS NOIVOS"), ("title_acc", "rosé bordado"), ("sub", "delicado e trabalhado")], 1270),
+  ("menta_cetim", 2.5, (.50, .50, 1.0), (.50, .44, .85), [("kick", "COMBINAÇÃO 04 · MADRINHAS"), ("title_acc", "verde-menta"), ("sub", "leve e claro")], 1270),
+  ("azul_marinho_011", 2.8, (.43, .50, 1.0), (.43, .42, .82), [("kick", "MÃE DOS NOIVOS"), ("title_acc", "azul-marinho"), ("sub", "toda em renda")], 1270),
+  ("terracota_041", 2.5, (.50, .50, 1.0), (.50, .44, .85), [("kick", "COMBINAÇÃO 05 · MADRINHAS"), ("title_acc", "terracota"), ("sub", "com brilho e manga")], 1270),
+  ("cobre_105", 2.8, (.47, .50, 1.0), (.47, .40, .80), [("kick", "MÃE DOS NOIVOS"), ("title_acc", "cobre"), ("sub", "toda em pedraria")], 1270),
+  ("lavanda_091", 2.5, (.47, .50, 1.0), (.47, .44, .85), [("kick", "COMBINAÇÃO 06 · MADRINHAS"), ("title_acc", "lilás"), ("sub", "com manga em tule")], 1270),
+  ("roxo_128", 2.8, (.50, .50, 1.0), (.50, .42, .80), [("kick", "MÃE DOS NOIVOS"), ("title_acc", "uva"), ("sub", "toda trabalhada")], 1270),
+  ("loja_cores", 3.4, (.62, .45, .90), (.40, .45, 1.0), [("kick", "O QUE EVITAR"), ("title", "Branco é da noiva"), ("sub", "mãe nunca básica demais"), ("sub", "madrinha nunca acima da mãe")], 1150),
+  ("manequins_fucsia", 3.0, (.50, .45, .80), (.50, .45, .95), [("kick", "DICA"), ("script", "Traga a paleta"), ("sub", "e a gente monta junto")], 1180),
+ ],
 }
 SHOTS = SPECS[NOME]
 if MASC: fl_outro.usar_tema_masculino()
 if NOME == "natal": fl_outro.TXT.update(tag="Feliz Natal e um lindo 2027", cta="Gratidão por estar com a gente")
+if NOME == "mae_noivos": fl_outro.TXT.update(tag="Vestidos para mães e madrinhas", cta="Traga a paleta da noiva")
 if NOME == "loja_completa": fl_outro.TXT.update(tag="Vestidos de festa e ternos", cta="Venha conhecer a loja")
 
 _cache = {}
@@ -119,7 +141,9 @@ def photo(name, lt=0.0):
         nm, _, off = name[4:].partition("@")
         fr = video_frames(nm); return fr[min(len(fr) - 1, int((lt + float(off or 0)) * FPS))]
     if name not in _cache:
-        im = Image.open(os.path.join(PH, name + ".jpg")).convert("RGB")
+        fl = os.path.join(A, "flor_de_lotus")  # hd/ (fotos melhoradas) > drive/ > catalogo/
+        p = next(q for q in (os.path.join(fl, "hd", name + ".jpg"), os.path.join(PH, name + ".jpg"), os.path.join(fl, "catalogo", name + ".jpg")) if os.path.exists(q))
+        im = Image.open(p).convert("RGB")
         im = ImageEnhance.Color(im).enhance(1.05); _cache[name] = ImageEnhance.Contrast(im).enhance(1.04)
     return _cache[name]
 GRAD = Image.new("RGBA", (W, H), (0, 0, 0, 0)); _g = ImageDraw.Draw(GRAD)
