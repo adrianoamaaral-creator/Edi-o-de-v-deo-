@@ -1,0 +1,43 @@
+{
+ "https://api.github.com/repos/adrianoamaaral-creator/Edi-o-de-v-deo-/branches?per_page=100": [
+  {"name": "claude/admiring-meitner-omokhp"}, {"name": "claude/editar-video-bb-estetica-qxhl0h"}, {"name": "claude/migrar-flor-lotus-z2xqk8"}
+ ],
+ "https://api.github.com/repos/adrianoamaaral-creator/Edi-o-de-v-deo-/git/trees/*": {"sha": "x", "truncated": false, "tree": [
+  {"path": "assets", "type": "tree"},
+  {"path": "assets/flor_lotus/drive/video_araras_cores_natal.mp4", "type": "blob"},
+  {"path": "output", "type": "tree"},
+  {"path": "output/BB_5_Curiosidades_Labios_HQ.mp4", "type": "blob"},
+  {"path": "output/BB_Apertura_Clinica_HQ.mp4", "type": "blob"},
+  {"path": "output/BB_Cuidados_Hyaluron_Pen_HQ.mp4", "type": "blob"},
+  {"path": "output/BB_Estetica_Avanzada_Hyaluron_Pen.mp4", "type": "blob"},
+  {"path": "output/BB_Estetica_Avanzada_Hyaluron_Pen_Ilustrado.mp4", "type": "blob"},
+  {"path": "output/BB_Hidragloss_HQ.mp4", "type": "blob"},
+  {"path": "output/BB_Hidragloss_Marca_HQ.mp4", "type": "blob"},
+  {"path": "output/BB_Hidragloss_Narracion_HQ.mp4", "type": "blob"},
+  {"path": "output/BB_Hidragloss_Neon_HQ.mp4", "type": "blob"},
+  {"path": "output/BB_Hyaluron_Pen_Antes_Despues_Estilo_Claude.mp4", "type": "blob"},
+  {"path": "output/BB_Hyaluron_Pen_Curto.mp4", "type": "blob"},
+  {"path": "output/BB_Hyaluron_Pen_Estilo_Claude.mp4", "type": "blob"},
+  {"path": "output/BB_Hyaluron_Pen_Estilo_Claude_Labios.mp4", "type": "blob"},
+  {"path": "output/BB_Hyaluron_Pen_Mitos_Narracion_HQ.mp4", "type": "blob"},
+  {"path": "output/BB_Hyaluron_Pen_Mitos_Verdades_HQ.mp4", "type": "blob"},
+  {"path": "output/BB_Labios_Surco_FINAL_HQ.mp4", "type": "blob"},
+  {"path": "output/BB_Labios_Surco_Narracion.mp4", "type": "blob"},
+  {"path": "output/BB_Labios_Surco_Narracion_Musica.mp4", "type": "blob"},
+  {"path": "output/BB_Labios_Surco_SIN_AUDIO.mp4", "type": "blob"},
+  {"path": "output/BB_Micropigmentacion_Labial_HQ.mp4", "type": "blob"},
+  {"path": "output/BB_Serie_glosario_HQ.mp4", "type": "blob"},
+  {"path": "output/BB_Serie_glosario_Narracion_HQ.mp4", "type": "blob"},
+  {"path": "output/BB_Serie_vs_aguja_HQ.mp4", "type": "blob"},
+  {"path": "output/BB_Serie_vs_aguja_Narracion_HQ.mp4", "type": "blob"},
+  {"path": "output/BB_Serie_vs_hidragloss_HQ.mp4", "type": "blob"},
+  {"path": "output/BB_Serie_vs_hidragloss_Narracion_HQ.mp4", "type": "blob"},
+  {"path": "output/Flor_de_Lotus_Sistema_Demo.mp4", "type": "blob"},
+  {"path": "output/flor_lotus", "type": "tree"},
+  {"path": "output/flor_lotus/Ajustes_Amostra.mp4", "type": "blob"},
+  {"path": "output/flor_lotus/Flor_de_Lotus_Ajustes_FINAL.mp4", "type": "blob"},
+  {"path": "output/flor_lotus/Flor_de_Lotus_Ajustes_Narrado.mp4", "type": "blob"},
+  {"path": "output/flor_lotus/Flor_de_Lotus_Cuidado_com_a_Peca.mp4", "type": "blob"},
+  {"path": "output/flor_lotus/Terno_Completo_Amostra.mp4", "type": "blob"}
+ ]}
+}
