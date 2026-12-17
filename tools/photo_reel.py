@@ -71,27 +71,28 @@ def framed(img, w, h, label, lab_col):
     d.rounded_rectangle((24, 24, 24 + tw + 44, 24 + 62), radius=31, fill=lab_col + (255,)); d.text((46, 55), label, font=f, fill=(CREAM if lab_col == INK else (255, 255, 255)) + (255,), anchor="lm")
     return out
 def seg_ba(path, s):
-    A = load(s["before"]).crop(s["bbox"]); B = load(s["after"]).crop(s["abox"]); w, h = 900, 640
+    """Antes/depois LADO A LADO, tudo dentro da área segura do Instagram (sem nada nos 25% de baixo)."""
+    A = load(s["before"]).crop(s["bbox"]); B = load(s["after"]).crop(s["abox"]); w, h = 470, 470
     FA = framed(A, w, h, "Antes", INK); FB = framed(B, w, h, "Después", ROSE); dur = s["dur"]
-    head = card(s["text"], 150) if s.get("text") else None
+    head = card(s["text"], 300) if s.get("text") else None
     note = Image.new("RGBA", (W, 60), (0, 0, 0, 0)); ImageDraw.Draw(note).text((W / 2, 30), "Resultados reales · pueden variar", font=PM(28), fill=GRAY + (255,), anchor="mm")
-    ya, yb = 470, 1170
+    gap = 20; xa = (W - (FA.width * 2 + gap)) // 2; xb = xa + FA.width + gap; y = 600
     def fr(t):
         f = BG.copy()
         if head is not None:
             a = ease((t - 0.1) / 0.4); o = head.copy(); o.putalpha(o.getchannel("A").point(lambda v: int(v * a))); f.alpha_composite(o)
-        a = ease((t - 0.25) / 0.5); o = FA.copy(); o.putalpha(o.getchannel("A").point(lambda v: int(v * a))); f.alpha_composite(o, ((W - FA.width) // 2, int(ya + (1 - a) * 30)))
+        a = ease((t - 0.25) / 0.5); o = FA.copy(); o.putalpha(o.getchannel("A").point(lambda v: int(v * a))); f.alpha_composite(o, (xa, int(y + (1 - a) * 30)))
         k = ease((t - s.get("reveal", 1.4)) / 0.9)          # cortina revelando o "Depois"
         if k > 0:
-            cut = FB.crop((0, 0, max(1, int(FB.width * k)), FB.height)); f.alpha_composite(cut, ((W - FB.width) // 2, yb))
-            if k < 1: ImageDraw.Draw(f).rectangle(((W - FB.width) // 2 + int(FB.width * k) - 3, yb, (W - FB.width) // 2 + int(FB.width * k) + 3, yb + h), fill=CREAM + (255,))
-        a = ease((t - s.get("reveal", 1.4) - 0.9) / 0.4); o = note.copy(); o.putalpha(o.getchannel("A").point(lambda v: int(v * a))); f.alpha_composite(o, (0, yb + h + 50))
+            cut = FB.crop((0, 0, max(1, int(FB.width * k)), FB.height)); f.alpha_composite(cut, (xb, y))
+            if k < 1: ImageDraw.Draw(f).rectangle((xb + int(FB.width * k) - 3, y, xb + int(FB.width * k) + 3, y + h), fill=CREAM + (255,))
+        a = ease((t - s.get("reveal", 1.4) - 0.9) / 0.4); o = note.copy(); o.putalpha(o.getchannel("A").point(lambda v: int(v * a))); f.alpha_composite(o, (0, y + h + 60))
         return f
     pipe(path, dur, fr)
 
 def seg_grid(path, s):
-    imgs = [load(p) for p in s["imgs"]]; dur = s["dur"]; head = card(s["text"], 150) if s.get("text") else None
-    n = len(imgs); w = 900; h = {1: 900, 2: 640, 3: 470}[n]; gap = 40; y0 = {1: 560, 2: 470, 3: 470}[n]
+    imgs = [load(p) for p in s["imgs"]]; dur = s["dur"]; head = card(s["text"], 300) if s.get("text") else None
+    n = len(imgs); w = 900; h = {1: 820, 2: 520, 3: 330}[n]; gap = 30; y0 = 540
     tiles = [framed(im, w, h, "", ROSE) for im in imgs]
     for t_ in tiles: ImageDraw.Draw(t_).rounded_rectangle((24, 24, 25, 25), fill=(0, 0, 0, 0))
     tiles = []
@@ -132,7 +133,7 @@ def seg_end(path, s):
 STORIES = {
  "hyaluronpen": [   # fotos da Bruna com luvas e máscara em preto (tools/recolor_black.py), sem repetições
   # a cliente (senhora) não aparece: fotos recortadas acima dela
-  dict(type="photo", img="drive_hyaluronpen/hp_1075_preto.jpg", crop=(0, 0, 1350, 1880), dur=3.8, focus=(0.5, 0.3), zoom=(1.0, 1.06), ty=1660, tin=0.3, text=[K("Hyaluron Pen · BBLips"), T("Así es tu sesión")]),
+  dict(type="photo", img="drive_hyaluronpen/hp_1075_preto.jpg", crop=(0, 0, 1350, 1880), dur=3.8, focus=(0.5, 0.3), zoom=(1.0, 1.06), ty=1150, tin=0.3, text=[K("Hyaluron Pen · BBLips"), T("Así es tu sesión")]),
   dict(type="photo", img="drive_hyaluronpen/hp_1078_preto.jpg", crop=(0, 0, 1350, 1600), dur=3.8, focus=(0.3, 0.5), zoom=(1.0, 1.06), ty=300, text=[T("Sin agujas", 70), Sb("el ácido hialurónico entra por presión")]),
   dict(type="ba", before="drive_hyaluronpen/hp_4203.jpg", bbox=(288, 708, 1008, 1248), after="drive_hyaluronpen/hp_4218.jpg", abox=(211, 904, 931, 1444),
        dur=5.2, text=[K("Resultado real"), T("Volumen natural", 66)]),
@@ -141,7 +142,7 @@ STORIES = {
   dict(type="end", dur=4.0, sub="Sin agujas · Resultados naturales"),
  ],
  "hidragloss": [    # sem os clipes "bumerangue" e sem fotos repetidas
-  dict(type="photo", img="drive_hidragloss/hg_0523.jpg", dur=3.8, focus=(0.5, 0.4), ty=1440, tin=0.3, text=[K("Hidragloss · BBLips"), T("Labios hidratados")]),
+  dict(type="photo", img="drive_hidragloss/hg_0523.jpg", dur=3.8, focus=(0.5, 0.4), ty=1240, tin=0.3, text=[K("Hidragloss · BBLips"), T("Labios hidratados")]),
   dict(type="ba", before="drive_hidragloss/hg_0633.jpg", bbox=(0, 0, 551, 365), after="drive_hidragloss/hg_0634.jpg", abox=(0, 0, 853, 600),
        dur=5.4, text=[K("Antes y después"), T("De secos a jugosos", 64)]),
   dict(type="grid", imgs=["drive_hidragloss/hg_0629.jpg"], dur=4.0, text=[K("El resultado"), T("Glow, textura y suavidad", 58)]),
