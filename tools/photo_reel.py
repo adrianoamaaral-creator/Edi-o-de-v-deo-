@@ -1,7 +1,7 @@
 """Reels com fotos/vídeos reais do Drive, nas cores da marca (creme, bege, rosa, preto).
 Tipos de cena: photo (Ken Burns + card de texto), clip (vídeo + card), ba (antes/depois empilhados, "depois" entra com cortina),
 grid (2-3 fotos em mosaico), end (cartela BBLips).
-Uso: photo_reel.py STORY FONTS_DIR REPO_DIR SAIDA.mp4 MUSICA.wav     (STORY = hyaluronpen | hidragloss)"""
+Uso: photo_reel.py STORY FONTS_DIR REPO_DIR SAIDA.mp4 MUSICA.wav     (STORY = hyaluronpen | hidragloss | hidragloss_proceso | hyaluronpen_resultados)"""
 import sys, os, json, math, subprocess, random
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 STORY, FD, R, OUT, MUS = sys.argv[1:6]
@@ -50,6 +50,7 @@ def pipe(path, dur, frame_fn):
 
 def seg_photo(path, s):
     img = load(s["img"])
+    if s.get("rot"): img = img.rotate(s["rot"], expand=True)
     if s.get("crop"): img = img.crop(s["crop"])          # recorte (ex.: tirar pessoas que não querem aparecer)
     big = cover(img, int(W * 1.12), int(H * 1.12)); dur = s["dur"]; z0, z1 = s.get("zoom", (1.0, 1.08))
     ov = card(s["text"], s.get("ty", 1440)) if s.get("text") else None; tin = s.get("tin", 0.5)
@@ -110,7 +111,7 @@ def seg_grid(path, s):
         return f
     pipe(path, dur, fr)
 
-LOOK = "scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,fps=30,eq=contrast=1.04:saturation=1.06:brightness=0.01,unsharp=5:5:0.5,setsar=1,format=yuv420p"
+LOOK = "crop=iw*0.9:ih*0.9:iw*0.04:ih*0.08,scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,fps=30,eq=contrast=1.04:saturation=1.06:brightness=0.01,unsharp=5:5:0.5,setsar=1,format=yuv420p"
 def seg_clip(path, s):
     ov = f"{TMP}/ov_{os.path.basename(path)}.png"; card(s["text"], s.get("ty", 1440)).save(ov); dur = s["dur"]; sp = s.get("speed", 1.0)
     fc = f"[0:v]trim={s.get('start', 0)}:{s.get('start', 0) + dur * sp},setpts=(PTS-STARTPTS)/{sp},{LOOK}[v];[1:v]format=rgba,fade=t=in:st={s.get('tin', 0.4)}:d=0.35:alpha=1[t];[v][t]overlay=0:0,format=yuv420p[o]"
@@ -139,6 +140,24 @@ STORIES = {
        dur=5.2, text=[K("Resultado real"), T("Volumen natural", 66)]),
   dict(type="ba", before="drive_hyaluronpen/hp_4122.jpg", bbox=(288, 886, 1008, 1426), after="drive_hyaluronpen/hp_4130.jpg", abox=(401, 811, 1121, 1351),
        dur=5.2, text=[K("Otra clienta"), T("Labios hidratados", 66)]),
+  dict(type="end", dur=4.0, sub="Sin agujas · Resultados naturales"),
+ ],
+ "hidragloss_proceso": [   # clipes curtos do Drive (sem bumerangue) + bandeja + antes/depois na lupa
+  dict(type="clip", clip="drive_hidragloss/hg_f87d.mp4", start=0.3, dur=3.6, ty=300, tin=0.3, text=[K("Hidragloss · BBLips"), T("Tu sesión, paso a paso", 64)]),
+  dict(type="photo", img="drive_hidragloss/hg_0525.jpg", dur=3.4, focus=(0.5, 0.85), zoom=(1.05, 1.12), ty=300, text=[K("Todo preparado"), T("Material listo para ti", 62)]),
+  dict(type="ba", before="drive_crops/hg_0542.jpg", bbox=(0, 0, 900, 900), after="drive_crops/hg_0543.jpg", abox=(0, 0, 900, 900),
+       dur=5.4, text=[K("Antes y después"), T("Hidratación profunda", 62)]),
+  dict(type="clip", clip="drive_hidragloss/hg_f87d.mp4", start=7.2, dur=3.6, ty=300, text=[T("Glow natural", 70), Sb("labios suaves y jugosos")]),
+  dict(type="end", dur=4.0, sub="Labios hidratados · con glow"),
+ ],
+ "hyaluronpen_resultados": [   # 3 clientas; a senhora não aparece (foto da Bruna recortada acima dela)
+  dict(type="grid", imgs=["drive_crops/hp_1081_tile.jpg"], dur=3.8, text=[K("Hyaluron Pen · BBLips"), T("Resultados reales")]),
+  dict(type="ba", before="drive_crops/hp_4099.jpg", bbox=(0, 0, 900, 900), after="drive_crops/hp_4101.jpg", abox=(0, 0, 900, 900),
+       dur=5.0, text=[K("Clienta 1"), T("Más volumen, sin agujas", 58)]),
+  dict(type="ba", before="drive_crops/hp_4206.jpg", bbox=(0, 0, 900, 900), after="drive_crops/hp_4210.jpg", abox=(0, 0, 900, 900),
+       dur=5.0, text=[K("Clienta 2"), T("Contorno definido", 64)]),
+  dict(type="ba", before="drive_crops/hp_4120.jpg", bbox=(0, 0, 900, 900), after="drive_crops/hp_4135.jpg", abox=(0, 0, 900, 900),
+       dur=5.0, text=[K("Clienta 3"), T("Natural y armónico", 64)]),
   dict(type="end", dur=4.0, sub="Sin agujas · Resultados naturales"),
  ],
  "hidragloss": [    # sem os clipes "bumerangue" e sem fotos repetidas

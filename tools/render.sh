@@ -223,3 +223,10 @@ for ST in errores rutina cita; do
   STORY=$ST COVER="$R/output/Capa_Dicas_${ST}.jpg" python3 -I "$R/tools/dicas_labios.py" "$FD" "$R/assets" -
   rm -rf "$AW"
 done
+
+# ---- Reels do Drive (2ª leva): processo do Hidragloss e resultados do Hyaluron Pen (recortes: tools/lip_crops.py) ----
+python3 -I "$R/tools/lip_crops.py" "$R"
+AW="$(mktemp -d)"; python3 -I "$R/tools/make_music.py" 26 "$AW/music.wav" >/dev/null
+python3 -I "$R/tools/photo_reel.py" hidragloss_proceso "$FD" "$R" "$R/output/BB_Hidragloss_Proceso_HQ.mp4" "$AW/music.wav"
+python3 -I "$R/tools/photo_reel.py" hyaluronpen_resultados "$FD" "$R" "$R/output/BB_HyaluronPen_Resultados_HQ.mp4" "$AW/music.wav"
+rm -rf "$AW" "$R/output/_reel_hidragloss_proceso" "$R/output/_reel_hyaluronpen_resultados"
