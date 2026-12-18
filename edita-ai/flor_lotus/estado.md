@@ -65,3 +65,7 @@ Ferramentas: tools/musica_suave.py, tools/mix_voz.py, base de animação em tool
 - Salvamentos e comentários quase zero em tudo.
 - Melhores horários: seg–sex ~10h (pico), ter–qui também ~18h; fim de semana mais fraco (dom 18–19h ok).
 - Plano: mais clientes reais, Reels com várias peças/cores, explicativos animados, terno falando com a mulher que decide, CTAs de comentário fácil (1, 2 ou 3).
+
+## Reel "Qual você escolheria? 1, 2 ou 3" (18/12/2026)
+- Pedido após análise do Metricool. Só música. Gancho "Só pode escolher um!" → Rodada 1 Madrinha de verde (brilho/fenda, bordado esmeralda, cetim drapeado) → Rodada 2 Festa à noite (azul ombro a ombro, preto sereia, cetim bronze) → "Comenta: 1, 2 ou 3" → chamada final. 23,4 s.
+- tools/anim_123.py. Amostra 11 s: output/flor_lotus/Reel_123_Amostra.mp4. Falta confirmar se todas as fotos são da loja.
