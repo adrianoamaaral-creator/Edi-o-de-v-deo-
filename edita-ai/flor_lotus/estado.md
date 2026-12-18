@@ -68,4 +68,4 @@ Ferramentas: tools/musica_suave.py, tools/mix_voz.py, base de animação em tool
 
 ## Reel "Qual você escolheria? 1, 2 ou 3" (18/12/2026)
 - Pedido após análise do Metricool. Só música. Gancho "Só pode escolher um!" → Rodada 1 Madrinha de verde (brilho/fenda, bordado esmeralda, cetim drapeado) → Rodada 2 Festa à noite (azul ombro a ombro, preto sereia, cetim bronze) → "Comenta: 1, 2 ou 3" → chamada final. 23,4 s.
-- tools/anim_123.py. Amostra 11 s: output/flor_lotus/Reel_123_Amostra.mp4. Falta confirmar se todas as fotos são da loja.
+- Cliente achou a 1ª versão "muito simples". Refeito dinâmico: música animada 120 BPM (tools/musica_animada.py), cortes na batida, fotos deslizando, número gigante rosé, brilhos, destaque pulsando no recap. 26,5 s. Amostra 13 s enviada. Falta confirmar se as fotos são da loja.
