@@ -210,3 +210,16 @@ AW="$(mktemp -d)"; python3 -I "$R/tools/make_music.py" 26 "$AW/music.wav" >/dev/
 python3 -I "$R/tools/photo_reel.py" hyaluronpen "$FD" "$R" "$R/output/BB_HyaluronPen_Sesion_HQ.mp4" "$AW/music.wav"
 python3 -I "$R/tools/photo_reel.py" hidragloss "$FD" "$R" "$R/output/BB_Hidragloss_Resultados_HQ.mp4" "$AW/music.wav"
 rm -rf "$AW" "$R/output/_reel_hyaluronpen" "$R/output/_reel_hidragloss"
+
+# ---- Listas animadas (sem narração): errores, rutina, cita — tools/dicas_labios.py ----
+for ST in errores rutina cita; do
+  AW="$(mktemp -d)"; D=$(STORY=$ST DUR_ONLY=1 python3 -I "$R/tools/dicas_labios.py" "$FD" "$R/assets" -)
+  STORY=$ST SFX_OUT="$AW/sfx.json" PREV_TS=999 python3 -I "$R/tools/dicas_labios.py" "$FD" "$R/assets" - "$AW" >/dev/null
+  python3 -I "$R/tools/make_music.py" "$D" "$AW/music.wav" >/dev/null
+  python3 -I "$R/tools/neon_audio.py" "$AW/sfx.json" "$AW/music.wav" "$AW/mix.wav" "$D"
+  M=$(ffmpeg -hide_banner -i "$AW/mix.wav" -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p')
+  w(){ echo "$M" | python3 -c "import json,sys;print(json.load(sys.stdin)['$1'])"; }
+  STORY=$ST python3 -I "$R/tools/dicas_labios.py" "$FD" "$R/assets" - | ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -i "$AW/mix.wav" -map 0:v -map 1:a -af "afade=t=out:st=$(python3 -c "print($D-1.5)"):d=1.5,loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=$(w input_i):measured_TP=$(w input_tp):measured_LRA=$(w input_lra):measured_thresh=$(w input_thresh):offset=$(w target_offset):linear=true" -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart -t "$D" "$R/output/BB_Dicas_${ST}_HQ.mp4"
+  STORY=$ST COVER="$R/output/Capa_Dicas_${ST}.jpg" python3 -I "$R/tools/dicas_labios.py" "$FD" "$R/assets" -
+  rm -rf "$AW"
+done
