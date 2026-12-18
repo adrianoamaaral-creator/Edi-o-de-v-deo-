@@ -151,7 +151,7 @@ STORIES = {
   dict(type="end", dur=4.0, sub="Labios hidratados · con glow"),
  ],
  "hyaluronpen_resultados": [   # 3 clientas; a senhora não aparece (foto da Bruna recortada acima dela)
-  dict(type="grid", imgs=["drive_crops/hp_1081_tile.jpg"], dur=3.8, text=[K("Hyaluron Pen · BBLips"), T("Resultados reales")]),
+  dict(type="photo", img="bruna/bruna_hyaluron_pen.jpg", dur=3.8, focus=(0.5, 0.45), zoom=(1.0, 1.05), ty=300, tin=0.3, text=[K("Hyaluron Pen · BBLips"), T("Resultados reales")]),
   dict(type="ba", before="drive_crops/hp_4099.jpg", bbox=(0, 0, 900, 900), after="drive_crops/hp_4101.jpg", abox=(0, 0, 900, 900),
        dur=5.0, text=[K("Clienta 1"), T("Más volumen, sin agujas", 58)]),
   dict(type="ba", before="drive_crops/hp_4206.jpg", bbox=(0, 0, 900, 900), after="drive_crops/hp_4210.jpg", abox=(0, 0, 900, 900),
