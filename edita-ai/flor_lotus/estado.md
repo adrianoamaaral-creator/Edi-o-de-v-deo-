@@ -69,3 +69,6 @@ Ferramentas: tools/musica_suave.py, tools/mix_voz.py, base de animação em tool
 ## Reel "Qual você escolheria? 1, 2 ou 3" (18/12/2026)
 - Pedido após análise do Metricool. Só música. Gancho "Só pode escolher um!" → Rodada 1 Madrinha de verde (brilho/fenda, bordado esmeralda, cetim drapeado) → Rodada 2 Festa à noite (azul ombro a ombro, preto sereia, cetim bronze) → "Comenta: 1, 2 ou 3" → chamada final. 23,4 s.
 - Cliente achou a 1ª versão "muito simples". Refeito dinâmico: música animada 120 BPM (tools/musica_animada.py), cortes na batida, fotos deslizando, número gigante rosé, brilhos, destaque pulsando no recap. 26,5 s. Amostra 13 s enviada. Falta confirmar se as fotos são da loja.
+- Cliente: "Todas da Flor de Lótus, vídeo está perfeito". Fotos dos vestidos do Drive são da loja (podem ser usadas).
+  Entregue: output/flor_lotus/Flor_de_Lotus_Reel_1_2_ou_3.mp4 (26,5 s, -14 LUFS). Postar seg. às 10h.
+- Estilo dinâmico (anim_123 + musica_animada) aprovado — usar como base para Reels de catálogo.
