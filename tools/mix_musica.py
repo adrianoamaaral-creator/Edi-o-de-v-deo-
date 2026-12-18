@@ -27,6 +27,7 @@ RECEITAS = {
                "highpass=f=400,lowpass=f=5000,afade=t=in:d=0.25,afade=t=out:st=0.25:d=0.2"],
     "pop": ["-f", "lavfi", "-i", "aevalsrc='0.8*sin(2*PI*(500+3000*exp(-30*t))*t)*exp(-25*t)':d=0.15:s=48000"],
     "ding": ["-f", "lavfi", "-i", "aevalsrc='0.5*(sin(2*PI*1318*t)+0.5*sin(2*PI*2637*t))*exp(-5*t)':d=0.9:s=48000"],
+    "impacto": ["-f", "lavfi", "-i", "aevalsrc='0.9*sin(2*PI*55*t)*exp(-7*t)+0.2*(random(0)*2-1)*exp(-30*t)':d=0.5:s=48000"],
     "tique": ["-f", "lavfi", "-i", "aevalsrc='0.6*sin(2*PI*2200*t)*exp(-120*t)':d=0.04:s=48000"],
 }
 for nome, args in RECEITAS.items():
