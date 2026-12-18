@@ -72,4 +72,4 @@ Ferramentas: tools/musica_suave.py, tools/mix_voz.py, base de animação em tool
 - Cliente: "Todas da Flor de Lótus, vídeo está perfeito". Fotos dos vestidos do Drive são da loja (podem ser usadas).
   Entregue: output/flor_lotus/Flor_de_Lotus_Reel_1_2_ou_3.mp4 (26,5 s, -14 LUFS). Postar seg. às 10h.
 - Estilo dinâmico (anim_123 + musica_animada) aprovado — usar como base para Reels de catálogo.
-- Capa do Reel: output/flor_lotus/Capa_Reel_1_2_ou_3.png (tools/capa_123.py), conteúdo no centro 3:4 da grade.
+- Capa do Reel: refeita no estilo das capas do feed (foto em tela cheia + título fino creme no topo, EB Garamond — Cormorant tinha acento ruim). tools/capa_feed.py → output/flor_lotus/Capa_Reel_1_2_ou_3.png. Usar esse estilo nas próximas capas.
