@@ -171,6 +171,8 @@ VD = os.path.join(A, "flor_de_lotus", "videos")
 def video_frames(name):
     """decodifica o vídeo inteiro (curto) em quadros 1080x1920"""
     if name not in _cache:
+        vids = [k for k in _cache if k.endswith(".mp4")]
+        for k in vids[:-1]: del _cache[k]  # mantém só o vídeo anterior (transição) na memória
         raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(VD, name), "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS}",
                               "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
         n = len(raw) // (W * H * 3)
