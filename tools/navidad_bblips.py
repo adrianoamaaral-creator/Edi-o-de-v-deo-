@@ -43,13 +43,24 @@ SHOTS = [
  ("drive_hidragloss/hg_0544.jpg", 90, 3.84, (.50, .50, 1.0), (.50, .52, .90), [("kick", "HIDRAGLOSS"), ("script", "Glow"), ("sub", "labios suaves y jugosos")]),
  ("drive_hyaluronpen/hp_4210.jpg", 90, 4.90, (.553, .50, 1.0), (.553, .45, .80), [("kick", "HYALURON PEN"), ("script", "Natural"), ("sub", "resultados que dan confianza")]),
  ("drive_hidragloss/hg_0637.jpg", 0, 4.43, (.50, .45, 1.0), (.50, .40, .82), [("kick", "A CADA CLIENTA"), ("script", "Confianza"), ("sub", "gracias por elegirnos")]),
- ("drive_hidragloss/hg_0530.jpg", 0, 6.00, (.50, .42, 1.0), (.50, .36, .80), [("kick", "25 DE DICIEMBRE"), ("script", "Feliz Navidad"), ("sub", "llena de luz, amor y familia")]),
+ ("drive_hidragloss/hg_b8d7.mp4@2.0-5.95", 0, 6.00, (.56, .56, .88), (.60, .54, .80), [("kick", "25 DE DICIEMBRE"), ("script", "Feliz Navidad"), ("sub", "llena de luz, amor y familia")]),
  ("drive_hyaluronpen/hp_4130.jpg", 90, 7.05, (.50, .50, 1.0), (.52, .52, .84), [("kick", "QUE LLEGUE 2027"), ("script", "Nuevos sueños"), ("sub", "y aquí estaremos para cuidarte")]),
 ]
 OUTRO = float(os.environ.get("OUTRO", "5.5"))  # con voz: 7.4 (el cierre acompaña "Feliz Navidad… con cariño")
 
 _cache = {}
-def photo(p, rot):
+def clip_frames(p):
+    """'video.mp4@2.0-5.95': decodifica el trecho (resolución original) en una lista de imágenes"""
+    if p not in _cache:
+        f, _, rg = p.partition("@"); t0, t1 = map(float, rg.split("-"))
+        cmd = ["ffmpeg", "-v", "error", "-ss", str(t0), "-t", str(t1 - t0), "-i", os.path.join(A, f), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+        w, h = map(int, subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=width,height", "-of", "csv=p=0", os.path.join(A, f)], capture_output=True, text=True).stdout.split(","))
+        raw = subprocess.run(cmd, capture_output=True, check=True).stdout; n = len(raw) // (w * h * 3)
+        _cache[p] = [ImageEnhance.Color(Image.frombuffer("RGB", (w, h), raw[i * w * h * 3:(i + 1) * w * h * 3], "raw", "RGB", 0, 1)).enhance(1.05) for i in range(n)]
+    return _cache[p]
+def photo(p, rot, u=0.0):
+    if "@" in p:  # clip en cámara lenta: recorre el trecho entero a lo largo de la escena
+        fr = clip_frames(p); return fr[min(len(fr) - 1, int(u * len(fr)))]
     k = (p, rot)
     if k not in _cache:
         im = ImageOps.exif_transpose(Image.open(os.path.join(A, p))).convert("RGB")
@@ -64,7 +75,7 @@ for y in range(H):
 LAYERS = [layer(s[5]) for s in SHOTS]
 
 def shot_frame(i, lt):
-    p, rot, dur, a, b, _ = SHOTS[i]; im = photo(p, rot); pw, ph = im.size
+    p, rot, dur, a, b, _ = SHOTS[i]; im = photo(p, rot, max(0.0, min(1.0, lt / (dur + XF)))); pw, ph = im.size
     u = max(0.0, min(1.0, lt / (dur + XF))); u = u * u * (3 - 2 * u)
     cx, cy, h = [a[j] + (b[j] - a[j]) * u for j in range(3)]
     ch = h * ph; cw = ch * W / H
