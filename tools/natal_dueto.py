@@ -11,13 +11,13 @@ BRUNA_EST = [3.6, 3.2, 4.6, 3.8, 2.6]  # estimativa (s) de cada fala dela
 # (quem, índice da fala, cenas que cobre com a fração do tempo)
 FALAS = [
  ("voce", (0.95, 4.10), [1.0]),          # 2026 foi um ano muito especial para a Flor de Lótus
- ("bruna", 0, [1.0]),                    # Cada vestido que saiu daqui levou um pedacinho da nossa história
+ ("bruna", 0, [0.55, 0.45]),             # Cada vestido que saiu daqui levou um pedacinho da nossa história
  ("voce", (4.66, 7.95), [1.0]),          # Vestimos noivas, madrinhas, convidadas…
  ("bruna", 1, [1.0]),                    # …formandas, e tantos sonhos que viraram realidade
  ("voce", (9.00, 13.05), [1.0]),         # E também noivos e padrinhos impecáveis em cada cerimônia
  ("bruna", 2, [0.35, 0.65]),             # Por isso, obrigada! Por cada prova, cada fechamento e pela confiança
  ("voce", (13.90, 17.85), [0.5, 0.5]),   # Que o seu Natal seja cheio de luz, de amor e de família
- ("bruna", 3, [1.0]),                    # E que 2027 venha com muitas festas… e a gente aqui pra te vestir
+ ("bruna", 3, [0.45, 0.55]),             # E que 2027 venha com muitas festas… e a gente aqui pra te vestir
  ("juntos", ((18.95, 19.95), 4, 5, (21.05, 21.98)), [1.0]),  # "Feliz Natal!" juntos; Bruna: "com muito carinho"; você: "Flor de Lótus"
 ]
 LEAD, GAP, TAIL = 0.35, 0.30, 0.9
