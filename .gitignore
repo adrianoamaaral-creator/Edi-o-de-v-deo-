@@ -7,3 +7,7 @@ assets/drive_crops/
 output/BB_Hidragloss_Proceso_HQ.mp4
 output/BB_HyaluronPen_Resultados_HQ.mp4
 __pycache__/
+
+# Vídeo da cliente Karyna e o Story feito com ele: não versionar
+assets/flor_de_lotus/videos/karyna_vermelho.mov
+output/stories/
