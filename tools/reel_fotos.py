@@ -1,5 +1,5 @@
 """Reels a partir de fotos (Ken Burns + legendas no estilo do perfil + encerramento padrão).
-Uso: reel_fotos.py {dia_noite|detalhes_terno|madrinhas|loja_completa|natal|natal_loja|natal_vozes} SAIDA.mp4 [--preview DIR]"""
+Uso: reel_fotos.py {dia_noite|detalhes_terno|madrinhas|loja_completa|natal|natal_loja|natal_vozes|natal_dueto} SAIDA.mp4 [--preview DIR]"""
 import sys, os, subprocess
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -23,7 +23,7 @@ def spaced(d, y, t, f, col, sp):
 
 # ---------- estilos de texto: cada um devolve uma lista de linhas (y, desenhar) ----------
 NATAL = NOME.startswith("natal")
-MASC = NOME not in ("madrinhas", "loja_completa", "natal", "natal_loja", "natal_vozes", "mae_noivos")
+MASC = NOME not in ("madrinhas", "loja_completa", "natal", "natal_loja", "natal_vozes", "natal_dueto", "mae_noivos")
 ACC = (214, 184, 128) if MASC else (238, 214, 168)   # dourado
 KICK = (214, 184, 128) if MASC else (240, 184, 182)  # pequeno texto em caixa alta
 
@@ -121,6 +121,19 @@ SPECS = {
   ("vid:lotus_C476_0.mp4", 4.4, (.50, .50, 1.0), (.50, .44, .90), [("kick", "A CADA CLIENTE"), ("script", "Obrigado"), ("sub", "pela confiança em cada fechamento")], 1200),
   ("vid:lotus_C474_0.mp4", 4.6, (.50, .50, 1.0), (.50, .50, .94), [("kick", "QUE VENHA 2027"), ("script", "Novas festas"), ("sub", "e a gente aqui para te vestir")], 1200),
  ],
+ "natal_dueto": [  # falas alternadas (você e Bruna); durações vêm de natal_dueto.py -> assets/flor_de_lotus/vozes/natal_dueto_tempos.json
+  ("vid:lotus_C466_9.mp4", 4.0, (.50, .50, 1.0), (.50, .48, .92), [("kick", "FLOR DE LÓTUS · 2026"), ("script_big", "Gratidão"), ("sub", "por um ano tão especial")], 1060),
+  ("vid:lotus_C466_149.mp4", 4.0, (.50, .50, 1.0), (.50, .50, .92), [("kick", "NA NOSSA LOJA"), ("script", "Cada vestido"), ("sub", "levou um pedacinho da nossa história")], 1200),
+  ("vid:lotus_C490_0.mp4", 4.0, (.50, .50, 1.0), (.50, .50, .92), [("kick", "VESTIMOS"), ("title", "Noivas e madrinhas"), ("sub", "e convidadas")], 1200),
+  ("vid:lotus_C478_0.mp4", 4.0, (.50, .50, 1.0), (.50, .44, .88), [("kick", "FORMANDAS"), ("script", "Sonhos"), ("sub", "que viraram realidade")], 1200),
+  ("terno_preto_sorriso", 4.0, (.50, .50, .90), (.50, .45, .75), [("kick", "NOIVOS E PADRINHOS"), ("title", "Ternos impecáveis"), ("sub", "em cada cerimônia")], 1200),
+  ("vid:lotus_C476_0.mp4", 4.0, (.50, .50, 1.0), (.50, .44, .90), [("kick", "POR ISSO"), ("script", "Obrigada"), ("sub", "pela confiança de vocês")], 1200),
+  ("vid:lotus_C480_0.mp4", 4.0, (.50, .50, 1.0), (.50, .50, .92), [("kick", "NO NOSSO ATELIÊ"), ("script", "Cada prova"), ("sub", "e cada fechamento")], 1200),
+  ("img_8612", 4.0, (.50, .50, 1.0), (.50, .46, .86), [("kick", "NOSSA VITRINE"), ("script", "Clima de Natal"), ("sub", "cheio de luz")], 1200),
+  ("vid:drive_B2FD56C8.mp4@1.6", 4.0, (.50, .50, 1.0), (.50, .47, .92), [("kick", "DETALHES DE NATAL"), ("script", "Amor e família"), ("sub", "em cada cantinho da loja")], 1200),
+  ("vid:lotus_C474_0.mp4", 4.0, (.50, .50, 1.0), (.50, .50, .94), [("kick", "QUE VENHA 2027"), ("script", "Muitas festas"), ("sub", "e a gente aqui pra te vestir")], 1200),
+  ("img_8612", 4.0, (.58, .30, .55), (.58, .26, .40), [("kick", "25 DE DEZEMBRO"), ("script", "Feliz Natal"), ("sub", "com carinho, Flor de Lótus")], 1200),
+ ],
  "mae_noivos": [
   ("verde_bordado", 3.6, (.52, .50, 1.0), (.52, .42, .80), [("kick", "PALETAS DE CASAMENTO"), ("title", "A mãe dos noivos"), ("title_acc", "não é madrinha"), ("sub", "veja como acertar")], 1120),
   ("loja_cores", 3.2, (.35, .45, 1.0), (.62, .45, .90), [("kick", "NO CASAMENTO"), ("script", "Cada vestido"), ("sub", "tem o seu lugar"), ("sub", "e a noiva é sempre o 1º destaque")], 1150),
@@ -144,6 +157,10 @@ SPECS = {
  ],
 }
 SHOTS = SPECS[NOME]
+if NOME == "natal_dueto":  # durações casadas com as falas
+    import json
+    _d = json.load(open(os.path.join(A, "flor_de_lotus", "vozes", "natal_dueto_tempos.json")))["cenas"]
+    SHOTS = [(s[0], d) + s[2:] for s, d in zip(SHOTS, _d)]
 if MASC: fl_outro.usar_tema_masculino()
 if NATAL: fl_outro.TXT.update(tag="Feliz Natal e um lindo 2027", cta="Gratidão por estar com a gente")
 if NOME == "mae_noivos": fl_outro.TXT.update(tag="Vestidos para mães e madrinhas", cta="Traga a paleta da noiva")
