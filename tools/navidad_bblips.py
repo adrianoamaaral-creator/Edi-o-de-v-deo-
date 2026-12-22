@@ -40,10 +40,10 @@ SHOTS = [
  ("bruna/bruna_hyaluron_pen.jpg", 0, 3.38, (.50, .42, 1.0), (.50, .36, .80), [("kick", "BBLIPS · 2026"), ("script_big", "Gracias"), ("sub", "por un año tan especial")]),
  ("drive_hidragloss/hg_0522.jpg", 0, 4.68, (.50, .50, 1.0), (.55, .45, .82), [("kick", "EN NUESTRA CLÍNICA"), ("script", "Con cariño"), ("sub", "abrimos cada día para ti")]),
  ("drive_hidragloss/hg_0525.jpg", 0, 3.35, (.50, .55, 1.0), (.50, .60, .80), [("kick", "CADA DETALLE"), ("script", "Pensado"), ("sub", "solo para ti")]),
- ("drive_hidragloss/hg_0631.jpg", 0, 3.84, (.45, .50, 1.0), (.45, .52, .82), [("kick", "HIDRAGLOSS"), ("script", "Glow"), ("sub", "labios suaves y jugosos")]),
- ("drive_hyaluronpen/hp_4210.jpg", 90, 4.90, (.55, .52, 1.0), (.57, .52, .80), [("kick", "HYALURON PEN"), ("script", "Natural"), ("sub", "resultados que dan confianza")]),
+ ("drive_hidragloss/hg_0544.jpg", 90, 3.84, (.50, .50, 1.0), (.50, .52, .90), [("kick", "HIDRAGLOSS"), ("script", "Glow"), ("sub", "labios suaves y jugosos")]),
+ ("drive_hyaluronpen/hp_4210.jpg", 90, 4.90, (.553, .50, 1.0), (.553, .45, .80), [("kick", "HYALURON PEN"), ("script", "Natural"), ("sub", "resultados que dan confianza")]),
  ("drive_hidragloss/hg_0637.jpg", 0, 4.43, (.50, .45, 1.0), (.50, .40, .82), [("kick", "A CADA CLIENTA"), ("script", "Confianza"), ("sub", "gracias por elegirnos")]),
- ("drive_hidragloss/hg_0560.jpg", 180, 6.00, (.50, .55, 1.0), (.50, .48, .80), [("kick", "25 DE DICIEMBRE"), ("script", "Feliz Navidad"), ("sub", "llena de luz, amor y familia")]),
+ ("drive_hidragloss/hg_0530.jpg", 0, 6.00, (.50, .42, 1.0), (.50, .36, .80), [("kick", "25 DE DICIEMBRE"), ("script", "Feliz Navidad"), ("sub", "llena de luz, amor y familia")]),
  ("drive_hyaluronpen/hp_4130.jpg", 90, 7.05, (.50, .50, 1.0), (.52, .52, .84), [("kick", "QUE LLEGUE 2027"), ("script", "Nuevos sueños"), ("sub", "y aquí estaremos para cuidarte")]),
 ]
 OUTRO = float(os.environ.get("OUTRO", "5.5"))  # con voz: 7.4 (el cierre acompaña "Feliz Navidad… con cariño")
