@@ -1,5 +1,5 @@
 """Reels a partir de fotos (Ken Burns + legendas no estilo do perfil + encerramento padrão).
-Uso: reel_fotos.py {dia_noite|detalhes_terno|madrinhas|loja_completa|natal} SAIDA.mp4 [--preview DIR]"""
+Uso: reel_fotos.py {dia_noite|detalhes_terno|madrinhas|loja_completa|natal|natal_loja} SAIDA.mp4 [--preview DIR]"""
 import sys, os, subprocess
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -22,7 +22,8 @@ def spaced(d, y, t, f, col, sp):
     for c in t: d.text((x, y), c, font=f, fill=col); x += d.textlength(c, font=f) + sp
 
 # ---------- estilos de texto: cada um devolve uma lista de linhas (y, desenhar) ----------
-MASC = NOME not in ("madrinhas", "loja_completa", "natal", "mae_noivos")
+NATAL = NOME.startswith("natal")
+MASC = NOME not in ("madrinhas", "loja_completa", "natal", "natal_loja", "mae_noivos")
 ACC = (214, 184, 128) if MASC else (238, 214, 168)   # dourado
 KICK = (214, 184, 128) if MASC else (240, 184, 182)  # pequeno texto em caixa alta
 
@@ -98,6 +99,16 @@ SPECS = {
   ("manequins_verde", 4.2, (.70, .42, .80), (.35, .42, .80), [("kick", "25 DE DEZEMBRO"), ("script", "Feliz Natal"), ("sub", "cheio de luz, amor e família")], 1200),
   ("loja_cores", 4.6, (.50, .48, .80), (.50, .46, 1.0), [("kick", "QUE VENHA 2027"), ("script", "Novas festas"), ("sub", "e a gente aqui para te vestir")], 1200),
  ],
+ "natal_loja": [  # clipes da pasta "Lotus" do Drive (gravação na loja: prova de vestidos e ateliê)
+  ("vid:lotus_C466_9.mp4", 4.4, (.50, .50, 1.0), (.50, .48, .92), [("kick", "FLOR DE LÓTUS · 2026"), ("script_big", "Gratidão"), ("sub", "por um ano tão especial")], 1060),
+  ("vid:lotus_C466_149.mp4", 4.2, (.50, .50, 1.0), (.50, .50, .92), [("kick", "NA NOSSA LOJA"), ("script", "Cada vestido"), ("sub", "levou um pedacinho da nossa história")], 1200),
+  ("vid:lotus_C486_2.mp4", 3.8, (.50, .50, 1.0), (.50, .46, .90), [("kick", "CASAMENTOS E MADRINHAS"), ("script", "Com carinho"), ("sub", "vestimos cada momento")], 1200),
+  ("vid:lotus_C484_0.mp4", 3.8, (.50, .50, 1.0), (.50, .50, .92), [("kick", "FORMATURAS E FESTAS"), ("script", "Sonhos"), ("sub", "que viraram realidade")], 1200),
+  ("vid:lotus_C480_0.mp4", 3.8, (.50, .50, 1.0), (.50, .50, .92), [("kick", "NO NOSSO ATELIÊ"), ("script", "Cada ajuste"), ("sub", "feito com todo o cuidado")], 1200),
+  ("vid:lotus_C476_0.mp4", 4.4, (.50, .50, 1.0), (.50, .44, .90), [("kick", "A CADA CLIENTE"), ("script", "Obrigado"), ("sub", "pela confiança em cada fechamento")], 1200),
+  ("vid:lotus_C468_1.mp4", 4.2, (.50, .50, 1.0), (.50, .46, .90), [("kick", "25 DE DEZEMBRO"), ("script", "Feliz Natal"), ("sub", "cheio de luz, amor e família")], 1200),
+  ("vid:lotus_C474_0.mp4", 4.6, (.50, .50, 1.0), (.50, .50, .94), [("kick", "QUE VENHA 2027"), ("script", "Novas festas"), ("sub", "e a gente aqui para te vestir")], 1200),
+ ],
  "mae_noivos": [
   ("verde_bordado", 3.6, (.52, .50, 1.0), (.52, .42, .80), [("kick", "PALETAS DE CASAMENTO"), ("title", "A mãe dos noivos"), ("title_acc", "não é madrinha"), ("sub", "veja como acertar")], 1120),
   ("loja_cores", 3.2, (.35, .45, 1.0), (.62, .45, .90), [("kick", "NO CASAMENTO"), ("script", "Cada vestido"), ("sub", "tem o seu lugar"), ("sub", "e a noiva é sempre o 1º destaque")], 1150),
@@ -122,7 +133,7 @@ SPECS = {
 }
 SHOTS = SPECS[NOME]
 if MASC: fl_outro.usar_tema_masculino()
-if NOME == "natal": fl_outro.TXT.update(tag="Feliz Natal e um lindo 2027", cta="Gratidão por estar com a gente")
+if NATAL: fl_outro.TXT.update(tag="Feliz Natal e um lindo 2027", cta="Gratidão por estar com a gente")
 if NOME == "mae_noivos": fl_outro.TXT.update(tag="Vestidos para mães e madrinhas", cta="Traga a paleta da noiva")
 if NOME == "loja_completa": fl_outro.TXT.update(tag="Vestidos de festa e ternos", cta="Venha conhecer a loja")
 
@@ -192,7 +203,7 @@ import math, random
 _rng = random.Random(7)
 SPARK = [(_rng.random(), _rng.random(), _rng.uniform(2, 6), _rng.uniform(0.2, 0.6), _rng.random() * 6.28, _rng.uniform(0.6, 1.6)) for _ in range(70)]
 def natal_fx(img, T):
-    if NOME != "natal": return img
+    if not NATAL: return img
     L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
     for x0, y0, r, sp, ph, tw in SPARK:
         x = (x0 * W + 25 * math.sin(T * 0.6 + ph)) % W; y = (y0 * H + T * sp * 90) % H
