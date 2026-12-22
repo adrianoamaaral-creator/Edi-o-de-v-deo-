@@ -6,7 +6,7 @@ import sys, os, json, subprocess, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); VZ = os.path.join(HERE, "..", "assets", "flor_de_lotus", "vozes")
 SR = 48000
 VOCE = os.path.join(VZ, "natal_rua_2.m4a"); BRUNA = os.path.join(VZ, "bruna_natal.m4a")
-BRUNA_CORTES = [(0.58, 5.25), (5.92, 10.80), (11.35, 18.55), (19.30, 25.12), (25.79, 26.78)]  # 5ª = só "Feliz Natal"
+BRUNA_CORTES = [(0.58, 5.25), (5.92, 10.80), (11.35, 18.55), (19.30, 25.12), (25.79, 26.78), (26.84, 28.18)]  # 5ª = "Feliz Natal", 6ª = "com muito carinho"
 BRUNA_EST = [3.6, 3.2, 4.6, 3.8, 2.6]  # estimativa (s) de cada fala dela
 # (quem, índice da fala, cenas que cobre com a fração do tempo)
 FALAS = [
@@ -18,7 +18,7 @@ FALAS = [
  ("bruna", 2, [0.35, 0.65]),             # Por isso, obrigada! Por cada prova, cada fechamento e pela confiança
  ("voce", (13.90, 17.85), [0.5, 0.5]),   # Que o seu Natal seja cheio de luz, de amor e de família
  ("bruna", 3, [1.0]),                    # E que 2027 venha com muitas festas… e a gente aqui pra te vestir
- ("juntos", ((18.95, 19.95), 4, (19.97, 21.98)), [1.0]),  # "Feliz Natal!" as duas juntas; você fecha: "com carinho, Flor de Lótus"
+ ("juntos", ((18.95, 19.95), 4, 5, (21.05, 21.98)), [1.0]),  # "Feliz Natal!" juntos; Bruna: "com muito carinho"; você: "Flor de Lótus"
 ]
 LEAD, GAP, TAIL = 0.35, 0.30, 0.9
 
@@ -43,7 +43,7 @@ for k, (quem, ref, fr) in enumerate(FALAS):
     else:
         a = trecho(voce, *ref[0]); b = fala_bruna(ref[1]); n = max(len(a), len(b))
         x = np.zeros(n, np.float32); x[:len(a)] += a * 0.75; x[:len(b)] += b * 0.75
-        x = np.concatenate([x, np.zeros(int(0.12 * SR), np.float32), trecho(voce, *ref[2])])
+        x = np.concatenate([x, np.zeros(int(0.12 * SR), np.float32), fala_bruna(ref[2]), np.zeros(int(0.15 * SR), np.float32), trecho(voce, *ref[3])])
     d = len(x) / SR; falas_t.append((quem, round(t, 2), round(t + d, 2)))
     trilha += [x, np.zeros(int(GAP * SR), np.float32)]
     bloco = d + GAP + (LEAD if k == 0 else 0) + (TAIL if k == len(FALAS) - 1 else 0)
