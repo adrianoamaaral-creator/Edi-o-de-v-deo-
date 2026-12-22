@@ -102,11 +102,11 @@ SPECS = {
  "natal_loja": [  # clipes da pasta "Lotus" do Drive (gravação na loja: prova de vestidos e ateliê)
   ("vid:lotus_C466_9.mp4", 4.4, (.50, .50, 1.0), (.50, .48, .92), [("kick", "FLOR DE LÓTUS · 2026"), ("script_big", "Gratidão"), ("sub", "por um ano tão especial")], 1060),
   ("vid:lotus_C466_149.mp4", 4.2, (.50, .50, 1.0), (.50, .50, .92), [("kick", "NA NOSSA LOJA"), ("script", "Cada vestido"), ("sub", "levou um pedacinho da nossa história")], 1200),
-  ("vid:lotus_C486_2.mp4", 3.8, (.50, .50, 1.0), (.50, .46, .90), [("kick", "CASAMENTOS E MADRINHAS"), ("script", "Com carinho"), ("sub", "vestimos cada momento")], 1200),
-  ("vid:lotus_C484_0.mp4", 3.8, (.50, .50, 1.0), (.50, .50, .92), [("kick", "FORMATURAS E FESTAS"), ("script", "Sonhos"), ("sub", "que viraram realidade")], 1200),
+  ("img_8612", 3.8, (.50, .50, 1.0), (.50, .45, .82), [("kick", "NOSSA VITRINE"), ("script", "Clima de Natal"), ("sub", "decorada com muito carinho")], 1200),
+  ("vid:drive_B2FD56C8.mp4@1.6", 4.2, (.50, .50, 1.0), (.50, .46, .90), [("kick", "DETALHES DE NATAL"), ("script", "Cada cantinho"), ("sub", "enfeitado em cima das araras")], 1200),
   ("vid:lotus_C480_0.mp4", 3.8, (.50, .50, 1.0), (.50, .50, .92), [("kick", "NO NOSSO ATELIÊ"), ("script", "Cada ajuste"), ("sub", "feito com todo o cuidado")], 1200),
   ("vid:lotus_C476_0.mp4", 4.4, (.50, .50, 1.0), (.50, .44, .90), [("kick", "A CADA CLIENTE"), ("script", "Obrigado"), ("sub", "pela confiança em cada fechamento")], 1200),
-  ("vid:lotus_C468_1.mp4", 4.2, (.50, .50, 1.0), (.50, .46, .90), [("kick", "25 DE DEZEMBRO"), ("script", "Feliz Natal"), ("sub", "cheio de luz, amor e família")], 1200),
+  ("img_8612", 4.2, (.58, .30, .55), (.58, .26, .40), [("kick", "25 DE DEZEMBRO"), ("script", "Feliz Natal"), ("sub", "cheio de luz, amor e família")], 1200),
   ("vid:lotus_C474_0.mp4", 4.6, (.50, .50, 1.0), (.50, .50, .94), [("kick", "QUE VENHA 2027"), ("script", "Novas festas"), ("sub", "e a gente aqui para te vestir")], 1200),
  ],
  "mae_noivos": [
