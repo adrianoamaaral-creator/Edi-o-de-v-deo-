@@ -22,8 +22,8 @@ def spaced(d, y, t, f, col, sp):
     for c in t: d.text((x, y), c, font=f, fill=col); x += d.textlength(c, font=f) + sp
 
 # ---------- estilos de texto: cada um devolve uma lista de linhas (y, desenhar) ----------
-NATAL = NOME.startswith("natal")
-MASC = NOME not in ("madrinhas", "loja_completa", "natal", "natal_loja", "natal_vozes", "natal_dueto", "mae_noivos")
+NATAL = NOME.startswith("natal") or NOME == "ano_novo"
+MASC = NOME not in ("madrinhas", "loja_completa", "natal", "natal_loja", "natal_vozes", "natal_dueto", "ano_novo", "mae_noivos")
 ACC = (214, 184, 128) if MASC else (238, 214, 168)   # dourado
 KICK = (214, 184, 128) if MASC else (240, 184, 182)  # pequeno texto em caixa alta
 
@@ -136,6 +136,12 @@ SPECS = {
   ("vid:lotus_C474_0.mp4", 4.0, (.50, .50, 1.0), (.50, .50, .94), [("sub", "e a gente aqui pra te vestir")], 1340),
   ("img_8612", 4.0, (.58, .30, .55), (.58, .26, .40), [("kick", "25 DE DEZEMBRO"), ("script", "Feliz Natal"), ("sub", "com carinho, Flor de Lótus")], 1200),
  ],
+ "ano_novo": [  # Reel curto de Ano Novo: vídeos da loja + vídeo da cliente Karyna (fora do git)
+  ("vid:karyna_1.mp4", 3.6, (.50, .50, 1.0), (.50, .46, .92), [("kick", "FLOR DE LÓTUS"), ("script_big", "Obrigada"), ("sub", "por 2026")], 1060),
+  ("vid:lotus_C466_9.mp4", 3.2, (.50, .50, 1.0), (.50, .48, .92), [("kick", "EM CADA ATENDIMENTO"), ("script", "Cada prova"), ("sub", "cada sorriso, cada festa")], 1200),
+  ("vid:lotus_C476_0.mp4", 3.0, (.50, .50, 1.0), (.50, .44, .90), [("kick", "A CADA CLIENTE"), ("script", "Gratidão"), ("sub", "pela confiança de vocês")], 1200),
+  ("vid:karyna_2.mp4", 3.8, (.50, .50, 1.0), (.50, .46, .92), [("kick", "NOVO ANO, NOVAS FESTAS"), ("script", "Te esperamos"), ("title", "em 2027")], 1200),
+ ],
  "mae_noivos": [
   ("verde_bordado", 3.6, (.52, .50, 1.0), (.52, .42, .80), [("kick", "PALETAS DE CASAMENTO"), ("title", "A mãe dos noivos"), ("title_acc", "não é madrinha"), ("sub", "veja como acertar")], 1120),
   ("loja_cores", 3.2, (.35, .45, 1.0), (.62, .45, .90), [("kick", "NO CASAMENTO"), ("script", "Cada vestido"), ("sub", "tem o seu lugar"), ("sub", "e a noiva é sempre o 1º destaque")], 1150),
@@ -165,6 +171,7 @@ if NOME == "natal_dueto":  # durações casadas com as falas
     SHOTS = [(s[0], d) + s[2:] for s, d in zip(SHOTS, _d)]
 if MASC: fl_outro.usar_tema_masculino()
 if NATAL: fl_outro.TXT.update(tag="Feliz Natal e um lindo 2027", cta="Gratidão por estar com a gente")
+if NOME == "ano_novo": fl_outro.TXT.update(tag="Feliz Ano Novo!", cta="Te esperamos em 2027")
 if NOME == "mae_noivos": fl_outro.TXT.update(tag="Vestidos para mães e madrinhas", cta="Traga a paleta da noiva")
 if NOME == "loja_completa": fl_outro.TXT.update(tag="Vestidos de festa e ternos", cta="Venha conhecer a loja")
 

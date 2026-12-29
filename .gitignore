@@ -11,3 +11,4 @@ __pycache__/
 # Vídeo da cliente Karyna e o Story feito com ele: não versionar
 assets/flor_de_lotus/videos/karyna_vermelho.mov
 output/stories/
+assets/flor_de_lotus/videos/karyna_*.mp4
