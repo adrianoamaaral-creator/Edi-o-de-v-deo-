@@ -136,13 +136,19 @@ SPECS = {
   ("vid:lotus_C474_0.mp4", 4.0, (.50, .50, 1.0), (.50, .50, .94), [("sub", "e a gente aqui pra te vestir")], 1340),
   ("img_8612", 4.0, (.58, .30, .55), (.58, .26, .40), [("kick", "25 DE DEZEMBRO"), ("script", "Feliz Natal"), ("sub", "com carinho, Flor de Lótus")], 1200),
  ],
- "ano_novo": [  # Reel curto de Ano Novo: Karyna (fora do git) intercalada com vídeos da loja
+ "ano_novo": [  # Reel de Ano Novo: Karyna (fora do git) intercalada com vídeos da loja e fotos de modelos
   ("vid:karyna_1.mp4", 2.15, (.50, .50, 1.0), (.50, .46, .92), [("kick", "FLOR DE LÓTUS"), ("script_big", "Obrigada"), ("sub", "por 2026")], 1060),
+  ("madrinha_azul_dourado", 1.5, (.50, .50, 1.0), (.50, .42, .86), [], 1200),
   ("vid:lotus_C466_9.mp4", 1.9, (.50, .50, 1.0), (.50, .48, .92), [("kick", "EM 2026"), ("script", "Cada prova")], 1200),
-  ("vid:karyna_2.mp4", 1.75, (.50, .50, 1.0), (.50, .47, .94), [], 1200),
+  ("lavanda_091", 1.5, (.47, .50, 1.0), (.47, .42, .86), [], 1200),
+  ("vid:karyna_2.mp4", 1.6, (.50, .50, 1.0), (.50, .47, .94), [], 1200),
+  ("terno_preto_sorriso", 1.5, (.50, .50, .95), (.50, .42, .80), [], 1200),
   ("vid:lotus_C476_0.mp4", 1.9, (.50, .50, 1.0), (.50, .44, .90), [("kick", "EM 2026"), ("script", "Cada sorriso")], 1200),
-  ("vid:karyna_3.mp4", 1.65, (.50, .50, 1.0), (.50, .47, .94), [], 1200),
+  ("rosa_076", 1.5, (.52, .50, 1.0), (.52, .42, .86), [], 1200),
+  ("vid:karyna_3.mp4", 1.6, (.50, .50, 1.0), (.50, .47, .94), [], 1200),
+  ("menta_cetim", 1.5, (.50, .50, 1.0), (.50, .42, .86), [], 1200),
   ("vid:lotus_C478_0.mp4", 1.9, (.50, .50, 1.0), (.50, .44, .88), [("kick", "EM 2026"), ("script", "Cada festa")], 1200),
+  ("roxo_128", 1.5, (.50, .50, 1.0), (.50, .42, .86), [], 1200),
   ("vid:karyna_4.mp4", 2.4, (.50, .50, 1.0), (.50, .46, .92), [("kick", "NOVO ANO, NOVAS FESTAS"), ("script", "Te esperamos"), ("title", "em 2027")], 1200),
  ],
  "mae_noivos": [
